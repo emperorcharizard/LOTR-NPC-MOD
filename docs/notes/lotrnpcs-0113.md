@@ -330,3 +330,7 @@ Offline: all pass. Untested in game (checklist 138).
 ## 2026-11-18: 1.0.4, outside review fixes
 
 Owner pasted a review of 1.0.3 (probably an LRC author). Asked for: LRC as dependency, remove guard/shock and tormented elves, Wood Elves, readable/patchable JSON, "Break up wordy sections with blank space", easier armor/faction editing. Built as 1.0.4 (commits 9bc52aa retire guard/shock/tormented + woodelves v36; 1524c83 jsonfmt + SpacedConfig; 50deffb LRC dependency; 5115d99 armor.json). Both offline suites ALL PASSED. Not installed: the in-game check of LRC models (checklist 172) is the open risk. Known: LRC's ear and goblin face shapes log a duplicated "Eyes" attachment point again (our copies had it removed in 0.0.114).
+
+## 2026-11-29: 1.0.8, owner's names and lang
+Owner uploaded All_Names.json (not valid JSON: race headers plus "lotrnpcsNames"/"lotrnpcsSurnames" arrays) and en.json (the 1.0.7 generated lang, 976 keys, 638 edited). Owner: "I want them to be replacements, not merges". Names parsed into tools/data/names.json; lang changes stored as overrides in tools/data/lang-en.json. Tests changed: orcs and Uruk-hai now share names (was "Uruk-hai have their own"), Gondor/Arnor share; lang strings in 6 checks updated to the new wording. Points for the owner: Uruk-hai recruits are "Snaga" (Uruks use that word for small orcs); Easterlings list has both "Gansukh" and "Gansükh"; names with spaces ("Bû Ulbek", "Chimeg Ul", "Bódi Ya") are allowed by CleanName.
+

@@ -1527,7 +1527,8 @@ public static class Program {
             var shortLists = types.Where(kv => kv.Key != "test-hobbit").Where(kv => { var n = kv.Value.Attributes?["lotrnpcsNames"].AsArray<string>(); return n == null || n.Distinct().Count() < 40 || n.Any(x => Looks.CleanName(x) != x); }).Select(kv => kv.Key).ToList();
             Check(shortLists.Count == 0 && hobNames.Distinct().Count() >= 40 && hobFamilies.Distinct().Count() >= 20, "every NPC type has 40 or more unique valid names" + (shortLists.Count > 0 ? " (missing: " + string.Join(", ", shortLists) + ")" : ""));
             Check(types["test-mordororc-recruit"].Attributes["lotrnpcsNames"].AsArray<string>().SequenceEqual(types["test-angmarorc-captain"].Attributes["lotrnpcsNames"].AsArray<string>())
-                && !types["test-mordororc-recruit"].Attributes["lotrnpcsNames"].AsArray<string>().SequenceEqual(types["test-uruk-recruit"].Attributes["lotrnpcsNames"].AsArray<string>()), "orcs of Mordor and Angmar share a list, Uruk-hai have their own");
+                && types["test-mordororc-recruit"].Attributes["lotrnpcsNames"].AsArray<string>().SequenceEqual(types["test-uruk-recruit"].Attributes["lotrnpcsNames"].AsArray<string>())
+                && types["test-gondor-recruit"].Attributes["lotrnpcsNames"].AsArray<string>().SequenceEqual(types["test-arnor-recruit"].Attributes["lotrnpcsNames"].AsArray<string>()), "1.0.8: orcs and Uruk-hai share one list, Gondor and Arnor share one");
 
             Check(FactionConfig.InstructionText.Any(l => l.Contains("HelmetChance") && l.Contains("CaptainsAlwaysHelmeted")), "#Instructions explain the helmet settings");
         }
@@ -2021,7 +2022,7 @@ public static class Program {
                 && ShieldsOf("test-haradrim-archer").Length == 0 && hdList.All(w => w["twoHanded"] == null)
                 && (string)hdAnims["lotrnpcs-hdsword-attack"]["animation"] == "falx" && (string)hdAnims["lotrnpcs-hdcurvedsword-attack"]["animation"] == "falx"
                 && new[] { "hdsword", "hdcurvedsword", "hdlightshield", "hdheavyshield" }.All(n => File.Exists(Path.Combine(argv[0], "..", "itemtypes", "orcweapon-" + n + ".json")) && File.Exists(Path.Combine(argv[0], "..", "textures", "item", "orcweapon", "atlas", n + ".png")))
-                && lang["item-orcweapon-hdsword"]?.ToString() == "Haradrim sword" && lang["item-orcweapon-hdheavyshield"]?.ToString() == "Haradrim heavy shield",
+                && lang["item-orcweapon-hdsword"]?.ToString() == "Southron Sword" && lang["item-orcweapon-hdheavyshield"]?.ToString() == "Southron Heavy Shield",
                 "Haradrim: the owner's sword and curved sword, one-handed slashes; the light shield for recruits, the heavy one for warriors and captains, none for archers");
             // 0.0.96 (owner: "the gundabad captain should not spawn in the bone armor like it does").
             Check(!entityFiles["test-gundabadorc-captain"].ToString().Contains("gundabadbonearmor"),
@@ -2583,9 +2584,9 @@ public static class Program {
             var room = h90.Room("uidNobody", "mordor");
             JObject langJ = lang;
             string LangF(string k, object[] a) { string t = (string)langJ[k] ?? ("lotrnpcs:" + k); return a.Length == 0 ? t : string.Format(t, a); }
-            Check(room.Count == 1 && room[0].Faction == "mordor" && room[0].Count == 3 && HiringSystem.RoomText(room, LangF) == "Room in your band: Mordor orcs 3."
+            Check(room.Count == 1 && room[0].Faction == "mordor" && room[0].Count == 3 && HiringSystem.RoomText(room, LangF) == "Room in your band: Mordor Orcs 3."
                 && HiringSystem.RoomText(new List<RoomEntry>(), LangF) == "" && HiringSystem.Folk("rivendell", LangF) == "rivendell",
-                "the room line: \"Room in your band: Mordor orcs 3.\" for a player with nobody following; a faction without a folk name shows its id");
+                "the room line: \"Room in your band: Mordor Orcs 3.\" for a player with nobody following; a faction without a folk name shows its id");
 
             // Over the limits (owner chose "B", then "BB").
             string ou = "uidOver";
@@ -2621,8 +2622,8 @@ public static class Program {
             // 0.0.91 roster line (owner: players "should be notified how many recruits they have left in their capacity").
             var rr = hl.RosterRoom(ou, "mordor");
             Check(rr.Count == 2 && rr[0].Faction == "mordor" && rr[0].Count == 0 && rr[1].Faction == "dwarves" && rr[1].Count == 0
-                && HiringSystem.RosterText(rr, LangF) == "Room on your roster: Mordor orcs 0, Dwarves 0." && HiringSystem.RosterText(new List<RoomEntry>(), LangF) == "",
-                "the roster line for a full roster of 16 dwarves: \"Room on your roster: Mordor orcs 0, Dwarves 0.\"");
+                && HiringSystem.RosterText(rr, LangF) == "Room on your roster: Mordor Orcs 0, Dwarves 0." && HiringSystem.RosterText(new List<RoomEntry>(), LangF) == "",
+                "the roster line for a full roster of 16 dwarves: \"Room on your roster: Mordor Orcs 0, Dwarves 0.\"");
             var hEmpty = new HiringSystem { Factions = fs90 };
             hEmpty.SetOwner("uidFresh", new HiringOwner { Name = "Fresh" });
             Check(hEmpty.RosterRoom("uidFresh", "mordor").Single().Count == 16 && hEmpty.RosterRoom("uidFresh", "woodelves").Single().Count == 16 && hEmpty.RosterRoom("uidNobody", "gondor").Single().Count == 16,
@@ -2781,12 +2782,12 @@ public static class Program {
             var gc95 = HeldWeapon(entityFiles["test-gondor-captain"], "server")["weapons"];
             var sword95 = gc95.Single(w => (string)w["item"] == "lotrnpcs:orcweapon-gdcaptsword");
             var anims95 = entityFiles["test-gondor-captain"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
-            Check(Math.Abs((double)Item("gdcaptsword")["tpHandTransform"]["scale"] - 0.459) < 1e-9 && (string)lang["item-orcweapon-gdcaptsword"] == "Captain's sword"
+            Check(Math.Abs((double)Item("gdcaptsword")["tpHandTransform"]["scale"] - 0.459) < 1e-9 && (string)lang["item-orcweapon-gdcaptsword"] == "Captain's Sword"
                 && (bool)sword95["twoHanded"] && (string)sword95["holdAnimation"] == "lotrnpcs-gdcaptsword-hold" && (string)anims95["lotrnpcs-gdcaptsword-attack"]["animation"] == "poleaxechop"
                 && (string)anims95["lotrnpcs-gdcaptsword-hold"]["animation"] == "greatswordhold",
                 "the Gondor captain's two-handed \"Captain's sword\" at 0.459 scale (2.0 blocks since 0.0.96, owner: \"very small\"), swung like the battleaxe and held in the two-handed guard (greatswordhold since 0.0.96)");
             var dw95 = HeldWeapon(entityFiles["test-wickeddwarf-recruit"], "server")["weapons"];
-            Check((string)lang["item-orcweapon-dwwarhammer"] == "Dwarven warhammer" && (string)lang["item-orcweapon-dwshorthammer"] == "Dwarven shorthammer"
+            Check((string)lang["item-orcweapon-dwwarhammer"] == "Dwarven Warhammer" && (string)lang["item-orcweapon-dwshorthammer"] == "Dwarven Shorthammer"
                 && Math.Abs((double)Item("dwwarhammer")["tpHandTransform"]["scale"] - 0.6) < 1e-9 && Math.Abs((double)Item("dwshorthammer")["tpHandTransform"]["scale"] - 0.6) < 1e-9
                 && (bool)dw95.Single(w => (string)w["item"] == "lotrnpcs:orcweapon-dwwarhammer")["twoHanded"] && (string)dw95.Single(w => (string)w["item"] == "lotrnpcs:orcweapon-dwwarhammer")["holdAnimation"] == "lotrnpcs-dwwarhammer-hold"
                 && new[] { "gdcaptsword", "dwwarhammer", "dwshorthammer" }.All(n => File.Exists(Path.Combine(tex, n + ".png")) && Item(n)["shape"] != null),
@@ -2900,7 +2901,7 @@ public static class Program {
                 && entityFiles.ContainsKey("test-gondor-guard") && entityFiles.ContainsKey("test-gondor-recruitshock") && entityFiles.Keys.Any(c => c.StartsWith("test-tormentedelf"))
                 && (string)entityFiles["test-gondor-guard"]["attributes"]["lotrnpcsRank"] == "guard",
                 "1.0.4: the retired types are still generated, so a world's guards and shock troops load and become plain warriors or recruits, and tormented elves load and are removed");
-            Check(!lang.Properties().Any(pp => pp.Name.StartsWith("talk-opt-class") || pp.Name == "talk-class-ask") && (string)lang["folk-woodelves"] == "Wood elves",
+            Check(!lang.Properties().Any(pp => pp.Name.StartsWith("talk-opt-class") || pp.Name == "talk-class-ask") && (string)lang["folk-woodelves"] == "Wood Elves",
                 "1.0.4: the change-class menu's texts are gone; the elves are called Wood elves");
 
             // The roster screen.

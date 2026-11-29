@@ -1204,62 +1204,12 @@ HIDDEN |= {code for code, *_ in TEST_NPCS if code.rsplit("-", 1)[-1] in RETIRED_
 
 
 # Names on hire (0.0.54, user, 2026-11-03: "when hired have their name be randomized anyway to names befitting the
-# race"). Written in the style of each people, avoiding the names of well-known characters from the books and films.
-# Edit freely: Looks.cs picks one at random (hobbits add a family name from HOBBIT_SURNAMES).
-def _n(text):
-    return [w for w in text.split()]
-NAMES = {
-    "orc": _n("""Grushnak Mauzgul Ughrath Skabrak Narzug Gorbuth Lugmakh Rathgul Krimpul Ushnar Dumbag Shagrol Brogga
-        Yagrish Gazmog Thrakul Ograth Snurk Zogbad Ghashnak Rudluk Morgrub Drabshak Krulg Burzak Ulgrod Garluk Skrith
-        Nargath Grishmuk Shagbur Mugrot Dushnak Kragor Uftak Gorgash Bolgrim Snagrut Zarbuk Hurlug Grakhul Muzrak"""),
-    "goblin": _n("""Snikrit Gribble Nazzik Skritch Gobbrak Ruknit Zitgob Yikrak Snatchgut Mogwit Pikgrub Grittle Skabnit
-        Ruzgob Fizzak Gnashtooth Splitnail Krikkit Nibbluk Zagrat Skulk Ratchit Grubnose Wizzug Snarlik Tiktak Muckrot
-        Blitgrub Snivvek Kribnak Gnasher Squiggot Rotfang Glimrit Yarnik Skreek Durnak Zibbit Grizzlak Pizgut"""),
-    "uruk": _n("""Ugrath Mazrûkh Thrakdur Gorzhak Durbag Krazgul Mogrûsh Ulgrath Shazbur Barzog Ruknar Grôdush Uzbrak
-        Hragmor Zograth Drûbak Narghul Vragash Burzûk Gashnar Mûrzag Throkul Ozgrim Kardûk Rûgash Skorbag Grimûk Lûthrak
-        Dagrûm Krûdash Morzag Ulbrûk Thrazûl Bagrûsh Zûrgath Harkûn Gûlmok Raznûk Draugûl Vûrzak"""),
-    "gondor": _n("""Arthondir Belegorn Caladhir Dorhalion Ecthelorn Galdrion Hallanor Imlorn Lossorin Mardion Nimrion
-        Orodhir Pelendir Rhovanor Silmandir Tarcalion Ulbarad Valandor Anardion Berendir Calimbor Dúinor Eranor Fendil
-        Gwinoth Herumir Ithilmar Lothiran Mithrion Narmion Ostorion Pelarion Romendil Seregorn Thalorn Turmir Valarion
-        Hirvorn Duinmar Elphion Morthil Lindorin"""),
-    "rohan": _n("""Aldhelm Beorhtric Cynric Dernwine Eadric Ealdwine Eofor Folcred Garmund Godric Heoruwine Hunwald Leofric
-        Osric Sigebert Wiglaf Wulfhere Aethelmund Brytmund Ceolric Deorhelm Ecgbert Eormen Frithwulf Gunthere Hereward
-        Ingwald Leodwine Merewald Ordlaf Raedwald Saewine Thurstan Wigmund Wynstan Aelfric Beornwulf Cuthred Eadwulf
-        Guthmund Oswulf Sigewine Wulfstan Eadgifu Hildeburh Leofrun Wynflaed Osgyth"""),
-    "dale": _n("""Arnulf Bjarki Dagfinn Eilif Finnvard Geirmund Hallvard Ingolf Jorund Ketil Leif Mord Oddvar Ragnvald
-        Sveinbjorn Thorvald Ulfar Vigfus Arnbjorn Bersi Dalgrim Egil Floki Grimkel Hrafn Ingvar Kolbein Ljot Orm Ragnar
-        Starkad Thorkel Ulf Vali Asgaut Bodvar Eyvind Gunnar Halldor Hrolf Skuli Torfi Yngvar Asa Bergthora Gudrun Ingrid
-        Sigrun"""),
-    "arnor": _n("""Arandil Beleghir Caranhir Dirion Elathorn Faramund Gilrion Hallorn Ithildor Lothron Mallorin Nardil
-        Ornedhel Tarondil Ulmorn Vorandir Adaneth Barandir Celebrion Dorlion Eradil Fornion Galadir Hiriel Imladir Lindorn
-        Morandir Nimeth Ostrion Rhudion Sarnion Tharion Dúnhir Annúndir Fornedhel Calenor Eriadon Hathaldir Maelorn Thorondir"""),
-    "haradrim": _n("""Azrabek Bahrun Dasharim Fazzad Haruzan Imradek Jharam Kasrul Malikar Qadirun Rashkar Sahrim Tazmir
-        Umbarek Yazdar Zahruk Amrasad Barzim Dhurak Fahrun Ghazir Hassad Ilkhar Jamzir Karrash Mazrun Nurhad Orzam Qasrim
-        Rahzar Sukhrad Tahrin Urzah Zafrim Azhara Dalima Jahrisa Nazira Samira Kharuzad"""),
-    "dunlending": _n("""Bran Cadoc Dyfan Eogan Fergal Gwrach Hywel Ithel Lugaid Madoc Nechtan Owain Rhodri Seisyll Tegid
-        Urien Brychan Cynan Drust Einion Fiach Garbh Iorwerth Llew Morcant Nudd Peredur Rhun Talorc Uaithne Cormac Donal
-        Feidlim Gartnait Loarn Maelgwn Ninian Ruadh Tadhg Aine Brigid Morfudd Nest"""),
-    "easterling": _n("""Altan Borjin Chagar Dorgun Erdan Ghulkan Hulagar Ishbek Jochir Kaidar Mönkar Nogai Ogdar Qutlug
-        Sartan Temur Ulagan Yesun Zhurgen Arslan Batur Chinbat Daruga Ebugen Gansukh Khasar Kuchum Mergen Nairan Orluk
-        Sübar Tolui Ulzan Yeke Bortai Khulan Oyuun Sorgan Tsetseg Alaqa"""),
-    "blacknumenorean": _n("""Azrubêl Belzagar Dûnzirak Ghazulâth Hûrzimir Izrakhôr Kalimzôr Luthârzan Mazgûthar Nâzrimil
-        Phârazul Rûthimôr Sakalthûn Thârzimil Ulbazôr Zimrakhôr Adrazân Bêlthazôr Dâgnimil Gimrazôr Hazrubân Imrakhûl
-        Karanzôr Lôkhazir Mûrazân Nimruzîr Ôrzagal Rakhalzôr Sûrimbêl Tûrzagar Uzrakhôn Zâbarmil Azrabêth Inzilrâ
-        Nimruzêth Zimrabêth Mîrazên Bêlzimrâ Khôrazân Thûlzagar"""),
-    "dwarf": _n("""Alfr Andvari Austri Brokkr Eitri Fjalar Frosti Ginnar Hanarr Jari Litr Nyr Reginn Sviurr Skirvir Virvir
-        Vestri Vigg Barzûn Durgrim Khazrik Thrandar Grimbur Hrundar Kôrnin Brodrin Fenrik Dolgrin Hamrin Brokkvar Thurbin
-        Galdur Ragdur Skorri Ulfrin Vargrim Drogni Hjalmrin Kragni Thorgni Bari Hlorin Daggar"""),
-    "elf": _n("""Amdirion Belegcam Caladwen Celebrin Daerion Edhelion Faelon Galadhorn Gilwen Hithaeron Ithilwen Laurion
-        Lómedhel Mithwen Nimroth Orophel Rínon Sarnel Tathariel Uialwen Aerandil Belthanor Calenglad Duilinor Elenroth
-        Faerwen Galathorn Hiriel Ilmendir Lossëwen Meludir Nenharma Onodrion Rochendil Silivren Thalanor Uinéniel Varnion
-        Calaerwen Lothmir"""),
-}
-HOBBIT_NAMES = _n("""Aldo Basso Barnabas Bartholo Cobbin Cotman Dandry Elbo Emmet Falmo Fenno Gundo Hob Hobson Ivo Jasper
-    Kipper Linden Lindo Milton Nedd Oddo Perry Quill Robin Tobble Willum Barley Clover Fern Hazel Myrtle Nell Petunia
-    Primrose Tansy Violet Winnie Bramble Tilly""")
-HOBBIT_SURNAMES = _n("""Applethorn Barleycorn Brackenbury Bunce Burrowell Copperkettle Dimbleby Fairmead Greenhill
-    Hedgecroft Honeycomb Longacre Mossfoot Oakbottom Puddlewick Rushmead Sandyfoot Thistlewood Tunnelly Whitbrook
-    Woodruff Elderberry Buttercup Bramblebank Hollowell Pebbleton Mallowby Cobblestone Hayward Furrowfield""")
+# race"). 1.0.8: the lists live in data/names.json (owner's lists of 2026-11-28 replaced the old ones; Gondor and
+# Arnor share one, orcs and Uruk-hai share one, goblins keep theirs). Looks.cs picks one at random; hobbits add a
+# family name from "hobbitsurname".
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "names.json"), encoding="utf-8") as f:
+    NAMES = json.load(f)
+HOBBIT_NAMES, HOBBIT_SURNAMES = NAMES.pop("hobbit"), NAMES.pop("hobbitsurname")
 # Which list each people uses (the code's race part).
 NAMES_OF = {"mordororc": "orc", "angmarorc": "orc", "gundabadorc": "orc", "goblin": "goblin", "uruk": "uruk", "gondor": "gondor", "rohan": "rohan",
             "dale": "dale", "arnor": "arnor", "haradrim": "haradrim", "dunlending": "dunlending",
@@ -1828,6 +1778,12 @@ for weapon, w in {**{k: w for k, w in ALL_WEAPONS.items() if "item" not in w}, *
     lang[f"item-orcweapon-{weapon}"] = w["name"]
 lang["entity-npcarrow"] = "Arrow"
 lang.update(TALK)
+# 1.0.8: the owner's own wording (data/lang-en.json, from their edited en.json of 2026-11-28) replaces the generated
+# text key by key. A key here that the mod no longer makes is an error, so renamed keys don't go stale silently.
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "lang-en.json"), encoding="utf-8") as f:
+    LANG_OWNER = json.load(f)
+assert not set(LANG_OWNER) - set(lang), f"lang-en.json keys the mod doesn't make: {sorted(set(LANG_OWNER) - set(lang))}"
+lang.update(LANG_OWNER)
 write("lang/en.json", lang)
 # 0.0.158: names for the caribou our patch adds to the game's tamed deer (in game they showed the raw key), in the
 # game's own wording for the elk.
@@ -1844,7 +1800,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.7",
+        "version": "1.0.8",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

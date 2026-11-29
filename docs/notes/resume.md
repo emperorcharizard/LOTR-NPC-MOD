@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-29: 1.0.8 on main (not released, not installed)
+Owner sent All_Names.json and an edited en.json and chose "replacements, not merges". Names: tools/data/names.json (gen_testnpcs.py loads it; Gondor+Arnor share a list, orcs+Uruk-hai share one, goblins and hobbit surnames unchanged, duplicate "Ulf" in Dale dropped). Lang: tools/data/lang-en.json holds only the keys the owner changed (638) and overrides the generated text at the end of gen; a key the mod no longer makes fails the build. Edit wording THERE, not in gen_testnpcs.py, or the override hides the change. Typos fixed (Gondorianian, unecessary, Becuase, whitelist-removed). Offline tests pass. Checklist 175.
+
 # Update 2026-11-26: 1.0.7 on main (not released)
 Owner's look changes: Angmar recruits half orcs / half Wildmen, warriors Wildmen or Black Numenoreans, captains Black Numenoreans (types can list several models: skinModels + lotrnpcsByModel); Mordor captains wear Gundabad tusked or warlord helmets; Gundabad recruits vanilla bear hide armor + Mordor raider helmet. Untested in game (checklist 174). Owner will send name additions and a lang file.
 

@@ -936,3 +936,9 @@ Since 1.0.6 (owner: "publish as 1.06"), test with `lotrnpcs_1.0.6-test.zip`.
 - [ ] Angmar Men hired fresh get Dunlending (Wildmen) or Black Numenorean names
 - [ ] Mordor orc captains wear the Gundabad tusked or warlord helmet with the red heavy armor
 - [ ] Gundabad recruits wear black or brown bear hide armor with the Mordor Orc Raider helmet
+
+## 175. Owner's names and lang (1.0.8)
+- [ ] Creative tab and nametags show the new unit names (e.g. "Mordor Orc Snaga", "Gondorian Man-At-Arms", "Southron Warrior", "Easterling Kataphrakt")
+- [ ] A freshly hired NPC of each race gets a name from the new lists (an NPC hired before keeps its old name)
+- [ ] Talk menu shows the new lines and options ("<Ask a question about the world>", "I am relieving you of my service.")
+- [ ] Join menu and room/roster lines use the new folk names ("Mordor Orcs", "Southron", "Wood Elves")
