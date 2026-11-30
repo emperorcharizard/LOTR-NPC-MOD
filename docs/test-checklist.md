@@ -943,9 +943,12 @@ Since 1.0.6 (owner: "publish as 1.06"), test with `lotrnpcs_1.0.6-test.zip`.
 - [ ] Talk menu shows the new lines and options ("<Ask a question about the world>", "I am relieving you of my service.")
 - [ ] Join menu and room/roster lines use the new folk names ("Mordor Orcs", "Southron", "Wood Elves")
 
-## 176. Race hurt and death sounds (not built yet, see docs/notes/handoff-race-sounds.md)
-- [ ] 176.1 Hit an orc (Mordor, Gundabad, Misty Mountains goblin, Uruk-hai): it plays the orc hurt sound, not the player grunt; killed, the orc death sound
-- [ ] 176.2 Each other race that got its own set (fill in once the owner picks) plays it when hurt and killed; races without one still use the vanilla player sounds
-- [ ] 176.3 Hired NPCs and riders use the same sounds as wild ones of their race
-- [ ] 176.4 A 20 v 20 battle isn't a wall of noise and FPS is no worse than before (compare with the same staging)
-- [ ] 176.5 Faction pack (Lindon example): its NPCs use the template's sounds, or the pack's own if packs may set them
+## 176. Race hurt and death sounds (1.0.9)
+Five shared sets made by `tools/make_sounds.py`, three hurt and two death cries each, named per race in `tools/data/races.json`.
+- [ ] 176.1 Orcs (Mordor, Gundabad, Misty Mountains goblins, Uruk-hai, Angmar recruits and archers): hit one, it plays a low growling orc cry (not the player grunt); killed, a long orc death cry
+- [ ] 176.2 Men (Gondor, Rohan, Dale, Arnor, Dunlendings, Easterlings, Haradrim, Black Numenoreans, Angmar warriors, riders and captains): a man's grunt that is not the vanilla player one; killed, the Men's death cry
+- [ ] 176.3 Dwarves and wicked dwarves: a deep, gruff dwarf set; elves: a higher, breathy elf set; hobbits: the highest, lightest set
+- [ ] 176.4 Each set has some variety (3 hurt, 2 death cries picked at random) and none clicks, crackles or is cut off; loudness about the vanilla player grunt's
+- [ ] 176.5 Hired NPCs and riders use the same sounds as wild ones of their race
+- [ ] 176.6 A 20 v 20 battle isn't a wall of noise and FPS is no worse than before (compare with the same staging)
+- [ ] 176.7 Faction pack (Lindon example, template woodelves): its NPCs use the elf sounds

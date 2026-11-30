@@ -1,6 +1,7 @@
 {
   "goblin": {
     "model": "lotrnpcs:goblin",
+    "sounds": {"hurt": "lotrnpcs:creature/orc/hurt*", "death": "lotrnpcs:creature/orc/death*"},
     "parts": {
       "baseskin": ["orcskin5", "orcskin6", "orcskin7"],
       "face": ["orcskin5", "orcskin6", "orcskin7"],
@@ -13,6 +14,7 @@
 
   "mordororc": {
     "model": "lotrnpcs:mordororc",
+    "sounds": {"hurt": "lotrnpcs:creature/orc/hurt*", "death": "lotrnpcs:creature/orc/death*"},
     "parts": {
       "baseskin": ["orcskin2", "orcskin3", "orcskin8"],
       "face": ["orcskin2", "orcskin3", "orcskin8"],
@@ -25,6 +27,7 @@
 
   "gundabadorc": {
     "model": "lotrnpcs:mordororc",
+    "sounds": {"hurt": "lotrnpcs:creature/orc/hurt*", "death": "lotrnpcs:creature/orc/death*"},
     "parts": {
       "baseskin": ["orcskin2", "orcskin1", "orcskin7"],
       "face": ["orcskin2", "orcskin1", "orcskin7"],
@@ -37,6 +40,7 @@
 
   "uruk": {
     "model": "lotrnpcs:uruk",
+    "sounds": {"hurt": "lotrnpcs:creature/orc/hurt*", "death": "lotrnpcs:creature/orc/death*"},
     "parts": {
       "baseskin": ["orcskin4", "orcskin9"],
       "face": ["orcskin4", "orcskin9"],
@@ -52,6 +56,7 @@
 
   "gondor": {
     "model": "lrc:freepeople",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -67,6 +72,7 @@
 
   "rohan": {
     "model": "lrc:freepeople",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
       "hairbase": ["longflowing", "longwithstrands", "layered", "classic", "messy", "combed"],
@@ -77,6 +83,7 @@
 
   "dunlending": {
     "model": "lrc:wildmen",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -91,6 +98,7 @@
 
   "easterling": {
     "model": "lrc:easterling",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -106,6 +114,7 @@
 
   "dwarf": {
     "model": "lrc:longbeard",
+    "sounds": {"hurt": "lotrnpcs:creature/dwarf/hurt*", "death": "lotrnpcs:creature/dwarf/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -132,6 +141,7 @@
 
   "hobbit": {
     "model": "lrc:harfoot",
+    "sounds": {"hurt": "lotrnpcs:creature/hobbit/hurt*", "death": "lotrnpcs:creature/hobbit/death*"},
     "parts": {
       "baseskin": [
         "hobbitskin1", "hobbitskin2", "hobbitskin3", "hobbitskin4", "hobbitskin5", "hobbitskin6",
@@ -156,6 +166,7 @@
 
   "dale": {
     "model": "lrc:freepeople",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -171,6 +182,7 @@
 
   "arnor": {
     "model": "lrc:freepeople",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -185,6 +197,7 @@
 
   "haradrim": {
     "model": "lrc:haradrim",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -201,6 +214,7 @@
 
   "blacknumenorean": {
     "model": "lrc:bnumenorean",
+    "sounds": {"hurt": "lotrnpcs:creature/men/hurt*", "death": "lotrnpcs:creature/men/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -216,6 +230,7 @@
 
   "wickeddwarf": {
     "model": "lrc:wickeddwarf",
+    "sounds": {"hurt": "lotrnpcs:creature/dwarf/hurt*", "death": "lotrnpcs:creature/dwarf/death*"},
     "parts": {
       "underwear": ["breeches"],
 
@@ -235,6 +250,7 @@
 
   "elf": {
     "model": "lrc:sindar",
+    "sounds": {"hurt": "lotrnpcs:creature/elf/hurt*", "death": "lotrnpcs:creature/elf/death*"},
     "parts": {
       "underwear": ["breeches"],
       "haircolor": [
@@ -247,6 +263,7 @@
 
   "tormentedelf": {
     "model": "lrc:tormentedelf",
+    "sounds": {"hurt": "lotrnpcs:creature/elf/hurt*", "death": "lotrnpcs:creature/elf/death*"},
     "parts": {
       "underwear": ["breeches"],
       "haircolor": ["eerieblack", "slategray", "darkpurple", "liver"],

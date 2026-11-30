@@ -7,3 +7,6 @@ shapes and textures; assets/lotrnpcs/patches/lrc-body-animations.json adds our w
 The Mordor and Misty Mountains orc weapon models in assets/lotrnpcs/shapes/item/orcweapon, and their textures in
 assets/lotrnpcs/textures/item/orcweapon, were provided by the server's owner. Parts without one of those
 textures use vanilla Vintage Story textures.
+
+The NPCs' hurt and death sounds in assets/lotrnpcs/sounds/creature are original, synthesized by the mod's own
+tools/make_sounds.py; no recordings or other mods' sounds are used.

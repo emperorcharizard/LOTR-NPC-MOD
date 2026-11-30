@@ -60,6 +60,30 @@ def check_lrc_refs(assets):
     print(f"lrc: {count} references checked")
 
 
+def check_sound_refs(assets):
+    """1.0.9: every lotrnpcs: hurt or death sound an NPC type names must have a file. A code ending in * is a numbered
+    set (vanilla's convention: creature/orc/hurt* plays hurt1.ogg, hurt2.ogg, ...), which needs at least one."""
+    sounds = os.path.join(assets, "sounds")
+    count = 0
+    types = [os.path.join(folder, name) for folder, _, files in os.walk(os.path.join(assets, "entities")) for name in files]
+    for type_path in types:
+        name = os.path.basename(type_path)
+        for kind, code in json.load(open(type_path, encoding="utf-8-sig")).get("sounds", {}).items():
+            if not code.startswith("lotrnpcs:"):
+                continue
+            count += 1
+            path = os.path.join(sounds, *code.removeprefix("lotrnpcs:").split("/"))
+            if code.endswith("*"):
+                folder, stem = os.path.split(path[:-1])
+                found = os.path.isdir(folder) and any(f.startswith(stem) and f[len(stem):-4].isdigit() and f.endswith(".ogg")
+                                                       for f in os.listdir(folder))
+            else:
+                found = os.path.isfile(path + ".ogg")
+            if not found:
+                sys.exit(f"{name}: {kind} sound {code} has no file in tools/sounds (tools/make_sounds.py makes them)")
+    print(f"sounds: {count} references checked")
+
+
 def packed(path):
     """JSON goes into the zip as generated (indented), so people reading or patching the mod's files can find their
     way; zip compression makes the indentation nearly free."""
@@ -80,6 +104,9 @@ def main():
     run([sys.executable, os.path.join(ROOT, "tools", "gen_testnpcs.py"), GEN])
     # JSON patches kept as files (0.0.114: tools/angmar_stepparent_patch.py writes the Angmar one).
     shutil.copytree(os.path.join(ROOT, "tools", "patches"), os.path.join(GEN, "assets", "lotrnpcs", "patches"))
+    # 1.0.9: the races' hurt and death sounds (tools/make_sounds.py), named in tools/data/races.json.
+    shutil.copytree(os.path.join(ROOT, "tools", "sounds"), os.path.join(GEN, "assets", "lotrnpcs", "sounds"))
+    check_sound_refs(os.path.join(GEN, "assets", "lotrnpcs"))
     if not os.path.isdir(os.path.join(LRC, "assets", "lrc")):
         with zipfile.ZipFile(LRC_ZIP) as z:
             z.extractall(LRC)

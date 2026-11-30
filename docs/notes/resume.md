@@ -3,8 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
-# Next: race hurt and death sounds (2026-11-30, owner, to be built on the other account)
-Not started. Owner wants per-race (or per-faction) hurt/death sounds instead of the vanilla player grunt. Full brief, open questions for the owner and the proposed approach: `docs/notes/handoff-race-sounds.md`. Checklist 176. Ask the owner question 1 (which races) and 2 (where the sound files come from) before building.
+# Update 2026-11-29: 1.0.9 on main, race hurt and death sounds (not released, not installed)
+Owner picked five shared sets (orc, men, dwarf, elf, hobbit) and "make them yourself": `tools/make_sounds.py` synthesizes them (formant voice, no recordings) into `tools/sounds/creature/<set>/hurt1-3.ogg, death1-2.ogg`, committed; races.json `sounds` names each race's set, entity() in gen_testnpcs.py uses it (vanilla player sounds without one), build.py copies tools/sounds and fails on a missing lotrnpcs: sound. Defaults taken for the brief's questions 3-6: hurt and death only, packs inherit, Angmar types use their first race's set, no cooldown. Not heard in game yet: checklist 176. Next: owner listens (176) and says which sets to change (tweak SETS in make_sounds.py and rerun it); ask before `--publish`.
 
 # Update 2026-11-29: 1.0.8 on main, GitHub test release v1.0.8 (not installed)
 Owner sent All_Names.json and an edited en.json and chose "replacements, not merges". Names: tools/data/names.json (gen_testnpcs.py loads it; Gondor+Arnor share a list, orcs+Uruk-hai share one, goblins and hobbit surnames unchanged, duplicate "Ulf" in Dale dropped). Lang: tools/data/lang-en.json holds only the keys the owner changed (638) and overrides the generated text at the end of gen; a key the mod no longer makes fails the build. Edit wording THERE, not in gen_testnpcs.py, or the override hides the change. Typos fixed (Gondorianian, unecessary, Becuase, whitelist-removed). Offline tests pass. Checklist 175.

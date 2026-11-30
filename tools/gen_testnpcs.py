@@ -939,7 +939,8 @@ RIDER_WANDER_LEASH = 12
 RIDER_ARCHER_SEEK_RANGE = 36
 
 
-def entity(code, name, extra_attributes, skin_client, skin_server, health=25, armor_tier=0, melee=(3, 1), archer=False):
+def entity(code, name, extra_attributes, skin_client, skin_server, health=25, armor_tier=0, melee=(3, 1), archer=False,
+           sounds=None):
     ai_tasks = [dict(t, damage=melee[0], damageTier=melee[1], damageType="SlashingAttack") if t["code"] == "lotrnpcs:meleeattack" else t
                 for t in AI_TASKS]
     # 0.0.147 (checklist 126.1, 2026-11-16: 5 idle Rohan riders were 30-100 blocks off after 70 s; a walking horse
@@ -1002,7 +1003,9 @@ def entity(code, name, extra_attributes, skin_client, skin_server, health=25, ar
                 {"code": "floatupwhenstuck", "onlyWhenDead": True},
             ] + skin_server,
         },
-        "sounds": {"hurt": "game:player/hurt", "death": "game:player/death", "swim": "game:player/swim"},
+        # 1.0.9 (owner: orcs shouldn't grunt like a player): hurt and death from the race's set in races.json
+        # (tools/make_sounds.py makes them), the vanilla player's for a race without one.
+        "sounds": {"hurt": "game:player/hurt", "death": "game:player/death", "swim": "game:player/swim"} | (sounds or {}),
     }
 
 
@@ -1303,6 +1306,8 @@ for code, name, race_code, skin_texture, gear in TEST_NPCS:
         [preset] + gear_textures + skin[1:] + [{"code": "PlayerModelLib:EntityTextureSourceBehavior"}] + client_gear + weapons,
         skin + server_gear + weapons + ([{"code": "lotrnpcs:rider"}] if rank == "rider" else []),
         health, armor_tier, melee, archer=rank == "archer",
+        # A type with several models (Angmar) sounds like its first race, the one its portrait shows.
+        sounds=race.get("sounds"),
     ))
 
 write_weapons()
@@ -1800,7 +1805,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.8",
+        "version": "1.0.9",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

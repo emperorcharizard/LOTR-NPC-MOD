@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.9 (2026-11-29)
+- NPCs cry out like their race when hurt or killed, instead of the vanilla player grunt (owner). Five shared sets: orcs (Mordor, Gundabad, goblins, Uruk-hai), Men (every race of Men), dwarves (with wicked dwarves), elves and hobbits, each with three hurt and two death cries picked at random, about as loud as the player grunt. The sounds are our own, synthesized by `tools/make_sounds.py` (no recordings). Each race names its set in `tools/data/races.json` (`sounds`); a type with several races (Angmar) uses its first race's set; faction packs keep their template's.
+
 ## 1.0.8 (2026-11-29)
 - New name lists from the owner replace the old ones for Rohan, hobbits (first names; family names unchanged), Haradrim, elves, Easterlings, dwarves, Dunlendings, Dale, Black Numenoreans, Gondor and Arnor (one shared list) and orcs and Uruk-hai (one shared list). Goblins keep theirs. Lists now live in `tools/data/names.json`.
 - The owner's lang wording (`tools/data/lang-en.json`) replaces the generated text: title-case unit and weapon names, new rank names (Snaga, Man-At-Arms, Lake Guard, Raider, Warlord, Lord, Sentinel, Warden, Kataphrakt...), Haradrim shown as "Southron", rewritten talk lines and menu texts. Typos fixed: "Gondorianian", "unecessary", "Becuase"; the whitelist remove message reads as a confirmation again.

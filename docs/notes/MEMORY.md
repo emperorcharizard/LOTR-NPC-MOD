@@ -47,7 +47,7 @@
 - [lotrnpcs-0108](lotrnpcs-0108.md) — 0.0.108: melee 0.25 s faster, refit, per-rank equal-coin prices, full-following costs, config v28
 - [lotrnpcs-review-answers](lotrnpcs-review-answers.md) — 2026-11-09 design review doc + user answers: feature freeze until in-game test, battle log + hurt-window switch first, post-test build list
 - [lotrnpcs-0109](lotrnpcs-0109.md) — 0.0.109 battle log + hurt-window switch, the 2026-11-09 in-game test results, and 0.0.110 extras on the flanks
-- [handoff-race-sounds](handoff-race-sounds.md) — 2026-11-30 brief for per-race hurt/death sounds (not built; owner questions first)
+- [handoff-race-sounds](handoff-race-sounds.md) — 2026-11-30 brief for per-race hurt/death sounds (built in 1.0.9, see lotrnpcs-0113.md)
 - [lotrnpcs-0113](lotrnpcs-0113.md) — 0.0.113: Guard/Shock ranks, promotion and roster screens, map marker, save-overwrite + NaN fixes, defaults taken for Q1-Q6
 - [feverstone-mounts](feverstone-mounts.md) — Feverstone Wilds 3.1.1 read for Rohan/warg riders: game riding is client-steered, so NPC riders need our own steering; plan + open questions
 - [gear-pieces](gear-pieces.md) — shape elements per worn item and per NPC (100-420 per geared NPC, 70% tiny decorations on the heaviest), options to lighten gear
