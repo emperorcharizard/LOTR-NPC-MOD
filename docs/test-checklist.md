@@ -959,3 +959,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 177.3 A camp of 10+ NPCs doesn't flood chat (at most one line every 30 s) and doesn't sound like a constant drone
 - [ ] 177.4 NPCs in a fight don't grumble, nor for 30 s after it, nor in a battle line (1.0.13); hired followers do, wild ones too
 - [ ] 177.5 Config: GrumbleSeconds 0 stops it, GrumbleChatRange 0 keeps the sounds but no chat lines (after /recruits faction reload or a restart)
+
+## 178. Riders fight back in crowds (1.0.14)
+- [x] 178.1 3 wild Rohan riders v 8 Mordor orc warriors with 3 archers 12 blocks behind them: riders swing at warriors in reach while riding for the archers (77 blows v 43 on 1.0.12, idle 11 v 51 rider-seconds), and all archers die (Claude, 2026-11-29)
+- [ ] 178.2 In a big mixed crowd, wild riders no longer ride through without attacking (owner's report)
+- [ ] 178.3 Hired riders under Follow and Guard still fight as before, and charges still hit (charge hits in the battle log)

@@ -2937,6 +2937,8 @@ public static class Program {
                 && FactionConfig.ClampGrumbleSeconds(99999) == 3600 && FactionConfig.ClampGrumbleSeconds(double.NaN) == 120
                 && new[] { "GrumbleSeconds", "GrumbleChatRange", "GrumbleChatSeconds" }.All(k => FactionConfig.InstructionText.Any(l => l.Contains(k))),
                 "1.0.11: NPCs grumble every 60-180 s by default (0 = never, at least 20 s), players within 12 blocks read one line per 30 s, and #Instructions explain it");
+            Check(Riders.StrikesOther(false, true) && !Riders.StrikesOther(true, true) && !Riders.StrikesOther(false, false) && !Riders.StrikesOther(true, false),
+                "1.0.14: a rider whose focus is out of reach strikes an enemy in reach instead of waiting; with its focus in reach it strikes the focus");
             long markedAt = 100000, until = markedAt + EntityBehaviorFactionMember.FightingMs;
             Check(!Grumbles.Calm(markedAt + 1000, until) && !Grumbles.Calm(markedAt + 29000, until) && Grumbles.Calm(markedAt + 30000, until)
                 && Grumbles.Calm(markedAt + 60000, until) && Grumbles.Calm(1000, long.MinValue / 2 + EntityBehaviorFactionMember.FightingMs),

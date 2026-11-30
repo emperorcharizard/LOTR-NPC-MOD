@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.14 (2026-11-29)
+- Riders fight back in crowds (owner: they rode through crowds without attacking; chose "Fight back"). A rider riding for its target (archers first) used to swing at no one else until that target was in reach, even at men hitting it; now it strikes any enemy in reach on the way and keeps its target. Same staging as before (3 Rohan riders v 8 orc warriors with 3 archers behind): 77 rider blows instead of 43, 11 rider-seconds idle instead of 51, 5 kills for 2 riders lost instead of 3 for 3.
+
 ## 1.0.13 (2026-11-29)
 - NPCs never grumble in combat (owner): not while fighting, not for 30 seconds after they last swung, shot, chased an enemy or were hit, and not while standing in a battle line.
 

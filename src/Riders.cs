@@ -227,6 +227,11 @@ namespace LotrNpcs
         /// one.</summary>
         public static bool FocusOnHunted(bool huntedIsArcher, bool focusIsArcher) => huntedIsArcher && !focusIsArcher;
 
+        /// <summary>1.0.14 (owner: wild riders "ride through a crowd of npcs and wont even attack"; chose "Fight
+        /// back"): a mounted rider whose focus is out of reach strikes another enemy that is in reach (the focus stays
+        /// its focus). With the focus in reach it strikes the focus.</summary>
+        public static bool StrikesOther(bool focusInReach, bool otherInReach) => !focusInReach && otherInReach;
+
         /// <summary>Extra damage of captains on mounted enemies: none, captains get their strength from
         /// FactionTiers.CaptainHealth/CaptainDamage and CaptainVsNpcMultiplier. Kept as a tuning knob.</summary>
         public const float CaptainVsRiderMultiplier = 1f;

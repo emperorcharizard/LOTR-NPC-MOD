@@ -3,8 +3,11 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-29: 1.0.14 on main and INSTALLED in the test world (not released)
+Riders strike any enemy in reach while their focus (archers first) is out of reach (`Riders.StrikesOther`, owner chose "Fight back"); before, they waited and rode through crowds without swinging. In game: rider blows 77 v 43, idle 11 v 51 rider-seconds, same staging. Checklist 178 (178.2 is the owner's crowd case). Includes 1.0.13 (no grumbling in combat) and the 1.0.10-1.0.12 sounds. Next: owner tests riders in a crowd and listens to the sounds (176, 177), then ask before `--publish`.
+
 # Update 2026-11-29: 1.0.13 on main (not released, not installed; 1.0.12 is installed)
-No grumbling in combat or for 30 s after it, or in a battle line (`InCombat`). Owner also reported (same day): riders ride through crowds of NPCs and won't attack. Not reproduced: 3 wild Rohan riders v 10 Dunlending warriors at 2400 6 400 (1.0.12, battle log lotrnpcs-battle-20261129-224531.csv) landed 41/51 blows, 14 charge hits, 2 kills; asked the owner for the situation (hired or wild, faction, orders).
+No grumbling in combat or for 30 s after it, or in a battle line (`InCombat`). Owner also reported (same day): riders ride through crowds of NPCs and won't attack (wild riders); fixed in 1.0.14.
 **Incident 2026-11-29 22:46:** the owner's hired Angmar captain Karanzôr (entity 13693) followed the player through /tp to that staging and was killed by the Dunlendings. Lesson: before spawning enemies, check for the player's followers near the player (`/entity find e[range=40,alive=true]`, look for FollowOwner) and stage far from them, or have them guard first. Body near 2400 6 400.
 
 # Update 2026-11-29: 1.0.12 on main (not released)

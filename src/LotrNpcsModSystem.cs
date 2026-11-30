@@ -267,8 +267,9 @@ namespace LotrNpcs
                     if (partner != null && partner.Alive && hasDirectContact(partner, minDist, minVerDist)) targetEntity = partner;
                 }
             }
-            // A mounted rider finishes its focus (Riders.FocusOf) before striking anyone else; while the focus is out
-            // of reach it waits (its mount walks it in), and a new focus is taken only when the old one is gone.
+            // A mounted rider keeps its focus (Riders.FocusOf) until it is gone, and strikes it when in reach. While the
+            // focus is out of reach it strikes whatever enemy is in reach (1.0.14, Riders.StrikesOther); before, it
+            // waited, so a rider riding through a crowd toward an archer never swung at the men hitting it.
             if ((entity as EntityAgent)?.MountedOn != null && targetEntity != null)
             {
                 Entity kept = Riders.FocusOf(entity);
@@ -280,7 +281,7 @@ namespace LotrNpcs
                     kept = Riders.FocusOf(entity);
                 }
                 if (kept == null) Riders.SetFocus(entity, targetEntity);
-                else if (kept != targetEntity)
+                else if (kept != targetEntity && !Riders.StrikesOther(hasDirectContact(kept, minDist, minVerDist), hasDirectContact(targetEntity, minDist, minVerDist)))
                 {
                     if (!hasDirectContact(kept, minDist, minVerDist)) { targetEntity = null; return false; }
                     targetEntity = kept;

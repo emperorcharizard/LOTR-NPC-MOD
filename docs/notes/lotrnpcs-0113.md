@@ -374,3 +374,9 @@ Owner: "get rid of the animal hurt sound effects, and maybe make the hurt sound 
 
 ## 2026-11-29: 1.0.13, no grumbling in combat
 Owner: "make sure they also dont grumble in combat". 1.0.11 skipped only while `Fighting` (3 s after the last MarkFighting from seek, melee, archery, hiding or a hit), which leaves gaps between enemies. Now `EntityBehaviorFactionMember.InCombat`: fighting, within `Grumbles.CalmAfterFightMs` (30 s) of the last fighting moment, or in a battle line (`Lines.LineOf`). `fightingUntil` starts at long.MinValue/2 (was 0, which would have held grumbles for the first 27 s of a server). New offline check. Zip 1,779,407 bytes. Not tested in game.
+
+## 2026-11-29: 1.0.14, riders strike what is in reach
+Owner: wild "riders will ride through a crowd of npcs and now and wont even attack". Not reproduced with 3 Rohan riders v 10 Dunlending warriors (no archers): 41/51 blows landed. With 3 orc archers 12 blocks behind 8 orc warriors (lotrnpcs-battle-20261129-225015.csv, 1.0.12): riders rode for the archers (FactionSeek.ArcherFirst passes over non-archers while an archer is within 36) and the melee task (LotrNpcsModSystem, mounted branch) waited while the focus was out of reach, so riders took 20 hits in the first 40 s and swung 13 times. Owner card: "Fight back" (not "Stand in crowds", not "No archer hunting").
+- Fix: `Riders.StrikesOther(focusInReach, otherInReach)`: the focus out of reach and another enemy in reach, the rider strikes that one; the focus stays. A landed charge hit on it ends the pass as before (ride-out, then back at the focus).
+- Same staging on 1.0.14 (lotrnpcs-battle-20261129-225853.csv): rider blows 77 (50 warriors, 27 archers) v 43; idle 11 v 51 rider-seconds; kills/deaths 5/2 v 3/3; all 3 archers dead (2 of 3 before). Checklist 178.
+- Staged at 2600 6 400 and 2800 6 400 after `/entity find e[range=60,alive=true]` showed only the player (see the Karanzôr incident in resume.md).
