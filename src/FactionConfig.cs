@@ -203,6 +203,15 @@ namespace LotrNpcs
         // Chance a new NPC that may carry a shield gets one (never with a two-handed weapon).
         public double ShieldChance = 0.5;
 
+        // ---- Grumbles ----
+        // An idle NPC grumbles (its race's sound) about every GrumbleSeconds (20 to 3600; 0 = never); players within
+        // GrumbleChatRange blocks (0 = no chat lines) read a line, at most one every GrumbleChatSeconds each.
+        public const double DefaultGrumbleSeconds = 120;
+        public double GrumbleSeconds = DefaultGrumbleSeconds;
+        public static double ClampGrumbleSeconds(double s) => double.IsNaN(s) ? DefaultGrumbleSeconds : s <= 0 ? 0 : GameMath.Clamp(s, 20, 3600);
+        public double GrumbleChatRange = 12;
+        public double GrumbleChatSeconds = 30;
+
         // ---- Admin ----
         // Turns on the testing commands (ModCommands.DebugOnly).
         public bool DebugCommands = false;
@@ -411,6 +420,9 @@ namespace LotrNpcs
             "--- Looks ---",
             "HelmetChance (default 0.6): chance that a new NPC that may go bare-headed (orcs, Uruk-hai and some others) wears its helmet. CaptainsAlwaysHelmeted: true makes captains always wear theirs. Helmets are only for looks.",
             "ShieldChance (default 0.5): chance that a new NPC that can carry a shield gets one (never with a two-handed weapon). Shields are only for looks.",
+            "--- Grumbles ---",
+            "GrumbleSeconds (default 120, 20 to 3600, 0 = never): an NPC that isn't fighting grumbles about this often (a random half to one and a half times it), with its race's sound: orcs growl, Men and dwarves grunt, hobbits and elves sigh.",
+            "GrumbleChatRange (default 12, 0 = no lines): players this many blocks from a grumbling NPC read a line from it in chat, like \"Mordor Orc Snaga Gorbag: *grumbles*\". GrumbleChatSeconds (default 30): at most one such line per player this often.",
             "--- Admin ---",
             "DebugCommands (default false): true turns on the testing commands /recruits battlelog, xp, bench and zone spawnnow.",
             "Version: the file format. Don't change it; the mod updates older files once.",

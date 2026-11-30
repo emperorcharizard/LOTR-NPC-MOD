@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-29: 1.0.11 on main, idle grumbles (not released, not installed)
+Owner: idle sounds like the races plus chat lines. Idle NPCs grumble about every 2 min (`src/Grumbles.cs`, config GrumbleSeconds / GrumbleChatRange / GrumbleChatSeconds), playing the race's grumble clips and sending players within 12 blocks a line like "Mordor Orc Snaga Gorbag: *grumbles*" (8 lines per voice, gen_testnpcs.py GRUMBLES). races.json now names a `voice` per race. Checklist 177 (and 176 still open). Next: owner listens and tests in game, then ask before `--publish`.
+
 # Update 2026-11-29: 1.0.10 on main, race sounds from CC0 recordings (not released, not installed)
 Before listening to 1.0.9's synthesized set, the owner asked for more lore-accurate sounds ("do the hybrid"): `tools/make_sounds.py <folder>` now cuts, pitches and levels CC0 recordings (orc: Ogrebane and rubberduck growls; men/dwarf/hobbit: thebardofblasphemy's grunts at 0/-3/+4 semitones; elf: HaelDB's clearer voice at -2), 4 hurt + 2 death per set, credited in tools/CREDITS.txt. Details in lotrnpcs-0113.md 1.0.10. Next: owner listens (checklist 176), then ask before `--publish`.
 

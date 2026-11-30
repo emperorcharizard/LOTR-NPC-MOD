@@ -2927,6 +2927,28 @@ public static class Program {
             Check(aliveHelp && !EntityBehaviorHireable.ShowsOwnerHelp(body, "uidB"), "0.0.117: talk and orders hints show on your living recruit only, not on its body");
         }
 
+        {
+            // 1.0.11 (owner): idle NPCs grumble with their race's sound and a line in chat.
+            var gCfg = new FactionConfig();
+            var gRand = new Random(1);
+            bool spread = Enumerable.Range(0, 200).Select(_ => Grumbles.Next(1000, 120, gRand)).All(t => t >= 61000 && t <= 181000);
+            Check(gCfg.GrumbleSeconds == 120 && gCfg.GrumbleChatRange == 12 && gCfg.GrumbleChatSeconds == 30 && spread
+                && FactionConfig.ClampGrumbleSeconds(0) == 0 && FactionConfig.ClampGrumbleSeconds(-5) == 0 && FactionConfig.ClampGrumbleSeconds(5) == 20
+                && FactionConfig.ClampGrumbleSeconds(99999) == 3600 && FactionConfig.ClampGrumbleSeconds(double.NaN) == 120
+                && new[] { "GrumbleSeconds", "GrumbleChatRange", "GrumbleChatSeconds" }.All(k => FactionConfig.InstructionText.Any(l => l.Contains(k))),
+                "1.0.11: NPCs grumble every 60-180 s by default (0 = never, at least 20 s), players within 12 blocks read one line per 30 s, and #Instructions explain it");
+            var grumbleLang = JObject.Parse(File.ReadAllText(Path.Combine(argv[0], "..", "lang", "en.json")));
+            var gTypes = Directory.GetFiles(argv[0], "*.json").Select(f => JObject.Parse(File.ReadAllText(f))).ToList();
+            var voiced = gTypes.Where(t => t["attributes"]?[Grumbles.VoiceAttr] != null).ToList();
+            Check(voiced.Count > 50 && voiced.All(t => (string)t["sounds"]?["grumble"] == $"lotrnpcs:creature/{t["attributes"][Grumbles.VoiceAttr]}/grumble*"
+                    && (string)t["sounds"]?["hurt"] == $"lotrnpcs:creature/{t["attributes"][Grumbles.VoiceAttr]}/hurt*")
+                && voiced.Select(t => (string)t["attributes"][Grumbles.VoiceAttr]).Distinct().All(v => Enumerable.Range(1, Grumbles.LinesPerVoice).All(i => grumbleLang[$"grumble-{v}-{i}"] != null))
+                && grumbleLang["grumble-say"] != null
+                && (string)gTypes.First(t => (string)t["code"] == "test-mordororc-recruit")["attributes"][Grumbles.VoiceAttr] == "orc"
+                && (string)gTypes.First(t => (string)t["code"] == "test-angmarorc-warrior")["attributes"][Grumbles.VoiceAttr] == "men",
+                "1.0.11: every NPC type has its race's voice, with hurt, death and grumble sounds from that set and 8 grumble lines in the lang file (Angmar warriors sound like Men)");
+        }
+
         Console.WriteLine(fails == 0 ? "ALL PASSED" : fails + " FAILED");
         return fails;
     }

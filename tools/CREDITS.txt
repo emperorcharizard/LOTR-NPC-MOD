@@ -11,7 +11,9 @@ textures use vanilla Vintage Story textures.
 The NPCs' hurt and death sounds in assets/lotrnpcs/sounds/creature are cut, pitched and levelled (by the mod's
 tools/make_sounds.py) from these CC0 recordings on OpenGameArt.org. Thank you:
 - orc: "Monster Sound Effects Pack" by Ogrebane, https://opengameart.org/content/monster-sound-effects-pack, and
-  "80 CC0 creature SFX #2" by rubberduck, https://opengameart.org/node/86875
+  "80 CC0 creature SFX" and "80 CC0 creature SFX #2" by rubberduck, https://opengameart.org/node/85621 and
+  https://opengameart.org/node/86875
 - men, dwarf, hobbit: "grunts of male death and pain" by thebardofblasphemy, https://opengameart.org/comment/3008
-- elf: "Male Grunt/Yelling sounds" by HaelDB (used under its CC0 option),
-  https://opengameart.org/content/male-gruntyelling-sounds
+- elf, and the idle grumbles of Men, dwarves and hobbits: "Male Grunt/Yelling sounds" by HaelDB (used under its
+  CC0 option), https://opengameart.org/content/male-gruntyelling-sounds
+- the idle cough, breaths and "ooh": rubberduck's "80 CC0 creature SFX" packs above

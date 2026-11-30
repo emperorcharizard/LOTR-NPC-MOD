@@ -32,11 +32,13 @@ Each race's Player Model Lib model and the looks its NPCs may have.
   listed may be anything the model offers.
   - The NPC gets looks from these lists when it spawns, and the looks menu offers only these.
   - The build stops if a variant isn't in the model.
-- `sounds` (optional) sets the `hurt` and `death` sounds of the race's NPC types; without it they use the vanilla
-  player's. Ours are five shared sets in `tools/sounds/creature/<set>/` (orc, men, dwarf, elf, hobbit), cut from CC0
-  recordings by `tools/make_sounds.py` (sources in its header and in `tools/CREDITS.txt`). A code ending in `*` picks one of the numbered files at random, as vanilla creatures do:
-  `lotrnpcs:creature/orc/hurt*` plays `hurt1.ogg`, `hurt2.ogg` or `hurt3.ogg`. The build stops if a `lotrnpcs:` sound
-  has no file. A type with several races (Angmar) uses its first race's sounds.
+- `voice` (optional) is the race's sound set, one of the five in `tools/sounds/creature/<voice>/` (orc, men, dwarf,
+  elf, hobbit), cut from CC0 recordings by `tools/make_sounds.py` (sources in its header and in
+  `tools/CREDITS.txt`). Its NPC types get that set's `hurt`, `death` and `grumble` sounds, and grumble lines in chat
+  (`grumble-<voice>-1` to `-8` in the lang file). Without it they use the vanilla player's sounds and never grumble.
+  The game picks one of the numbered files at random, as for vanilla creatures: `lotrnpcs:creature/orc/hurt*`
+  plays `hurt1.ogg`, `hurt2.ogg`, ... The build stops if a sound has no file. A type with several races (Angmar)
+  uses its first race's voice.
 
 Race codes are the middle of the NPC type codes, `test-<race>-<rank>`. `elf` is the Wood Elves.
 

@@ -39,6 +39,8 @@ namespace LotrNpcs
         // The turn toward the NPC it fights, at most FaceRadPerSec, while standing within FaceRange of it.
         public const double FaceRange = 4, FaceRadPerSec = 6;
         long scanTarget;
+        // When this NPC next grumbles (Grumbles.cs); 0 until its first tick.
+        long nextGrumbleMs;
         EntityPartitioning partitions;
         ActionConsumable<Entity> onNeighbor;
 
@@ -128,7 +130,8 @@ namespace LotrNpcs
             return true;
         }
 
-        // Faster healing out of combat, through vanilla health's own "regenSpeed" multiplier, checked once a second.
+        // Faster healing out of combat, through vanilla health's own "regenSpeed" multiplier, checked once a second;
+        // and the idle grumble (Grumbles.cs).
         public override void OnGameTick(float deltaTime)
         {
             if (factions == null || !entity.Alive) return;
@@ -140,6 +143,7 @@ namespace LotrNpcs
             if (factions.Log.On) factions.Log.Tick(entity, Fighting(entity.World.ElapsedMilliseconds), 1, entity.World.ElapsedMilliseconds, factions.Lines);
             float speed = RegenSpeed(factions.Config, entity.World.ElapsedMilliseconds - lastHurtMs);
             if (entity.WatchedAttributes.GetFloat("regenSpeed", 1) != speed) entity.WatchedAttributes.SetFloat("regenSpeed", speed);
+            Grumbles.Tick(entity, factions.Config, ref nextGrumbleMs, Fighting(entity.World.ElapsedMilliseconds));
         }
 
         // Fighting NPCs closer than CombatSpacing to another NPC drift apart, at up to BattleSpacing.PushSpeed blocks

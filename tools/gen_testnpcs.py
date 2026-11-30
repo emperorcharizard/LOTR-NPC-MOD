@@ -1003,8 +1003,9 @@ def entity(code, name, extra_attributes, skin_client, skin_server, health=25, ar
                 {"code": "floatupwhenstuck", "onlyWhenDead": True},
             ] + skin_server,
         },
-        # 1.0.9 (owner: orcs shouldn't grunt like a player): hurt and death from the race's set in races.json
+        # 1.0.9 (owner: orcs shouldn't grunt like a player): hurt and death from the race's voice in races.json
         # (tools/make_sounds.py makes them from CC0 recordings, 1.0.10), the vanilla player's for a race without one.
+        # 1.0.11: "grumble" too, played now and then by src/Grumbles.cs (vanilla's "idle" would play every ~11 s).
         "sounds": {"hurt": "game:player/hurt", "death": "game:player/death", "swim": "game:player/swim"} | (sounds or {}),
     }
 
@@ -1269,6 +1270,11 @@ for code, name, race_code, skin_texture, gear in TEST_NPCS:
     attributes = {"lotrnpcsFaction": FACTION_OF[faction], "lotrnpcsSkinParts": race["parts"]}
     if by_model:
         attributes["lotrnpcsByModel"] = by_model
+    # 1.0.9/1.0.11: the race's sound set, which also picks its grumble lines in chat (Grumbles.cs). A type with
+    # several models (Angmar) sounds like its first race, the one its portrait shows.
+    voice = race.get("voice")
+    if voice:
+        attributes["lotrnpcsVoice"] = voice
     if code in HIDDEN:
         attributes["inCreativeInventory"] = False
     if rank in RANK_STATS:
@@ -1306,8 +1312,7 @@ for code, name, race_code, skin_texture, gear in TEST_NPCS:
         [preset] + gear_textures + skin[1:] + [{"code": "PlayerModelLib:EntityTextureSourceBehavior"}] + client_gear + weapons,
         skin + server_gear + weapons + ([{"code": "lotrnpcs:rider"}] if rank == "rider" else []),
         health, armor_tier, melee, archer=rank == "archer",
-        # A type with several models (Angmar) sounds like its first race, the one its portrait shows.
-        sounds=race.get("sounds"),
+        sounds={kind: f"lotrnpcs:creature/{voice}/{kind}*" for kind in ("hurt", "death", "grumble")} if voice else None,
     ))
 
 write_weapons()
@@ -1773,6 +1778,28 @@ assert set(FOLK) == set(FACTION_OF.values()), "a folk name for every faction"
 for faction, folk in FOLK.items():
     TALK[f"folk-{faction}"] = folk
 
+# 1.0.11 (owner: idle NPCs "grumble a noise or something" in chat): when an idle NPC plays its grumble sound, players
+# within GrumbleChatRange read one of its voice's lines ("Mordor Orc Snaga Gorbag: *grumbles*"); Grumbles.cs.
+GRUMBLES = {
+    "orc": ["*grumbles*", "*snorts and spits*", "Hrrgh... my feet ache.", "*mutters in the Black Speech*",
+            "Grr... when do we eat?", "*growls at nothing*", "Stinking daylight...", "*belches*"],
+    "men": ["*sighs*", "Hmph.", "*clears throat*", "*mutters about the weather*", "Long day...", "*yawns*",
+            "*hums a marching tune*", "Quiet out here."],
+    "dwarf": ["*grumbles*", "Hrmph.", "*mutters in Khuzdul*", "Too much sky up here.", "*taps the ground, listening*",
+              "*grumbles about elves*", "I could use an ale.", "*strokes beard*"],
+    "elf": ["*hums softly*", "*sighs*", "*listens to the trees*", "The stars will be bright tonight.",
+            "*whispers in Sindarin*", "*hums an old song*", "*watches the horizon*", "Mortals are always in a hurry."],
+    "hobbit": ["*stomach rumbles*", "*hums a walking song*", "Is it nearly supper?", "*puffs on a pipe*", "*yawns*",
+               "My feet are sore.", "*sighs*", "I could do with a sit down."],
+}
+GRUMBLE_LINES = 8  # Grumbles.LinesPerVoice
+VOICES = {r["voice"] for r in RACES.values() if r.get("voice")}
+assert set(GRUMBLES) == VOICES and all(len(v) == GRUMBLE_LINES for v in GRUMBLES.values()), "8 grumble lines for every voice"
+TALK["grumble-say"] = "{0}: {1}"
+for voice, lines in GRUMBLES.items():
+    for i, line in enumerate(lines, 1):
+        TALK[f"grumble-{voice}-{i}"] = line
+
 # The creative tab's name is looked up in the game domain (user, 2026-11-03: the tab read "tabname-lotrnpcs").
 lang = {"game:tabname-lotrnpcs": "LOTR NPCs", "tabname-lotrnpcs": "LOTR NPCs"}
 for code, name, *_ in TEST_NPCS:
@@ -1805,7 +1832,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.10",
+        "version": "1.0.11",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

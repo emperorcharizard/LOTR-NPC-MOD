@@ -1,5 +1,5 @@
 """1.0.10: makes the NPCs' hurt and death sounds (tools/sounds/creature/<set>/hurt1-4.ogg, death1-2.ogg) from CC0
-recordings. 1.0.9's were synthesized; the owner asked for something more lore-accurate ("do the hybrid"):
+recordings; 1.0.11 adds the idle grumbles (grumble1-4.ogg, played now and then by src/Grumbles.cs). 1.0.9's were synthesized; the owner asked for something more lore-accurate ("do the hybrid"):
 
 - orc (orcs, goblins, Uruk-hai): raspy monster growls and snarls. Tolkien gives orcs harsh, hideous voices.
 - men (every race of Men): one man's pain and death grunts, as recorded.
@@ -10,6 +10,7 @@ recordings. 1.0.9's were synthesized; the owner asked for something more lore-ac
 Sources, all CC0 on opengameart.org (credited in tools/CREDITS.txt). Download them (the zips unzipped) into one
 folder; files are found by name anywhere under it:
     monster_sfx_pack.zip          Ogrebane          https://opengameart.org/content/monster-sound-effects-pack
+    80-CC0-creature-SFX_0.zip     rubberduck        https://opengameart.org/node/85621
     80-CC0-creature-sfx-2.zip     rubberduck        https://opengameart.org/node/86875
     death pain grunts.wav         thebardofblasphemy https://opengameart.org/comment/3008
     yelling sounds.zip            HaelDB (CC0 of its CC0/OGA-BY dual license)
@@ -39,23 +40,30 @@ SETS = {
         "hurt": [("monster-2.wav", None, None), ("monster-3.wav", None, None), ("monster-7.wav", None, None),
                  ("grunt_06.ogg", None, None)],
         "death": [("monster-8.wav", None, None), ("roar_06.ogg", None, None)],
+        "grumble": [("grunt_01.ogg", None, None), ("grunt_04.ogg", None, None), ("burp_01.ogg", None, None),
+                    ("monster-10.wav", None, None)],
     }),
     "men": (0, {
         "hurt": [(MAN, 6.9, 7.4), (MAN, 8.3, 9.1), (MAN, 29.8, 30.3), (MAN, 40.35, 41.05)],
         "death": [(MAN, 20.35, 21.6), (MAN, 0.45, 1.85)],
+        "grumble": [("3grunt3.wav", None, None), ("3grunt5.wav", None, None), ("cough_01.ogg", None, None)],
     }),
     "dwarf": (-3, {
         "hurt": [(MAN, 38.8, 39.35), (MAN, 27.5, 28.3), (MAN, 31.5, 32.3), (MAN, 44.9, 45.7)],
         "death": [(MAN, 35.9, 37.3), (MAN, 23.8, 25.3)],
+        "grumble": [("3grunt2.wav", None, None), ("3grunt4.wav", None, None), ("3grunt6.wav", None, None)],
     }),
     "hobbit": (4, {
         "hurt": [(MAN, 17.4, 18.4), (MAN, 33.6, 34.5), (MAN, 14.4, 15.2), (MAN, 47.35, 48.2)],
         "death": [(MAN, 3.9, 5.9), (MAN, 10.25, 12.0)],
+        "grumble": [("ooh.ogg", None, None), ("3grunt1.wav", None, None)],
     }),
     "elf": (-2, {
         "hurt": [("2yell1.wav", None, None), ("2yell10.wav", None, None), ("2yell9.wav", None, None),
                  ("2yell3.wav", None, None)],
         "death": [("2yell2.wav", None, None), ("2yell8.wav", None, None)],
+        # Elves don't grumble: a soft breath or sigh.
+        "grumble": [("breath.ogg", None, None), ("breath_02.ogg", None, None)],
     }),
 }
 
@@ -73,7 +81,7 @@ def lowpass(y, sr, cutoff):
     return np.fft.irfft(spec, len(y))
 
 
-def clip(folder, name, start, end, semitones):
+def clip(folder, name, start, end, semitones, rms):
     y, sr = sf.read(find(folder, name), always_2d=True)
     y = y.mean(axis=1)
     if start is not None:
@@ -95,15 +103,19 @@ def clip(folder, name, start, end, semitones):
     y = np.fft.irfft(spec, len(y))
     y[:int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))
     y[-int(0.06 * SR):] *= np.linspace(1, 0, int(0.06 * SR))
-    return level_out(y)
+    return level_out(y, rms)
 
 
-def level_out(y):
-    """The same loudness for every file: RMS 0.05 over the loud half, about the vanilla player grunts'
-    (game:player/hurt1-4 measure 0.024-0.144, most near 0.03), so 30 NPCs in a battle aren't louder than 30 players.
-    Peaks are kept under 0.95."""
+# Loudness by kind (RMS over the loud half). Hurt and death at 0.05, about the vanilla player grunts'
+# (game:player/hurt1-4 measure 0.024-0.144, most near 0.03), so 30 NPCs in a battle aren't louder than 30 players;
+# grumbles quieter, background noise in a camp.
+RMS = {"hurt": 0.05, "death": 0.05, "grumble": 0.035}
+
+
+def level_out(y, rms):
+    """The same loudness for every file of a kind; peaks kept under 0.95."""
     loud = np.sort(np.abs(y))[len(y) // 2:]
-    y = y * 0.05 / np.sqrt(np.mean(loud ** 2))
+    y = y * rms / np.sqrt(np.mean(loud ** 2))
     return y * min(1.0, 0.95 / np.abs(y).max())
 
 
@@ -119,7 +131,7 @@ def main():
         for kind, clips in kinds.items():
             for i, (file, start, end) in enumerate(clips):
                 path = os.path.join(folder, f"{kind}{i + 1}.ogg")
-                y = clip(sys.argv[1], file, start, end, semitones)
+                y = clip(sys.argv[1], file, start, end, semitones, RMS[kind])
                 sf.write(path, y.astype(np.float32), SR, format="OGG", subtype="VORBIS", compression_level=0.6)
                 total += os.path.getsize(path)
                 count += 1

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.11 (2026-11-29)
+- Idle NPCs grumble now and then (owner): about every 2 minutes (a random 1 to 3) an NPC that isn't fighting makes its race's idle noise (orcs growl, snort or belch; Men and dwarves grunt or cough; hobbits and elves sigh), and players within 12 blocks read a line from it in chat, e.g. "Mordor Orc Snaga Gorbag: *mutters in the Black Speech*", at most one line per player every 30 seconds. Eight lines per race. Config: `GrumbleSeconds` (0 = never), `GrumbleChatRange` (0 = no chat lines), `GrumbleChatSeconds`.
+- `tools/data/races.json`: each race names its `voice` (orc, men, dwarf, elf, hobbit) instead of sound codes; it picks the hurt, death and grumble sounds and the grumble lines.
+
 ## 1.0.10 (2026-11-29)
 - The race sounds are real voices now, from CC0 recordings (owner: more lore-accurate): orcs snarl and growl (Tolkien's orcs have harsh, hideous voices); Men use one man's pain and death grunts; dwarves other takes of him pitched down, hobbits pitched up; elves a second, clearer voice. Four hurt and two death clips per set, at the player grunt's loudness. Credits in `CREDITS.txt`.
 
