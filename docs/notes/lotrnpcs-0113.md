@@ -365,3 +365,9 @@ Installed lotrnpcs_1.0.11-test.zip (1.0.7 zip removed from Mods; it is still in 
 - Sounds could not be checked by ear (no audio for Claude) and the client log has no per-file line for preloaded sounds; 176 and 177.1 wait for the owner. Hurt sounds need a real hit (command kills only play death).
 - Spawned and removed (explicit types and ranges): 2 Haradrim and 2 wicked dwarf recruits at 1723 6 359; 2 hobbits, 2 wood elves, 1 Gondor and 1 dwarf recruit 300 blocks east (bodies left to decay). The 52 older test NPCs around 1723 6 359 were left as they were.
 - Line to reword maybe: the orc "Stinking daylight..." plays at night too (lines don't know the time of day).
+
+## 2026-11-29: 1.0.12, no animal orc cries, quieter hurt sounds
+Owner: "get rid of the animal hurt sound effects, and maybe make the hurt sound effects a bit quieter in general since it would get annoying". Only the orc set came from creature/monster packs, so:
+- Orc hurt: HaelDB vocalist 3 yells 3yell3, 3yell4, 3yell12 (first 0.55 s), 3yell15 (first 0.6 s); death 3yell10, 3yell11; all -3 semitones and `RASP` 2.5 (tanh soft clip of the voice, then a 5 kHz low-pass). Hurt 0.44-0.64 s. Spectrograms: voiced cries with a raspy top. The orc grumbles (rubberduck grunts, burp, Ogrebane monster-10) stay but now also go -3 with the rasp, as the whole set does.
+- Loudness (RMS over the loud half): hurt 0.05 -> 0.03 (vanilla player grunts mostly ~0.03), death 0.05 -> 0.04, grumble 0.035 -> 0.025. All 44 files rewritten.
+- Build: offline tests pass. Zip 1,779,282 bytes (1.0.11 1,783,467). Not heard in game.

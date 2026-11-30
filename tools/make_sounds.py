@@ -1,7 +1,9 @@
 """1.0.10: makes the NPCs' hurt and death sounds (tools/sounds/creature/<set>/hurt1-4.ogg, death1-2.ogg) from CC0
 recordings; 1.0.11 adds the idle grumbles (grumble1-4.ogg, played now and then by src/Grumbles.cs). 1.0.9's were synthesized; the owner asked for something more lore-accurate ("do the hybrid"):
 
-- orc (orcs, goblins, Uruk-hai): raspy monster growls and snarls. Tolkien gives orcs harsh, hideous voices.
+- orc (orcs, goblins, Uruk-hai): Tolkien gives orcs harsh, hideous voices. Hurt and death: a man's rough yells
+  (HaelDB's vocalist 3), 3 semitones down with a clipped rasp; 1.0.12 (owner: "get rid of the animal hurt sound
+  effects") replaced the monster-pack growls there. The growls stay as their idle grumbles.
 - men (every race of Men): one man's pain and death grunts, as recorded.
 - dwarf: other takes of the same man, pitched down 3 semitones (deeper, a bigger chest).
 - hobbit: other takes of the same man, pitched up 4 semitones (lighter, a smaller frame).
@@ -36,10 +38,10 @@ MAN = "death pain grunts.wav"  # 50 s of separate cries; clips name the seconds 
 
 # set -> (semitones, {kind: [(file, start s, end s), ...]}); None = the whole file.
 SETS = {
-    "orc": (0, {
-        "hurt": [("monster-2.wav", None, None), ("monster-3.wav", None, None), ("monster-7.wav", None, None),
-                 ("grunt_06.ogg", None, None)],
-        "death": [("monster-8.wav", None, None), ("roar_06.ogg", None, None)],
+    "orc": (-3, {
+        "hurt": [("3yell3.wav", None, None), ("3yell4.wav", None, None), ("3yell12.wav", 0, 0.55),
+                 ("3yell15.wav", 0, 0.6)],
+        "death": [("3yell10.wav", None, None), ("3yell11.wav", None, None)],
         "grumble": [("grunt_01.ogg", None, None), ("grunt_04.ogg", None, None), ("burp_01.ogg", None, None),
                     ("monster-10.wav", None, None)],
     }),
@@ -81,7 +83,11 @@ def lowpass(y, sr, cutoff):
     return np.fft.irfft(spec, len(y))
 
 
-def clip(folder, name, start, end, semitones, rms):
+# Rasp: soft clipping of the voice (tanh, this much drive) and a 5 kHz low-pass to take the fizz off it.
+RASP = {"orc": 2.5}
+
+
+def clip(folder, name, start, end, semitones, rms, rasp=0):
     y, sr = sf.read(find(folder, name), always_2d=True)
     y = y.mean(axis=1)
     if start is not None:
@@ -97,6 +103,8 @@ def clip(folder, name, start, end, semitones, rms):
     y = lowpass(y, sr, min(sr / 2, SR / 2 / factor) * 0.95)
     n = int(len(y) / factor * SR / sr)
     y = np.interp(np.linspace(0, len(y) - 1, n), np.arange(len(y)), y)
+    if rasp:
+        y = lowpass(np.tanh(rasp * y / np.abs(y).max()), SR, 5000)
     # No rumble under 80 Hz; 10 ms fade in, 60 ms out (clips cut from a longer cry end mid-sound).
     spec = np.fft.rfft(y)
     spec[np.fft.rfftfreq(len(y), 1 / SR) < 80] = 0
@@ -106,10 +114,10 @@ def clip(folder, name, start, end, semitones, rms):
     return level_out(y, rms)
 
 
-# Loudness by kind (RMS over the loud half). Hurt and death at 0.05, about the vanilla player grunts'
-# (game:player/hurt1-4 measure 0.024-0.144, most near 0.03), so 30 NPCs in a battle aren't louder than 30 players;
-# grumbles quieter, background noise in a camp.
-RMS = {"hurt": 0.05, "death": 0.05, "grumble": 0.035}
+# Loudness by kind (RMS over the loud half). The vanilla player grunts (game:player/hurt1-4) measure 0.024-0.144,
+# most near 0.03. 1.0.12 (owner: hurt sounds "a bit quieter in general since it would get annoying"): hurt 0.03
+# (was 0.05), death 0.04 (once per NPC), grumbles 0.025 (background noise in a camp; was 0.035).
+RMS = {"hurt": 0.03, "death": 0.04, "grumble": 0.025}
 
 
 def level_out(y, rms):
@@ -131,7 +139,7 @@ def main():
         for kind, clips in kinds.items():
             for i, (file, start, end) in enumerate(clips):
                 path = os.path.join(folder, f"{kind}{i + 1}.ogg")
-                y = clip(sys.argv[1], file, start, end, semitones, RMS[kind])
+                y = clip(sys.argv[1], file, start, end, semitones, RMS[kind], RASP.get(name, 0))
                 sf.write(path, y.astype(np.float32), SR, format="OGG", subtype="VORBIS", compression_level=0.6)
                 total += os.path.getsize(path)
                 count += 1

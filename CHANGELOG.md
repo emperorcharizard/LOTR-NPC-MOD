@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.12 (2026-11-29)
+- Orcs no longer sound like animals when hit or killed (owner): their hurt and death cries are a man's rough yells, pitched down with a raspy edge, instead of monster-pack growls. The growls stay as their idle grumbles.
+- Hurt sounds are quieter (owner: they got annoying): about the vanilla player grunt's loudness, 40% below before; death cries 20% and idle grumbles 30% quieter.
+
 ## 1.0.11 (2026-11-29)
 - Idle NPCs grumble now and then (owner): about every 2 minutes (a random 1 to 3) an NPC that isn't fighting makes its race's idle noise (orcs growl, snort or belch; Men and dwarves grunt or cough; hobbits and elves sigh), and players within 12 blocks read a line from it in chat, e.g. "Mordor Orc Snaga Gorbag: *mutters in the Black Speech*", at most one line per player every 30 seconds. Eight lines per race. Config: `GrumbleSeconds` (0 = never), `GrumbleChatRange` (0 = no chat lines), `GrumbleChatSeconds`.
 - `tools/data/races.json`: each race names its `voice` (orc, men, dwarf, elf, hobbit) instead of sound codes; it picks the hurt, death and grumble sounds and the grumble lines.
