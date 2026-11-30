@@ -4,7 +4,8 @@ description: Where the lotrnpcs work stands and what's next; read first, update 
 ---
 
 # Update 2026-11-29: 1.0.13 on main (not released, not installed; 1.0.12 is installed)
-No grumbling in combat or for 30 s after it, or in a battle line (`InCombat`). Owner also reported (same day): riders ride through crowds of NPCs and won't attack; being looked at next.
+No grumbling in combat or for 30 s after it, or in a battle line (`InCombat`). Owner also reported (same day): riders ride through crowds of NPCs and won't attack. Not reproduced: 3 wild Rohan riders v 10 Dunlending warriors at 2400 6 400 (1.0.12, battle log lotrnpcs-battle-20261129-224531.csv) landed 41/51 blows, 14 charge hits, 2 kills; asked the owner for the situation (hired or wild, faction, orders).
+**Incident 2026-11-29 22:46:** the owner's hired Angmar captain Karanzôr (entity 13693) followed the player through /tp to that staging and was killed by the Dunlendings. Lesson: before spawning enemies, check for the player's followers near the player (`/entity find e[range=40,alive=true]`, look for FollowOwner) and stage far from them, or have them guard first. Body near 2400 6 400.
 
 # Update 2026-11-29: 1.0.12 on main (not released)
 Owner: no animal hurt sounds, hurt sounds quieter. Orc hurt/death are now HaelDB's vocalist-3 yells at -3 semitones with a rasp (make_sounds.py `RASP`); loudness hurt 0.03, death 0.04, grumble 0.025 (was 0.05/0.05/0.035). Checklist 176.1/176.4 reworded. Next: owner listens in game, then ask before `--publish`.
@@ -96,6 +97,6 @@ And (owner): "not too many conflicting paths": one system decides where a fighti
 2. Checklist items still open in 110-119: 110.1, 112.2 (needs a second player), 112.6, 112.8 (weapons and shields in hand, by eye), 113.5, 113.8, 113.9, 114.8, 116.2, 117.6 (needs Teapot's Giant Boar), 117.8 (needs Feverstone Wilds removed), 119.2 (recruits in two formations).
 3. Sections 1-109 of the checklist were never ticked, although many were tested back then (results in the older notes).
 
-**Test world:** "Emperorcharizars Superflat Place", creative, superflat. The battle area is around 1500 3 300. The owner's hired goblin Muckrot is in the roster; leave it alone.
+**Test world:** "Emperorcharizars Superflat Place", creative, superflat. The battle area is around 1500 3 300. The owner's hired goblin Muckrot is in the roster; leave it alone. Followers teleport with the player: never stage a fight with them nearby (Karanzôr was lost that way, 2026-11-29).
 
 **2026-11-15 in game:** 0.0.142 installed. Riders now strike (all swings reach the blow; 6 and 9 kills v 10 Dunlendings, no losses) but chase up to ~55 blocks (139.3 open). 0.0.140 blow timing: Mordor won 1 of 3 v Gondor (was 0 of 3). 0.0.141 horses stayed close. Open: 135.1/135.3-5, 136, 137, 138 (needs hiring), 139.3.
