@@ -942,3 +942,10 @@ Since 1.0.6 (owner: "publish as 1.06"), test with `lotrnpcs_1.0.6-test.zip`.
 - [ ] A freshly hired NPC of each race gets a name from the new lists (an NPC hired before keeps its old name)
 - [ ] Talk menu shows the new lines and options ("<Ask a question about the world>", "I am relieving you of my service.")
 - [ ] Join menu and room/roster lines use the new folk names ("Mordor Orcs", "Southron", "Wood Elves")
+
+## 176. Race hurt and death sounds (not built yet, see docs/notes/handoff-race-sounds.md)
+- [ ] 176.1 Hit an orc (Mordor, Gundabad, Misty Mountains goblin, Uruk-hai): it plays the orc hurt sound, not the player grunt; killed, the orc death sound
+- [ ] 176.2 Each other race that got its own set (fill in once the owner picks) plays it when hurt and killed; races without one still use the vanilla player sounds
+- [ ] 176.3 Hired NPCs and riders use the same sounds as wild ones of their race
+- [ ] 176.4 A 20 v 20 battle isn't a wall of noise and FPS is no worse than before (compare with the same staging)
+- [ ] 176.5 Faction pack (Lindon example): its NPCs use the template's sounds, or the pack's own if packs may set them
