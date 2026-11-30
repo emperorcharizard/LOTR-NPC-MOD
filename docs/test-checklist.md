@@ -957,5 +957,5 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 177.1 Stand near idle NPCs of each race for a few minutes: now and then one makes a quiet idle noise (orcs growl, snort or belch; Men and dwarves grunt or cough; hobbits and elves sigh), not every few seconds
 - [x] 177.2 With it, chat shows a line from it like "Mordor Orc Snaga Gorbag: *mutters in the Black Speech*", in the race's voice; nothing from NPCs more than 12 blocks away
 - [ ] 177.3 A camp of 10+ NPCs doesn't flood chat (at most one line every 30 s) and doesn't sound like a constant drone
-- [ ] 177.4 NPCs in a fight don't grumble; hired followers do, wild ones too
+- [ ] 177.4 NPCs in a fight don't grumble, nor for 30 s after it, nor in a battle line (1.0.13); hired followers do, wild ones too
 - [ ] 177.5 Config: GrumbleSeconds 0 stops it, GrumbleChatRange 0 keeps the sounds but no chat lines (after /recruits faction reload or a restart)

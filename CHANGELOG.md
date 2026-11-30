@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.13 (2026-11-29)
+- NPCs never grumble in combat (owner): not while fighting, not for 30 seconds after they last swung, shot, chased an enemy or were hit, and not while standing in a battle line.
+
 ## 1.0.12 (2026-11-29)
 - Orcs no longer sound like animals when hit or killed (owner): their hurt and death cries are a man's rough yells, pitched down with a raspy edge, instead of monster-pack growls. The growls stay as their idle grumbles.
 - Hurt sounds are quieter (owner: they got annoying): about the vanilla player grunt's loudness, 40% below before; death cries 20% and idle grumbles 30% quieter.

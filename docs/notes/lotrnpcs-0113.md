@@ -371,3 +371,6 @@ Owner: "get rid of the animal hurt sound effects, and maybe make the hurt sound 
 - Orc hurt: HaelDB vocalist 3 yells 3yell3, 3yell4, 3yell12 (first 0.55 s), 3yell15 (first 0.6 s); death 3yell10, 3yell11; all -3 semitones and `RASP` 2.5 (tanh soft clip of the voice, then a 5 kHz low-pass). Hurt 0.44-0.64 s. Spectrograms: voiced cries with a raspy top. The orc grumbles (rubberduck grunts, burp, Ogrebane monster-10) stay but now also go -3 with the rasp, as the whole set does.
 - Loudness (RMS over the loud half): hurt 0.05 -> 0.03 (vanilla player grunts mostly ~0.03), death 0.05 -> 0.04, grumble 0.035 -> 0.025. All 44 files rewritten.
 - Build: offline tests pass. Zip 1,779,282 bytes (1.0.11 1,783,467). Not heard in game.
+
+## 2026-11-29: 1.0.13, no grumbling in combat
+Owner: "make sure they also dont grumble in combat". 1.0.11 skipped only while `Fighting` (3 s after the last MarkFighting from seek, melee, archery, hiding or a hit), which leaves gaps between enemies. Now `EntityBehaviorFactionMember.InCombat`: fighting, within `Grumbles.CalmAfterFightMs` (30 s) of the last fighting moment, or in a battle line (`Lines.LineOf`). `fightingUntil` starts at long.MinValue/2 (was 0, which would have held grumbles for the first 27 s of a server). New offline check. Zip 1,779,407 bytes. Not tested in game.

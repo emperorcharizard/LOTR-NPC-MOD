@@ -2937,6 +2937,10 @@ public static class Program {
                 && FactionConfig.ClampGrumbleSeconds(99999) == 3600 && FactionConfig.ClampGrumbleSeconds(double.NaN) == 120
                 && new[] { "GrumbleSeconds", "GrumbleChatRange", "GrumbleChatSeconds" }.All(k => FactionConfig.InstructionText.Any(l => l.Contains(k))),
                 "1.0.11: NPCs grumble every 60-180 s by default (0 = never, at least 20 s), players within 12 blocks read one line per 30 s, and #Instructions explain it");
+            long markedAt = 100000, until = markedAt + EntityBehaviorFactionMember.FightingMs;
+            Check(!Grumbles.Calm(markedAt + 1000, until) && !Grumbles.Calm(markedAt + 29000, until) && Grumbles.Calm(markedAt + 30000, until)
+                && Grumbles.Calm(markedAt + 60000, until) && Grumbles.Calm(1000, long.MinValue / 2 + EntityBehaviorFactionMember.FightingMs),
+                "1.0.13: no grumbling until 30 s after an NPC last fought; one that never fought may grumble");
             var grumbleLang = JObject.Parse(File.ReadAllText(Path.Combine(argv[0], "..", "lang", "en.json")));
             var gTypes = Directory.GetFiles(argv[0], "*.json").Select(f => JObject.Parse(File.ReadAllText(f))).ToList();
             var voiced = gTypes.Where(t => t["attributes"]?[Grumbles.VoiceAttr] != null).ToList();

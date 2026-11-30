@@ -18,14 +18,22 @@ namespace LotrNpcs
     {
         public const int LinesPerVoice = 8;
         public const string VoiceAttr = "lotrnpcsVoice";
+        // 1.0.13: no grumbling until this long after the NPC last fought (swung, shot, chased or was hit): the
+        // "fighting" mark lasts only 3 s, so without it an NPC could grumble between two enemies.
+        public const long CalmAfterFightMs = 30000;
+
+        /// <summary>True once CalmAfterFightMs have passed since the NPC last fought. fightingUntil is its fighting
+        /// mark, set FightingMs after that moment.</summary>
+        public static bool Calm(long now, long fightingUntil) => now >= fightingUntil - EntityBehaviorFactionMember.FightingMs + CalmAfterFightMs;
         // When each player may next read a grumble line, so a camp of NPCs doesn't fill their chat.
         static readonly Dictionary<string, long> nextLineFor = new Dictionary<string, long>();
 
         /// <summary>The next grumble time: a random half to one and a half times the config's seconds from now.</summary>
         public static long Next(long now, double seconds, Random rand) => now + (long)(seconds * (0.5 + rand.NextDouble()) * 1000);
 
-        /// <summary>Called once a second by lotrnpcs:factionmember. nextAt is the NPC's own timer (0 = not set).</summary>
-        public static void Tick(Entity npc, FactionConfig config, ref long nextAt, bool fighting)
+        /// <summary>Called once a second by lotrnpcs:factionmember. nextAt is the NPC's own timer (0 = not set);
+        /// inCombat skips the grumble (EntityBehaviorFactionMember.InCombat).</summary>
+        public static void Tick(Entity npc, FactionConfig config, ref long nextAt, bool inCombat)
         {
             double seconds = FactionConfig.ClampGrumbleSeconds(config.GrumbleSeconds);
             if (seconds <= 0) return;
@@ -35,7 +43,7 @@ namespace LotrNpcs
             if (now < nextAt) return;
             nextAt = Next(now, seconds, npc.World.Rand);
             string voice = npc.Properties.Attributes?[VoiceAttr].AsString();
-            if (fighting || voice == null) return;
+            if (inCombat || voice == null) return;
             npc.PlayEntitySound("grumble");
             Say(npc, voice, config, now);
         }

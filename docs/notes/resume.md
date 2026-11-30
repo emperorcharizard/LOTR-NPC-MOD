@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-29: 1.0.13 on main (not released, not installed; 1.0.12 is installed)
+No grumbling in combat or for 30 s after it, or in a battle line (`InCombat`). Owner also reported (same day): riders ride through crowds of NPCs and won't attack; being looked at next.
+
 # Update 2026-11-29: 1.0.12 on main (not released)
 Owner: no animal hurt sounds, hurt sounds quieter. Orc hurt/death are now HaelDB's vocalist-3 yells at -3 semitones with a rasp (make_sounds.py `RASP`); loudness hurt 0.03, death 0.04, grumble 0.025 (was 0.05/0.05/0.035). Checklist 176.1/176.4 reworded. Next: owner listens in game, then ask before `--publish`.
 

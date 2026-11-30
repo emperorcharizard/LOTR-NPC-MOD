@@ -30,7 +30,7 @@ namespace LotrNpcs
         // worked out a few times a second from the entity partitions (no allocation: the callback is cached).
         public const long FightingMs = 3000;
         const float ScanSeconds = 0.25f, IdleScanSeconds = 1f;
-        long fightingUntil;
+        long fightingUntil = long.MinValue / 2; // never fought
         float sinceScan;
         double pushX, pushZ, scanSpacing, enemySpacing, brake, headX, headZ;
         bool lookAhead, scanFighting;
@@ -49,6 +49,9 @@ namespace LotrNpcs
         /// <summary>The seek and melee tasks call this while chasing or hitting something.</summary>
         public void MarkFighting(long now) => fightingUntil = now + FightingMs;
         public bool Fighting(long now) => now < fightingUntil;
+        /// <summary>1.0.13 (owner: "make sure they also dont grumble in combat"): fighting, within
+        /// Grumbles.CalmAfterFightMs of it, or standing in a battle line.</summary>
+        public bool InCombat(long now) => !Grumbles.Calm(now, fightingUntil) || factions?.Lines.LineOf(entity.EntityId) != null;
 
         public override void Initialize(EntityProperties properties, JsonObject attributes)
         {
@@ -143,7 +146,7 @@ namespace LotrNpcs
             if (factions.Log.On) factions.Log.Tick(entity, Fighting(entity.World.ElapsedMilliseconds), 1, entity.World.ElapsedMilliseconds, factions.Lines);
             float speed = RegenSpeed(factions.Config, entity.World.ElapsedMilliseconds - lastHurtMs);
             if (entity.WatchedAttributes.GetFloat("regenSpeed", 1) != speed) entity.WatchedAttributes.SetFloat("regenSpeed", speed);
-            Grumbles.Tick(entity, factions.Config, ref nextGrumbleMs, Fighting(entity.World.ElapsedMilliseconds));
+            Grumbles.Tick(entity, factions.Config, ref nextGrumbleMs, InCombat(entity.World.ElapsedMilliseconds));
         }
 
         // Fighting NPCs closer than CombatSpacing to another NPC drift apart, at up to BattleSpacing.PushSpeed blocks
