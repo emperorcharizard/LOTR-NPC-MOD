@@ -357,3 +357,11 @@ Owner (after hearing that NPCs make no idle noise): "Just need to make the idle 
 - Grumble clips (make_sounds.py, RMS 0.035, quieter than hurt): orc rubberduck grunt_01, grunt_04, burp_01 + Ogrebane monster-10; men HaelDB 3grunt3, 3grunt5 + rubberduck cough_01; dwarf 3grunt2, 3grunt4, 3grunt6 at -3; hobbit rubberduck ooh + 3grunt1 at +4; elf rubberduck breath, breath_02 at -2. No new downloads (rubberduck's first pack, already downloaded, is now used and credited). No CC0 hum/sigh pack was found. Picked by name and spectrogram, not by ear.
 - Offline tests: 2 new checks (settings, clamp, instructions; every type's voice, sounds and 8 lang lines). Checklist 177.
 - Build: offline tests pass (468 sound references). Zip 1,783,467 bytes (1.0.10 1,695,713).
+
+## In game 2026-11-29 on 1.0.11 (Claude, computer use)
+Installed lotrnpcs_1.0.11-test.zip (1.0.7 zip removed from Mods; it is still in releases/), launched the test world; log shows lotrnpcs 1.0.11, no sound or asset errors. Test settings GrumbleSeconds 20 and GrumbleChatSeconds 5, restored to 120 / 30 and reloaded afterwards.
+- Chat lines in every voice: "Isengard Uruk-hai captain: Stinking daylight..." (seconds after login, at night), "Angmar warrior: Long day..." (Angmar warriors use the men voice), "Wicked dwarf recruit: *grumbles about elves*", "Dwarf recruit: *grumbles about elves*", "Wood elf recruit: *hums an old song*", "Hobbit: *puffs on a pipe*", "Gondor recruit: Long day...". Checklist 177.2 ticked.
+- Lines are rare from wild NPCs: they wander 30-50 blocks off within a minute or two of spawning, beyond the 12-block chat range; you hear mostly from NPCs you stand among and from followers.
+- Sounds could not be checked by ear (no audio for Claude) and the client log has no per-file line for preloaded sounds; 176 and 177.1 wait for the owner. Hurt sounds need a real hit (command kills only play death).
+- Spawned and removed (explicit types and ranges): 2 Haradrim and 2 wicked dwarf recruits at 1723 6 359; 2 hobbits, 2 wood elves, 1 Gondor and 1 dwarf recruit 300 blocks east (bodies left to decay). The 52 older test NPCs around 1723 6 359 were left as they were.
+- Line to reword maybe: the orc "Stinking daylight..." plays at night too (lines don't know the time of day).
