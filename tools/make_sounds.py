@@ -1,154 +1,129 @@
-"""1.0.9: makes the NPCs' hurt and death sounds (tools/sounds/creature/<set>/hurt1..3.ogg, death1..2.ogg).
+"""1.0.10: makes the NPCs' hurt and death sounds (tools/sounds/creature/<set>/hurt1-4.ogg, death1-2.ogg) from CC0
+recordings. 1.0.9's were synthesized; the owner asked for something more lore-accurate ("do the hybrid"):
 
-Owner, 2026-11-29: five shared sets (orc for orcs, goblins and Uruk-hai; men for every race of Men; dwarf; elf;
-hobbit), made by us rather than taken from another mod. They are synthesized here, no recordings: a buzzing voice
-source (harmonics of a pitch that rises and falls) shaped by vowel formants, with breath noise, and for the rougher
-races growl (period doubling), rasp and soft clipping. Each set is the same few shapes of cry with its own pitch,
-vocal tract size and roughness.
+- orc (orcs, goblins, Uruk-hai): raspy monster growls and snarls. Tolkien gives orcs harsh, hideous voices.
+- men (every race of Men): one man's pain and death grunts, as recorded.
+- dwarf: other takes of the same man, pitched down 3 semitones (deeper, a bigger chest).
+- hobbit: other takes of the same man, pitched up 4 semitones (lighter, a smaller frame).
+- elf: a second, clearer voice's yelps and cries, pitched down 2 semitones so they aren't shrill.
 
-The .ogg files are committed, so the build doesn't need this script or its library. Run it only to change the sounds:
-    python -m pip install --user soundfile      (once; libsndfile with Vorbis)
-    python tools/make_sounds.py                 (rewrites tools/sounds/creature/*)
-Vorbis files carry a random stream serial, so a rerun changes every file even with the same sound.
-The game picks one of a numbered set at random from the code "lotrnpcs:creature/orc/hurt*" (vanilla convention,
-e.g. game:creature/goat/hurt* with hurt1..3.ogg); races.json names the code per race.
+Sources, all CC0 on opengameart.org (credited in tools/CREDITS.txt). Download them (the zips unzipped) into one
+folder; files are found by name anywhere under it:
+    monster_sfx_pack.zip          Ogrebane          https://opengameart.org/content/monster-sound-effects-pack
+    80-CC0-creature-sfx-2.zip     rubberduck        https://opengameart.org/node/86875
+    death pain grunts.wav         thebardofblasphemy https://opengameart.org/comment/3008
+    yelling sounds.zip            HaelDB (CC0 of its CC0/OGA-BY dual license)
+                                                    https://opengameart.org/content/male-gruntyelling-sounds
+
+    python -m pip install --user soundfile           (once; libsndfile with Vorbis)
+    python tools/make_sounds.py <folder>             (rewrites tools/sounds/creature/*)
+
+The .ogg files are committed, so the build needs neither this script nor the sources. Vorbis files carry a random
+stream serial, so a rerun changes every file even with the same sound. The game picks one of a numbered set at random
+from "lotrnpcs:creature/orc/hurt*" (vanilla convention, e.g. game:creature/goat/hurt* with hurt1-3.ogg); races.json
+names the code per race.
 """
 import os
+import sys
 
 import numpy as np
 import soundfile as sf
 
 SR = 22050
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds", "creature")
+MAN = "death pain grunts.wav"  # 50 s of separate cries; clips name the seconds they take
 
-# Vowel formants (Hz, an average adult male voice) and their relative strengths.
-VOWELS = {
-    "a": (730, 1090, 2440),
-    "u": (640, 1190, 2390),  # the "uh" in "hut"
-    "o": (570, 840, 2410),
-    "e": (530, 1840, 2480),
-    "ae": (660, 1720, 2410),
-}
-BANDWIDTHS = np.array([90.0, 110.0, 170.0])
-GAINS = np.array([1.0, 0.55, 0.28])
-
-# f0: base pitch; tract: formant scale (lower = bigger throat); bw: formant bandwidth scale (wider = duller);
-# drive: soft clipping; growl: period doubling; rough: fast random loudness flutter; jitter: pitch wobble;
-# breath: breath noise.
+# set -> (semitones, {kind: [(file, start s, end s), ...]}); None = the whole file.
 SETS = {
-    "orc":    dict(f0=84,  tract=0.82, bw=1.45, drive=3.2, growl=0.55, rough=0.35, jitter=0.045, breath=0.18),
-    "men":    dict(f0=116, tract=1.00, bw=1.00, drive=1.4, growl=0.05, rough=0.08, jitter=0.015, breath=0.10),
-    "dwarf":  dict(f0=97,  tract=0.92, bw=1.15, drive=1.9, growl=0.15, rough=0.18, jitter=0.025, breath=0.12),
-    "elf":    dict(f0=150, tract=1.06, bw=0.85, drive=1.0, growl=0.00, rough=0.03, jitter=0.010, breath=0.22),
-    "hobbit": dict(f0=205, tract=1.17, bw=0.95, drive=1.1, growl=0.00, rough=0.05, jitter=0.020, breath=0.14),
+    "orc": (0, {
+        "hurt": [("monster-2.wav", None, None), ("monster-3.wav", None, None), ("monster-7.wav", None, None),
+                 ("grunt_06.ogg", None, None)],
+        "death": [("monster-8.wav", None, None), ("roar_06.ogg", None, None)],
+    }),
+    "men": (0, {
+        "hurt": [(MAN, 6.9, 7.4), (MAN, 8.3, 9.1), (MAN, 29.8, 30.3), (MAN, 40.35, 41.05)],
+        "death": [(MAN, 20.35, 21.6), (MAN, 0.45, 1.85)],
+    }),
+    "dwarf": (-3, {
+        "hurt": [(MAN, 38.8, 39.35), (MAN, 27.5, 28.3), (MAN, 31.5, 32.3), (MAN, 44.9, 45.7)],
+        "death": [(MAN, 35.9, 37.3), (MAN, 23.8, 25.3)],
+    }),
+    "hobbit": (4, {
+        "hurt": [(MAN, 17.4, 18.4), (MAN, 33.6, 34.5), (MAN, 14.4, 15.2), (MAN, 47.35, 48.2)],
+        "death": [(MAN, 3.9, 5.9), (MAN, 10.25, 12.0)],
+    }),
+    "elf": (-2, {
+        "hurt": [("2yell1.wav", None, None), ("2yell10.wav", None, None), ("2yell9.wav", None, None),
+                 ("2yell3.wav", None, None)],
+        "death": [("2yell2.wav", None, None), ("2yell8.wav", None, None)],
+    }),
 }
 
-# Cries: duration (s), pitch keyframes (time 0..1, x base pitch), vowel keyframes, loudness peak time (0..1).
-# A death cry with two parts is a short gasp, a gap, then the long fall.
-HURT = [
-    dict(dur=0.30, pitch=[(0, 1.20), (0.25, 1.30), (1, 0.82)], vowels=[(0, "u"), (0.5, "a"), (1, "u")], peak=0.12),
-    dict(dur=0.38, pitch=[(0, 1.35), (0.15, 1.45), (1, 0.85)], vowels=[(0, "a"), (1, "a")], peak=0.10),
-    dict(dur=0.24, pitch=[(0, 1.10), (0.4, 1.18), (1, 0.90)], vowels=[(0, "e"), (1, "u")], peak=0.18, breath=1.8),
-]
-DEATH = [
-    [dict(dur=1.05, pitch=[(0, 1.30), (0.2, 1.38), (0.55, 1.05), (1, 0.62)], vowels=[(0, "a"), (0.5, "o"), (1, "u")],
-          peak=0.10, release=2.2, fade_breath=True)],
-    [dict(dur=0.22, pitch=[(0, 1.25), (1, 1.10)], vowels=[(0, "ae"), (1, "a")], peak=0.2, breath=1.5),
-     0.07,
-     dict(dur=0.85, pitch=[(0, 1.15), (0.3, 1.05), (1, 0.58)], vowels=[(0, "a"), (0.6, "o"), (1, "u")],
-          peak=0.08, release=2.0, fade_breath=True)],
-]
+
+def find(folder, name):
+    for root, _, files in os.walk(folder):
+        if name in files and "__MACOSX" not in root:
+            return os.path.join(root, name)
+    sys.exit(f"{name} not found under {folder} (see the sources at the top of tools/make_sounds.py)")
 
 
-def smooth_noise(rng, n, rate):
-    """Random values changing about `rate` times a second, joined smoothly; -1..1."""
-    points = int(n / SR * rate) + 3
-    return np.interp(np.arange(n) / SR * rate, np.arange(points), rng.uniform(-1, 1, points))
+def lowpass(y, sr, cutoff):
+    spec = np.fft.rfft(y)
+    spec[np.fft.rfftfreq(len(y), 1 / sr) > cutoff] = 0
+    return np.fft.irfft(spec, len(y))
 
 
-def keyframes(u, frames):
-    return np.interp(u, [t for t, _ in frames], [v for _, v in frames])
-
-
-def formant_gain(f, formants, bws):
-    """Loudness of frequency f (per sample) through the vowel formants (per sample, n x 3)."""
-    g = np.full_like(f, 0.015)
-    for i in range(3):
-        g += GAINS[i] / np.sqrt(1 + ((f - formants[:, i]) / (bws[i] / 2)) ** 2)
-    return g
-
-
-def cry(shape, p, rng):
-    n = int(shape["dur"] * SR * rng.uniform(0.93, 1.07))
-    u = np.linspace(0, 1, n)
-    f0 = p["f0"] * rng.uniform(0.95, 1.05) * keyframes(u, shape["pitch"]) * (1 + p["jitter"] * smooth_noise(rng, n, 25))
-    phase = 2 * np.pi * np.cumsum(f0) / SR
-
-    # Formants move from vowel to vowel.
-    times = [t for t, _ in shape["vowels"]]
-    formants = np.stack([np.interp(u, times, [VOWELS[v][i] for _, v in shape["vowels"]]) for i in range(3)], axis=1)
-    formants *= p["tract"]
-    bws = BANDWIDTHS * p["bw"]
-
-    voice = np.zeros(n)
-    for k in range(1, int(5500 / f0.min()) + 1):
-        fk = k * f0
-        voice += np.where(fk < SR / 2 - 400, formant_gain(fk, formants, bws) / k, 0) * np.sin(k * phase)
-    # Growl: every other pulse louder, which adds the half-pitch undertone of a rough throat.
-    voice *= 1 + p["growl"] * np.sin(phase / 2)
-    voice *= 1 + p["rough"] * smooth_noise(rng, n, 70)
-
-    # Breath noise through the middle vowel, puffing with the pitch.
-    noise = np.fft.rfft(rng.standard_normal(n))
-    freqs = np.fft.rfftfreq(n, 1 / SR)
-    mid = formants[n // 2][None, :].repeat(len(freqs), axis=0)
-    noise = np.fft.irfft(noise * formant_gain(freqs, mid, bws * 2.5), n)
-    breath = p["breath"] * shape.get("breath", 1.0) * (0.6 + 0.4 * np.cos(phase))
-    if shape.get("fade_breath"):
-        breath = breath * (1 + 2 * u ** 2)  # the last of a dying breath is mostly air
-    # Rasp: the voice alone is clipped (both are first brought to the same RMS, so breath is its level below the voice).
-    voice = np.tanh(0.35 * p["drive"] * voice / rms(voice))
-    y = voice / rms(voice) + noise / rms(noise) * breath
-
-    pk = shape["peak"]
-    env = np.where(u < pk, (u / pk) ** 0.7, ((1 - u) / (1 - pk)) ** shape.get("release", 1.4))
-    return y * env
-
-
-def rms(y):
-    return np.sqrt(np.mean(y ** 2)) + 1e-9
-
-
-def finish(y):
-    """No rumble below 80 Hz, short fades, and the same loudness for every file: RMS 0.05 over the loud half, about
-    the vanilla player grunts' (game:player/hurt1-4 measure 0.024-0.144, most near 0.03), so a battle of 30 NPCs
-    isn't louder than 30 players."""
+def clip(folder, name, start, end, semitones):
+    y, sr = sf.read(find(folder, name), always_2d=True)
+    y = y.mean(axis=1)
+    if start is not None:
+        y = y[int(start * sr):int(end * sr)]
+    # Cut silence at both ends (10 ms frames under 3% of the loudest), keeping 20 ms.
+    frame = int(0.01 * sr)
+    level = np.array([np.abs(y[i:i + frame]).max() for i in range(0, len(y) - frame, frame)])
+    loud = np.nonzero(level > 0.03 * level.max())[0]
+    y = y[max(0, (loud[0] - 2) * frame):(loud[-1] + 3) * frame]
+    # Pitch by playing faster or slower (formants move with it, which is what makes a voice sound smaller or
+    # bigger), then down to SR. The low-pass keeps what is left under the new Nyquist.
+    factor = 2 ** (semitones / 12)
+    y = lowpass(y, sr, min(sr / 2, SR / 2 / factor) * 0.95)
+    n = int(len(y) / factor * SR / sr)
+    y = np.interp(np.linspace(0, len(y) - 1, n), np.arange(len(y)), y)
+    # No rumble under 80 Hz; 10 ms fade in, 60 ms out (clips cut from a longer cry end mid-sound).
     spec = np.fft.rfft(y)
     spec[np.fft.rfftfreq(len(y), 1 / SR) < 80] = 0
     y = np.fft.irfft(spec, len(y))
-    fade = int(0.005 * SR)
-    y[:fade] *= np.linspace(0, 1, fade)
-    y[-fade:] *= np.linspace(1, 0, fade)
-    loud = np.sort(np.abs(y))[int(len(y) * 0.5):]
-    y *= 0.05 / np.sqrt(np.mean(loud ** 2))
-    return np.clip(y, -0.97, 0.97)
+    y[:int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))
+    y[-int(0.06 * SR):] *= np.linspace(1, 0, int(0.06 * SR))
+    return level_out(y)
+
+
+def level_out(y):
+    """The same loudness for every file: RMS 0.05 over the loud half, about the vanilla player grunts'
+    (game:player/hurt1-4 measure 0.024-0.144, most near 0.03), so 30 NPCs in a battle aren't louder than 30 players.
+    Peaks are kept under 0.95."""
+    loud = np.sort(np.abs(y))[len(y) // 2:]
+    y = y * 0.05 / np.sqrt(np.mean(loud ** 2))
+    return y * min(1.0, 0.95 / np.abs(y).max())
 
 
 def main():
-    total = 0
-    for name, p in SETS.items():
-        rng = np.random.default_rng(sum(map(ord, name)))
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    total = count = 0
+    for name, (semitones, kinds) in SETS.items():
         folder = os.path.join(OUT, name)
         os.makedirs(folder, exist_ok=True)
-        clips = [(f"hurt{i + 1}", cry(s, p, rng)) for i, s in enumerate(HURT)]
-        for i, parts in enumerate(DEATH):
-            clips.append((f"death{i + 1}", np.concatenate(
-                [np.zeros(int(x * SR)) if isinstance(x, float) else cry(x, p, rng) for x in parts])))
-        for file, y in clips:
-            path = os.path.join(folder, file + ".ogg")
-            sf.write(path, finish(y).astype(np.float32), SR, format="OGG", subtype="VORBIS", compression_level=0.6)
-            total += os.path.getsize(path)
-    print(f"sounds: {sum(1 for _ in SETS) * (len(HURT) + len(DEATH))} files, {total // 1024} KB in {OUT}")
+        for old in os.listdir(folder):
+            os.remove(os.path.join(folder, old))
+        for kind, clips in kinds.items():
+            for i, (file, start, end) in enumerate(clips):
+                path = os.path.join(folder, f"{kind}{i + 1}.ogg")
+                y = clip(sys.argv[1], file, start, end, semitones)
+                sf.write(path, y.astype(np.float32), SR, format="OGG", subtype="VORBIS", compression_level=0.6)
+                total += os.path.getsize(path)
+                count += 1
+    print(f"sounds: {count} files, {total // 1024} KB in {OUT}")
 
 
 if __name__ == "__main__":

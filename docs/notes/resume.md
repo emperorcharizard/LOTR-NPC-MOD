@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-29: 1.0.10 on main, race sounds from CC0 recordings (not released, not installed)
+Before listening to 1.0.9's synthesized set, the owner asked for more lore-accurate sounds ("do the hybrid"): `tools/make_sounds.py <folder>` now cuts, pitches and levels CC0 recordings (orc: Ogrebane and rubberduck growls; men/dwarf/hobbit: thebardofblasphemy's grunts at 0/-3/+4 semitones; elf: HaelDB's clearer voice at -2), 4 hurt + 2 death per set, credited in tools/CREDITS.txt. Details in lotrnpcs-0113.md 1.0.10. Next: owner listens (checklist 176), then ask before `--publish`.
+
 # Update 2026-11-29: 1.0.9 on main, race hurt and death sounds (not released, not installed)
 Owner picked five shared sets (orc, men, dwarf, elf, hobbit) and "make them yourself": `tools/make_sounds.py` synthesizes them (formant voice, no recordings) into `tools/sounds/creature/<set>/hurt1-3.ogg, death1-2.ogg`, committed; races.json `sounds` names each race's set, entity() in gen_testnpcs.py uses it (vanilla player sounds without one), build.py copies tools/sounds and fails on a missing lotrnpcs: sound. Defaults taken for the brief's questions 3-6: hurt and death only, packs inherit, Angmar types use their first race's set, no cooldown. Not heard in game yet: checklist 176. Next: owner listens (176) and says which sets to change (tweak SETS in make_sounds.py and rerun it); ask before `--publish`.
 

@@ -1004,7 +1004,7 @@ def entity(code, name, extra_attributes, skin_client, skin_server, health=25, ar
             ] + skin_server,
         },
         # 1.0.9 (owner: orcs shouldn't grunt like a player): hurt and death from the race's set in races.json
-        # (tools/make_sounds.py makes them), the vanilla player's for a race without one.
+        # (tools/make_sounds.py makes them from CC0 recordings, 1.0.10), the vanilla player's for a race without one.
         "sounds": {"hurt": "game:player/hurt", "death": "game:player/death", "swim": "game:player/swim"} | (sounds or {}),
     }
 
@@ -1805,7 +1805,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.9",
+        "version": "1.0.10",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

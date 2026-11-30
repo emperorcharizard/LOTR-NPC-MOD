@@ -33,8 +33,8 @@ Each race's Player Model Lib model and the looks its NPCs may have.
   - The NPC gets looks from these lists when it spawns, and the looks menu offers only these.
   - The build stops if a variant isn't in the model.
 - `sounds` (optional) sets the `hurt` and `death` sounds of the race's NPC types; without it they use the vanilla
-  player's. Ours are five shared sets in `tools/sounds/creature/<set>/` (orc, men, dwarf, elf, hobbit), made by
-  `tools/make_sounds.py`. A code ending in `*` picks one of the numbered files at random, as vanilla creatures do:
+  player's. Ours are five shared sets in `tools/sounds/creature/<set>/` (orc, men, dwarf, elf, hobbit), cut from CC0
+  recordings by `tools/make_sounds.py` (sources in its header and in `tools/CREDITS.txt`). A code ending in `*` picks one of the numbered files at random, as vanilla creatures do:
   `lotrnpcs:creature/orc/hurt*` plays `hurt1.ogg`, `hurt2.ogg` or `hurt3.ogg`. The build stops if a `lotrnpcs:` sound
   has no file. A type with several races (Angmar) uses its first race's sounds.
 

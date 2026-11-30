@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.10 (2026-11-29)
+- The race sounds are real voices now, from CC0 recordings (owner: more lore-accurate): orcs snarl and growl (Tolkien's orcs have harsh, hideous voices); Men use one man's pain and death grunts; dwarves other takes of him pitched down, hobbits pitched up; elves a second, clearer voice. Four hurt and two death clips per set, at the player grunt's loudness. Credits in `CREDITS.txt`.
+
 ## 1.0.9 (2026-11-29)
 - NPCs cry out like their race when hurt or killed, instead of the vanilla player grunt (owner). Five shared sets: orcs (Mordor, Gundabad, goblins, Uruk-hai), Men (every race of Men), dwarves (with wicked dwarves), elves and hobbits, each with three hurt and two death cries picked at random, about as loud as the player grunt. The sounds are our own, synthesized by `tools/make_sounds.py` (no recordings). Each race names its set in `tools/data/races.json` (`sounds`); a type with several races (Angmar) uses its first race's set; faction packs keep their template's.
 
