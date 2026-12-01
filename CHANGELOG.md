@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.17 (2026-11-30)
+- The Black Numenorean spear is bigger (owner: "much too small"): 2.9 blocks held instead of 2.17, at the vanilla spears' own scale; now the longest spear (Rohirric 2.44, vanilla iron 2.34).
+- Weapon reference sheets (owner): `previews/weapon-reference-1.0.17-seraph.png` (Men and orcs), `-dwarf.png`, `-elf.png`. Each row shows the model alone, coloured from its textures, at the size it is held, then the body holding it idle and attacking, labelled with its item code, in-game name, length and the units that carry it. Made by `tools/preview/weaponcheck.py`.
+
 ## 1.0.16 (2026-11-30)
 - Testing command `/recruits weaponlineup` (admins, DebugCommands on): one NPC for every body model and every weapon or shield it can hold (97 NPCs, 13 rows), standing still with AI off, riders on foot, rows 8 blocks apart along the nearest compass direction, each named "row.column item" (aim at it) and listed in a chat legend. `/recruits weaponlineup clear` removes them. `tools/preview/weaponcheck.py` renders the same pairs offline.
 - Held weapon check of every unit (owner): no weapon or shield out of the hand, inside the body or the wrong size. Two-handed weapons (poleaxes, war hammers, greatswords, elven longswords) rest in their hold pose; the archers' vanilla longbow is held level across the hip.

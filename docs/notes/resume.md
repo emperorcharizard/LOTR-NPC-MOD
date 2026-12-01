@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-30: 1.0.17 on main and installed in the test world
+Black Numenorean spear 2.9 blocks (scale 0.8, was 2.17). Weapon reference sheets in previews/weapon-reference-1.0.17-*.png (model picture, code, name, length, units, idle and attack). Open: owner checks the sheets (180.5) and the spear by eye; 176/177/179 sounds by ear. Ask before `--publish`.
+
 # Update 2026-11-30: 1.0.16 on main, held weapon check (installed in the test world)
 Owner asked for a check of all held weapon positions. New testing command `/recruits weaponlineup [clear]` (DebugCommands) stands one NPC per body model and weapon/shield (97, 13 rows, name tag "row.column item"); offline renders by `tools/preview/weaponcheck.py`. Walked every row: nothing out of the hand. Open: owner's own look (180.2). Vanilla longbows stay level at the hip (owner: "Keep them level", 180.3). Also open: 176/177/179 (sounds by ear). Ask before `--publish`.
 

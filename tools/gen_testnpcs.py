@@ -267,8 +267,10 @@ NEW_WEAPONS = {
     "morgulblade": {"source": "morgul_blade.bbmodel", "name": "Morgul blade", "grip": (2.5, 0.0, 8.0)} | _SWORD,
     "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (14.5, 0.0, 8.3),
                      "rotation": {"x": 90}, "attack": "poleaxechop", "impact": 14, "hold": "greatswordhold", "twoHanded": True},
+    # 1.0.17 (owner, 2026-11-30: "the black numenorean spear is much too small"): scale 0.8, the vanilla spears' own,
+    # so 2.9 blocks held (was 2.17 at 0.6; vanilla iron spear 2.34, Rohirric 2.44, Haradrim 2.35).
     "bnspear": {"source": "numenorean_spear.bbmodel", "name": "Numenorean spear", "grip": (-6.8, 0.0, 8.0),
-                "rotation": {}, "attack": "spearhit", "impact": 10} | SPEAR_HOLD,
+                "rotation": {}, "attack": "spearhit", "impact": 10, "scale": 0.8} | SPEAR_HOLD,
     "rhspear": {"source": "rohan_spear.bbmodel", "name": "Rohirric spear", "grip": (-1.2, 0.75, 8.0),
                 "rotation": {}, "attack": "spearhit", "impact": 10} | SPEAR_HOLD,
     "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (27.0, 0.75, 8.0),
@@ -1832,7 +1834,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.16",
+        "version": "1.0.17",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",
