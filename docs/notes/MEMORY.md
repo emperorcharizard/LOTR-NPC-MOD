@@ -53,3 +53,4 @@
 - [gear-pieces](gear-pieces.md) — shape elements per worn item and per NPC (100-420 per geared NPC, 70% tiny decorations on the heaviest), options to lighten gear
 - [balance-2026-11-14](balance-2026-11-14.md) — sim matches the 38v26 games once only the goblins that fought are counted; following-size matrix ~0.5; fights are knife-edge
 - [matchups 2026-11-14](../balance/matchups-2026-11-14.md) — every faction x rank under current rules: wild groups even, goblins/archers/riders by faction lopsided, equal coin favours cheap units
+- [armies-mod-review](armies-mod-review.md) — 2026-12-01 read-only review of Aoife's Armies 1.0.0: central 200 ms controller, repulse hook, gait sound loop, rout, shield blocks, compat note
