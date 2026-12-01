@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.18 (2026-11-30)
+- Dead NPC mounts fall over instead of freezing standing in a howl or a gallop (owner's screenshot). The saddle and bridle our riders put on their mounts stopped the death animation; a rider's mount now loses its tack when it dies (not dropped), and lies dead like any animal. Bodies that already froze stay as they are until they decay.
+
 ## 1.0.17 (2026-11-30)
 - The Black Numenorean spear is bigger (owner: "much too small"): 2.9 blocks held instead of 2.17, at the vanilla spears' own scale; now the longest spear (Rohirric 2.44, vanilla iron 2.34).
 - Weapon reference sheets (owner): `previews/weapon-reference-1.0.17-seraph.png` (Men and orcs), `-dwarf.png`, `-elf.png`. Each row shows the model alone, coloured from its textures, at the size it is held, then the body holding it idle and attacking, labelled with its item code, in-game name, length and the units that carry it. Made by `tools/preview/weaponcheck.py`.

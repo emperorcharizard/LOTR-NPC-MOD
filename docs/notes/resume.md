@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-30: 1.0.18 on main and installed
+Dead NPC mounts no longer freeze standing: the tack (saddle, bridle from PutOnTack) blocked the death animation; RiderSystem takes it off on death (Riders.TakeOffTack). Verified with dire wolves (checklist 181). Open: 181.2 other mounts, 180.2/180.5 weapon looks, 176/177/179 sounds by ear. Ask before `--publish`.
+
 # Update 2026-11-30: 1.0.17 on main and installed in the test world
 Black Numenorean spear 2.9 blocks (scale 0.8, was 2.17). Weapon reference sheets in previews/weapon-reference-1.0.17-*.png (model picture, code, name, length, units, idle and attack). Open: owner checks the sheets (180.5) and the spear by eye; 176/177/179 sounds by ear. Ask before `--publish`.
 

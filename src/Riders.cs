@@ -453,6 +453,28 @@ namespace LotrNpcs
         {
             sapi = api;
             api.Event.RegisterGameTickListener(_ => { TickRunningOff(); TickStale(); }, 100);
+            api.Event.OnEntityDeath += (entity, source) => { if (QuietMounts.Quiet(entity) && entity is EntityAgent mount) { mount.Controls.StopAllMovement(); TakeOffTack(mount); } };
+        }
+
+        /// <summary>1.0.18 (owner, 2026-11-30: dead mounts stood frozen in a howl or a gallop): a mount wearing the
+        /// saddle and bridle PutOnTack gives it never played its death animation, and the body stayed in its last pose
+        /// (tested: the same mount without tack falls and lies dead). So when one of our riders' mounts dies, its tack
+        /// comes off first (the death event comes just before the death animation starts); it is not dropped, so NPC
+        /// cavalry is no source of free saddles.</summary>
+        public static void TakeOffTack(Entity mount)
+        {
+            EntityBehaviorContainer tack = mount.SidedProperties.Behaviors.OfType<EntityBehaviorContainer>().FirstOrDefault(b => !(b is EntityBehaviorHarvestable));
+            InventoryBase inv = tack?.Inventory;
+            if (inv == null) return;
+            bool changed = false;
+            foreach (ItemSlot slot in inv)
+            {
+                if (slot.Empty) continue;
+                slot.Itemstack = null;
+                slot.MarkDirty();
+                changed = true;
+            }
+            if (changed) tack.storeInv();
         }
 
         public override void Dispose()
