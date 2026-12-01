@@ -973,4 +973,4 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 ## 180. Held weapon positions (1.0.16)
 - [x] 180.1 `/recruits weaponlineup` (DebugCommands on): every (body model, weapon or shield) pair stands in rows; walked all 13 rows: every weapon and shield is in the hand or on the forearm, none floats, sits in the body or is the wrong size (Claude, 2026-11-30)
 - [ ] 180.2 Owner by eye with the lineup: grips and angles look right for each faction (aim at an NPC for its row.column item); note any to adjust
-- [ ] 180.3 The archers' vanilla longbow (Angmar, Arnor, Black Numenorean, Dale, Gondor, Uruk-hai, dwarf archers) is held level across the hip; our orc bows hang upright. Keep, or give vanilla bows the upright rest pose too?
+- [x] 180.3 The archers' vanilla longbow (Angmar, Arnor, Black Numenorean, Dale, Gondor, Uruk-hai, dwarf archers) is held level across the hip; our orc bows hang upright. Owner, 2026-11-30: "Keep them level".

@@ -4,7 +4,7 @@ description: Where the lotrnpcs work stands and what's next; read first, update 
 ---
 
 # Update 2026-11-30: 1.0.16 on main, held weapon check (installed in the test world)
-Owner asked for a check of all held weapon positions. New testing command `/recruits weaponlineup [clear]` (DebugCommands) stands one NPC per body model and weapon/shield (97, 13 rows, name tag "row.column item"); offline renders by `tools/preview/weaponcheck.py`. Walked every row: nothing out of the hand. Open: owner's own look (180.2) and whether vanilla longbows should hang upright like ours (180.3). Also open: 176/177/179 (sounds by ear). Ask before `--publish`.
+Owner asked for a check of all held weapon positions. New testing command `/recruits weaponlineup [clear]` (DebugCommands) stands one NPC per body model and weapon/shield (97, 13 rows, name tag "row.column item"); offline renders by `tools/preview/weaponcheck.py`. Walked every row: nothing out of the hand. Open: owner's own look (180.2). Vanilla longbows stay level at the hip (owner: "Keep them level", 180.3). Also open: 176/177/179 (sounds by ear). Ask before `--publish`.
 
 # Update 2026-11-30: 1.0.15 on main, silent NPC mounts
 Owner: "the horse sounds are still on, remove them". Our riders' mounts make no entity sounds (`QuietMounts` in Riders.cs, Harmony prefix on Entity.PlayEntitySound, watched attribute lotrnpcsQuietMount). 178.2 passed in game on 1.0.14 (40-NPC crowd, all 10 riders fought). Checklist 179. Next: owner listens (176, 177, 179), then ask before `--publish`.
