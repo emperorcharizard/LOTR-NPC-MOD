@@ -91,7 +91,8 @@ namespace LotrNpcs
         // No wandering off or looking about in a fight: between swings, or waiting in a battle line, the look-around
         // task would turn NPCs away from their enemy.
         bool AllowTask(IAiTask task) =>
-            !((task is AiTaskWander || task is AiTaskLookAround) && Fighting(entity.World.ElapsedMilliseconds));
+            !WeaponLineupSystem.InLineup(entity)
+            && !((task is AiTaskWander || task is AiTaskLookAround) && Fighting(entity.World.ElapsedMilliseconds));
 
         /// <summary>The "maxhealth" the entity type's health behavior gives, or 0.</summary>
         public static float TypeMaxHealth(EntityProperties properties) => NpcTypeInfo.Of(properties)?.MaxHealth ?? 0;
@@ -146,7 +147,7 @@ namespace LotrNpcs
             if (factions.Log.On) factions.Log.Tick(entity, Fighting(entity.World.ElapsedMilliseconds), 1, entity.World.ElapsedMilliseconds, factions.Lines);
             float speed = RegenSpeed(factions.Config, entity.World.ElapsedMilliseconds - lastHurtMs);
             if (entity.WatchedAttributes.GetFloat("regenSpeed", 1) != speed) entity.WatchedAttributes.SetFloat("regenSpeed", speed);
-            Grumbles.Tick(entity, factions.Config, ref nextGrumbleMs, InCombat(entity.World.ElapsedMilliseconds));
+            if (!WeaponLineupSystem.InLineup(entity)) Grumbles.Tick(entity, factions.Config, ref nextGrumbleMs, InCombat(entity.World.ElapsedMilliseconds));
         }
 
         // Fighting NPCs closer than CombatSpacing to another NPC drift apart, at up to BattleSpacing.PushSpeed blocks

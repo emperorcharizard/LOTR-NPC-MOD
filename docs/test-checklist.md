@@ -969,3 +969,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 179.1 Hit an NPC rider's horse (and a dire wolf, giant boar, caribou): no bray, neigh or growl when hurt or killed, and no idle neighs
 - [ ] 179.2 A wild horse or your own horse still makes its sounds
 - [ ] 179.3 A rider spawned before 1.0.15: its mount goes quiet once the rider is on it
+
+## 180. Held weapon positions (1.0.16)
+- [x] 180.1 `/recruits weaponlineup` (DebugCommands on): every (body model, weapon or shield) pair stands in rows; walked all 13 rows: every weapon and shield is in the hand or on the forearm, none floats, sits in the body or is the wrong size (Claude, 2026-11-30)
+- [ ] 180.2 Owner by eye with the lineup: grips and angles look right for each faction (aim at an NPC for its row.column item); note any to adjust
+- [ ] 180.3 The archers' vanilla longbow (Angmar, Arnor, Black Numenorean, Dale, Gondor, Uruk-hai, dwarf archers) is held level across the hip; our orc bows hang upright. Keep, or give vanilla bows the upright rest pose too?

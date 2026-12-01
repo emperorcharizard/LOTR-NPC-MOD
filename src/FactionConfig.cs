@@ -424,7 +424,7 @@ namespace LotrNpcs
             "GrumbleSeconds (default 120, 20 to 3600, 0 = never): an NPC that isn't fighting grumbles about this often (a random half to one and a half times it), with its race's sound: orcs growl, Men and dwarves grunt, hobbits and elves sigh.",
             "GrumbleChatRange (default 12, 0 = no lines): players this many blocks from a grumbling NPC read a line from it in chat, like \"Mordor Orc Snaga Gorbag: *grumbles*\". GrumbleChatSeconds (default 30): at most one such line per player this often.",
             "--- Admin ---",
-            "DebugCommands (default false): true turns on the testing commands /recruits battlelog, xp, bench and zone spawnnow.",
+            "DebugCommands (default false): true turns on the testing commands /recruits battlelog, xp, bench, weaponlineup and zone spawnnow.",
             "Version: the file format. Don't change it; the mod updates older files once.",
         };
 

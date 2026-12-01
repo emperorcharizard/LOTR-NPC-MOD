@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.16 (2026-11-30)
+- Testing command `/recruits weaponlineup` (admins, DebugCommands on): one NPC for every body model and every weapon or shield it can hold (97 NPCs, 13 rows), standing still with AI off, riders on foot, rows 8 blocks apart along the nearest compass direction, each named "row.column item" (aim at it) and listed in a chat legend. `/recruits weaponlineup clear` removes them. `tools/preview/weaponcheck.py` renders the same pairs offline.
+- Held weapon check of every unit (owner): no weapon or shield out of the hand, inside the body or the wrong size. Two-handed weapons (poleaxes, war hammers, greatswords, elven longswords) rest in their hold pose; the archers' vanilla longbow is held level across the hip.
+
 ## 1.0.15 (2026-11-30)
 - NPC riders' mounts are silent (owner: "the horse sounds are still on, remove them"): no hurt, death or idle sounds from the horses, dire wolves, giant boars and caribou our riders ride (the Feverstone horse brayed like a donkey at every hit). Other animals, players' own mounts included, keep their sounds; hoofbeats stay. Mounts already in a world go quiet when their rider next rides them.
 

@@ -112,7 +112,7 @@ namespace LotrNpcs
     public static class ModCommands
     {
         public const string Root = "recruits";
-        public const string RootHelp = "LOTR NPCs, every command of the mod. For players: join, dismissall, whitelist, orders, roster. For admins: faction, zone. For testing (admins, with DebugCommands on in lotrnpcs-factions.json): battlelog, xp, bench, zone spawnnow. Type /help recruits <command> for one of them.";
+        public const string RootHelp = "LOTR NPCs, every command of the mod. For players: join, dismissall, whitelist, orders, roster. For admins: faction, zone. For testing (admins, with DebugCommands on in lotrnpcs-factions.json): battlelog, xp, bench, weaponlineup, zone spawnnow. Type /help recruits <command> for one of them.";
         public const string AdminOnlyText = "Only server admins can use /recruits faction, zone, battlelog, xp and bench.";
         public const string DebugOffText = "This is a testing command, off on this server. An admin can turn testing commands on with \"DebugCommands\": true in ModConfig/lotrnpcs-factions.json, then /recruits faction reload.";
 
