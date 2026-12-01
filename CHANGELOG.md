@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.20 (2026-12-01)
+- NPC riders' horses and caribou no longer loop their trot and gallop hoofbeat sounds (owner, after the Armies mod review). The gait's sound loop is stopped on our riders' mounts, alive or dead. Their growls, howls and attack sounds from the dire wolves' and boars' own AI are unchanged.
+
 ## 1.0.19 (2026-11-30)
 - The Easterling axe is held the right way up (owner): blade below the shaft, turned over like the orc poleaxe.
 - The elven longsword is held by the middle of its handle, not near the middle of the whole sword, and turned over so its edge leads (owner).

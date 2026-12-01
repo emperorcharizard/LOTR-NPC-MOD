@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-01: 1.0.20 on main (not installed; 1.0.18 is in the test world)
+Our riders' horses and caribou no longer loop trot/gallop hoofbeats (QuietMounts patches EntityBehaviorGait's gait sound loop). Armies 1.0.0 reviewed for ideas: docs/notes/armies-mod-review.md (next candidate from it: the ICustomRepulseBehavior repulse hook). Open: 182 by ear, 180.5/180.6, 181.2, 176/177/179. Ask before `--publish`.
+
 # Update 2026-11-30: 1.0.19 on main (not installed; 1.0.18 is in the test world)
 Easterling axe turned over (x 180, like the orc poleaxe); elven longsword gripped mid-handle (x 9) and turned over (x 270). Reference sheets now previews/weapon-reference-1.0.19-*.png. Owner asked for no in-game check of this one. Open: 180.5/180.6 owner's look, 181.2, sounds by ear. Ask before `--publish`.
 

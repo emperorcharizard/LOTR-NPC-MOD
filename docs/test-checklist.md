@@ -981,3 +981,7 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [x] 181.1 A rider's dire wolf killed with the rider on, and one killed while running off after its rider died: both lie dead, not frozen standing (Claude, 2026-11-30)
 - [ ] 181.2 Horses, giant boars and caribou ridden by NPCs also fall when killed in a fight
 - [ ] 180.6 The Easterling axe's blade hangs below the shaft like the orc poleaxe's, and the elven longsword is held by its handle with its edge leading (1.0.19; checked on the reference sheets only, owner asked for no in-game check)
+
+## 182. Silent gait loops (1.0.20)
+- [ ] 182.1 An NPC rider's horse walking, trotting and galloping makes no looping hoofbeat sound; a wild or player horse still does
+- [ ] 182.2 No hoofbeat loop keeps playing after a rider's horse dies or its rider dies and it runs off

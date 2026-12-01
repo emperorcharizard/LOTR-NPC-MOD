@@ -2939,6 +2939,11 @@ public static class Program {
                 "1.0.11: NPCs grumble every 60-180 s by default (0 = never, at least 20 s), players within 12 blocks read one line per 30 s, and #Instructions explain it");
             Check(Riders.StrikesOther(false, true) && !Riders.StrikesOther(true, true) && !Riders.StrikesOther(false, false) && !Riders.StrikesOther(true, false),
                 "1.0.14: a rider whose focus is out of reach strikes an enemy in reach instead of waiting; with its focus in reach it strikes the focus");
+            var gaitSoundField = HarmonyLib.AccessTools.Field(typeof(Vintagestory.GameContent.EntityBehaviorGait), "gaitSound");
+            Check(HarmonyLib.AccessTools.Method(typeof(Vintagestory.GameContent.EntityBehaviorGait), "OnGaitChangedFrom") != null
+                && HarmonyLib.AccessTools.Method(typeof(Vintagestory.GameContent.EntityBehaviorGait), "OnGameTick") != null
+                && gaitSoundField != null && gaitSoundField.FieldType == typeof(Vintagestory.API.Client.ILoadedSound),
+                "1.0.20: the game's gait behaviour still has the method and sound field the mounts' gait-loop silencing patches");
             var horse = Mob("game:drifter-normal");
             bool quietBefore = QuietMounts.Quiet(horse);
             QuietMounts.Mark(horse);

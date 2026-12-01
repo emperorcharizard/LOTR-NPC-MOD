@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Datastructures;
@@ -555,7 +556,7 @@ namespace LotrNpcs
     /// <summary>
     /// 1.0.15 (owner: "the horse sounds are still on, remove them"): the mounts our riders ride make no entity sounds
     /// (hurt, death, idle; the Feverstone horse brays like a donkey at every hit), so a cavalry fight isn't a wall of
-    /// braying. A Harmony prefix on Entity.PlayEntitySound skips entities carrying QuietAttr, a watched attribute so
+    /// braying; 1.0.20 also stops their gait sound loops. A Harmony prefix on Entity.PlayEntitySound skips entities carrying QuietAttr, a watched attribute so
     /// clients see it too. Other horses, wolves and boars, the players' own included, are untouched; hoofbeats are
     /// block sounds and stay.
     /// </summary>
@@ -572,6 +573,27 @@ namespace LotrNpcs
             if (play == null) { api.Logger.Warning("[lotrnpcs] Entity.PlayEntitySound not found; NPC mounts keep their sounds."); return; }
             harmony = new Harmony(HarmonyId);
             harmony.Patch(play, new HarmonyMethod(typeof(QuietMounts).GetMethod(nameof(SkipIfQuiet), BindingFlags.Static | BindingFlags.NonPublic)));
+            // 1.0.20: and the gait's own sound loop (below), where it starts and on every tick.
+            HarmonyMethod stopLoop = new HarmonyMethod(typeof(QuietMounts).GetMethod(nameof(StopGaitSound), BindingFlags.Static | BindingFlags.NonPublic));
+            MethodInfo gaitChanged = AccessTools.Method(typeof(EntityBehaviorGait), "OnGaitChangedFrom");
+            MethodInfo gaitTick = AccessTools.Method(typeof(EntityBehaviorGait), nameof(EntityBehaviorGait.OnGameTick));
+            if (gaitChanged == null || gaitTick == null) api.Logger.Warning("[lotrnpcs] EntityBehaviorGait methods not found; NPC mounts keep their gait sounds.");
+            else { harmony.Patch(gaitChanged, postfix: stopLoop); harmony.Patch(gaitTick, postfix: stopLoop); }
+        }
+
+        // 1.0.20 (owner chose "Silence gait loops" after the Armies mod review): a gait can carry a looping sound
+        // (hoofbeats, breathing) that EntityBehaviorGait starts on each client when the gait changes and keeps going,
+        // outside PlayEntitySound. Harmony postfix on OnGaitChangedFrom and OnGameTick: on one of our mounts the loop is
+        // stopped and dropped, so it never plays, also not after the mount dies or is despawned.
+        static readonly AccessTools.FieldRef<EntityBehaviorGait, ILoadedSound> gaitSoundOf = AccessTools.FieldRefAccess<EntityBehaviorGait, ILoadedSound>("gaitSound");
+
+        static void StopGaitSound(EntityBehaviorGait __instance)
+        {
+            ref ILoadedSound sound = ref gaitSoundOf(__instance);
+            if (sound == null || !Quiet(__instance.entity)) return;
+            sound.Stop();
+            sound.Dispose();
+            sound = null;
         }
 
         public static void Remove()
