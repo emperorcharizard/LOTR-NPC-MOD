@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-30: 1.0.15 on main, silent NPC mounts
+Owner: "the horse sounds are still on, remove them". Our riders' mounts make no entity sounds (`QuietMounts` in Riders.cs, Harmony prefix on Entity.PlayEntitySound, watched attribute lotrnpcsQuietMount). 178.2 passed in game on 1.0.14 (40-NPC crowd, all 10 riders fought). Checklist 179. Next: owner listens (176, 177, 179), then ask before `--publish`.
+
 # Update 2026-11-29: 1.0.14 on main and INSTALLED in the test world (not released)
 Riders strike any enemy in reach while their focus (archers first) is out of reach (`Riders.StrikesOther`, owner chose "Fight back"); before, they waited and rode through crowds without swinging. In game: rider blows 77 v 43, idle 11 v 51 rider-seconds, same staging. Checklist 178 (178.2 is the owner's crowd case). Includes 1.0.13 (no grumbling in combat) and the 1.0.10-1.0.12 sounds. Next: owner tests riders in a crowd and listens to the sounds (176, 177), then ask before `--publish`.
 

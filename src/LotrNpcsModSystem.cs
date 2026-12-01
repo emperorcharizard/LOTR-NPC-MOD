@@ -45,6 +45,8 @@ namespace LotrNpcs
             // Spawn items drawn as head-and-shoulders portraits.
             api.RegisterCollectibleBehaviorClass("lotrnpcs:npcportrait", typeof(CollectibleBehaviorNpcPortrait));
             ChestHitDamage.FindCombatOverhaul();
+            // Our riders' mounts make no sounds (Riders.cs QuietMounts); both sides, applied once.
+            QuietMounts.Apply(api);
         }
 
         bool cameraGuardApplied;
@@ -71,6 +73,7 @@ namespace LotrNpcs
             XpInfoText.Remove();
             AnimationLod.Remove();
             GearSyncGuard.Remove();
+            QuietMounts.Remove();
         }
     }
 

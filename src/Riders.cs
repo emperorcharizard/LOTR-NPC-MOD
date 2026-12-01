@@ -390,6 +390,7 @@ namespace LotrNpcs
             mount.Pos.SetFrom(rider.Pos);
             mount.Pos.Yaw = rider.Pos.Yaw;
             mount.PositionBeforeFalling.Set(mount.Pos.X, mount.Pos.Y, mount.Pos.Z);
+            QuietMounts.Mark(mount);
             rider.World.SpawnEntity(mount);
             PutOnTack(mount);
             IMountableSeat seat = Seat(mount);
@@ -529,6 +530,46 @@ namespace LotrNpcs
     /// <summary>A rider's server side: gets its mount when it first appears, carries it wherever its own AI walks
     /// (follow, hold, move, guard, formations, fights), lets the mount run off when the rider dies, and fights on foot
     /// once the mount is gone.</summary>
+    /// <summary>
+    /// 1.0.15 (owner: "the horse sounds are still on, remove them"): the mounts our riders ride make no entity sounds
+    /// (hurt, death, idle; the Feverstone horse brays like a donkey at every hit), so a cavalry fight isn't a wall of
+    /// braying. A Harmony prefix on Entity.PlayEntitySound skips entities carrying QuietAttr, a watched attribute so
+    /// clients see it too. Other horses, wolves and boars, the players' own included, are untouched; hoofbeats are
+    /// block sounds and stay.
+    /// </summary>
+    public static class QuietMounts
+    {
+        public const string QuietAttr = "lotrnpcsQuietMount";
+        const string HarmonyId = "lotrnpcs.quietmounts";
+        static Harmony harmony;
+
+        public static void Apply(ICoreAPI api)
+        {
+            if (harmony != null) return;
+            MethodInfo play = typeof(Entity).GetMethod(nameof(Entity.PlayEntitySound), BindingFlags.Instance | BindingFlags.Public, null, new[] { typeof(string), typeof(IPlayer) }, null);
+            if (play == null) { api.Logger.Warning("[lotrnpcs] Entity.PlayEntitySound not found; NPC mounts keep their sounds."); return; }
+            harmony = new Harmony(HarmonyId);
+            harmony.Patch(play, new HarmonyMethod(typeof(QuietMounts).GetMethod(nameof(SkipIfQuiet), BindingFlags.Static | BindingFlags.NonPublic)));
+        }
+
+        public static void Remove()
+        {
+            harmony?.UnpatchAll(HarmonyId);
+            harmony = null;
+        }
+
+        public static bool Quiet(Entity e) => e?.WatchedAttributes?.GetBool(QuietAttr) == true;
+
+        /// <summary>Marks a rider's mount quiet (once; the attribute is saved with the mount).</summary>
+        public static void Mark(Entity mount)
+        {
+            if (mount != null && !Quiet(mount)) mount.WatchedAttributes.SetBool(QuietAttr, true);
+        }
+
+        // Harmony prefix: false skips the sound.
+        static bool SkipIfQuiet(Entity __instance) => !Quiet(__instance);
+    }
+
     public class EntityBehaviorRider : EntityBehavior
     {
         const int StepMs = 100, SettleMs = 1500;
@@ -577,6 +618,8 @@ namespace LotrNpcs
                 if (id == 0 && Riders.SpawnMountFor(rider) == null) entity.WatchedAttributes.SetBool(Riders.MountLostAttr, true);
                 return;
             }
+            // Mounts from before 1.0.15 get the mark when their rider rides them.
+            QuietMounts.Mark(mount);
             double speed = Steer(rider, mount, dt);
             entity.Api.ModLoader.GetModSystem<RiderSystem>()?.Steered(mount, now);
             // With the testing commands on (DebugCommands), one line a second per rider to the server log.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.15 (2026-11-30)
+- NPC riders' mounts are silent (owner: "the horse sounds are still on, remove them"): no hurt, death or idle sounds from the horses, dire wolves, giant boars and caribou our riders ride (the Feverstone horse brayed like a donkey at every hit). Other animals, players' own mounts included, keep their sounds; hoofbeats stay. Mounts already in a world go quiet when their rider next rides them.
+
 ## 1.0.14 (2026-11-29)
 - Riders fight back in crowds (owner: they rode through crowds without attacking; chose "Fight back"). A rider riding for its target (archers first) used to swing at no one else until that target was in reach, even at men hitting it; now it strikes any enemy in reach on the way and keeps its target. Same staging as before (3 Rohan riders v 8 orc warriors with 3 archers behind): 77 rider blows instead of 43, 11 rider-seconds idle instead of 51, 5 kills for 2 riders lost instead of 3 for 3.
 

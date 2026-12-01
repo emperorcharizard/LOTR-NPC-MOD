@@ -2939,6 +2939,11 @@ public static class Program {
                 "1.0.11: NPCs grumble every 60-180 s by default (0 = never, at least 20 s), players within 12 blocks read one line per 30 s, and #Instructions explain it");
             Check(Riders.StrikesOther(false, true) && !Riders.StrikesOther(true, true) && !Riders.StrikesOther(false, false) && !Riders.StrikesOther(true, false),
                 "1.0.14: a rider whose focus is out of reach strikes an enemy in reach instead of waiting; with its focus in reach it strikes the focus");
+            var horse = Mob("game:drifter-normal");
+            bool quietBefore = QuietMounts.Quiet(horse);
+            QuietMounts.Mark(horse);
+            Check(!quietBefore && QuietMounts.Quiet(horse) && horse.WatchedAttributes.GetBool(QuietMounts.QuietAttr) && !QuietMounts.Quiet(Mob("game:drifter-normal")) && !QuietMounts.Quiet(null),
+                "1.0.15: a rider's mount is marked quiet (saved, watched attribute); other entities are not");
             long markedAt = 100000, until = markedAt + EntityBehaviorFactionMember.FightingMs;
             Check(!Grumbles.Calm(markedAt + 1000, until) && !Grumbles.Calm(markedAt + 29000, until) && Grumbles.Calm(markedAt + 30000, until)
                 && Grumbles.Calm(markedAt + 60000, until) && Grumbles.Calm(1000, long.MinValue / 2 + EntityBehaviorFactionMember.FightingMs),
