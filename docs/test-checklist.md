@@ -975,8 +975,9 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 180.2 Owner by eye with the lineup: grips and angles look right for each faction (aim at an NPC for its row.column item); note any to adjust
 - [x] 180.3 The archers' vanilla longbow (Angmar, Arnor, Black Numenorean, Dale, Gondor, Uruk-hai, dwarf archers) is held level across the hip; our orc bows hang upright. Owner, 2026-11-30: "Keep them level".
 - [x] 180.4 The Black Numenorean spear is no longer too small: 2.9 blocks held (1.0.17), longer than the NPC is tall in game (Claude, 2026-11-30); owner to confirm by eye
-- [ ] 180.5 Owner: the weapon reference sheets (previews/weapon-reference-1.0.17-*.png) match the models as made (right model for each code, right size)
+- [ ] 180.5 Owner: the weapon reference sheets (previews/weapon-reference-1.0.19-*.png) match the models as made (right model for each code, right size)
 
 ## 181. Dead mounts fall over (1.0.18)
 - [x] 181.1 A rider's dire wolf killed with the rider on, and one killed while running off after its rider died: both lie dead, not frozen standing (Claude, 2026-11-30)
 - [ ] 181.2 Horses, giant boars and caribou ridden by NPCs also fall when killed in a fight
+- [ ] 180.6 The Easterling axe's blade hangs below the shaft like the orc poleaxe's, and the elven longsword is held by its handle with its edge leading (1.0.19; checked on the reference sheets only, owner asked for no in-game check)

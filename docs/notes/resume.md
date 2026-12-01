@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-11-30: 1.0.19 on main (not installed; 1.0.18 is in the test world)
+Easterling axe turned over (x 180, like the orc poleaxe); elven longsword gripped mid-handle (x 9) and turned over (x 270). Reference sheets now previews/weapon-reference-1.0.19-*.png. Owner asked for no in-game check of this one. Open: 180.5/180.6 owner's look, 181.2, sounds by ear. Ask before `--publish`.
+
 # Update 2026-11-30: 1.0.18 on main and installed
 Dead NPC mounts no longer freeze standing: the tack (saddle, bridle from PutOnTack) blocked the death animation; RiderSystem takes it off on death (Riders.TakeOffTack). Verified with dire wolves (checklist 181). Open: 181.2 other mounts, 180.2/180.5 weapon looks, 176/177/179 sounds by ear. Ask before `--publish`.
 

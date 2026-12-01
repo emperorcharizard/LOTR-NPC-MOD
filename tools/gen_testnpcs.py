@@ -265,16 +265,21 @@ NEW_WEAPONS = {
     "rhsword": {"source": "rohan_sword.bbmodel", "name": "Rohirric sword", "grip": (2.5, 0.0, 8.0)} | _SWORD,
     "bnsteelsword": {"source": "black_numenorean_steel_sword.bbmodel", "name": "Black Numenorean steel sword", "grip": (2.5, 0.0, 8.0)} | _SWORD,
     "morgulblade": {"source": "morgul_blade.bbmodel", "name": "Morgul blade", "grip": (2.5, 0.0, 8.0)} | _SWORD,
-    "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (14.5, 0.0, 8.3),
-                     "rotation": {"x": 90}, "attack": "poleaxechop", "impact": 14, "hold": "greatswordhold", "twoHanded": True},
+    # 1.0.19 (owner, 2026-11-30: "upside down", "held in the middle of the weapon rather than the handle"): the handle
+    # runs x -1 to 17.6 (guard 17.6-18.7, blade 18-38), so the grip moves from x 14.5 (by the guard, near the middle of
+    # the whole sword) to the middle of the handle, and it is turned over (x 270, was 90): its edge is the other side.
+    "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (9.0, 0.0, 9.05),
+                     "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "greatswordhold", "twoHanded": True},
     # 1.0.17 (owner, 2026-11-30: "the black numenorean spear is much too small"): scale 0.8, the vanilla spears' own,
     # so 2.9 blocks held (was 2.17 at 0.6; vanilla iron spear 2.34, Rohirric 2.44, Haradrim 2.35).
     "bnspear": {"source": "numenorean_spear.bbmodel", "name": "Numenorean spear", "grip": (-6.8, 0.0, 8.0),
                 "rotation": {}, "attack": "spearhit", "impact": 10, "scale": 0.8} | SPEAR_HOLD,
     "rhspear": {"source": "rohan_spear.bbmodel", "name": "Rohirric spear", "grip": (-1.2, 0.75, 8.0),
                 "rotation": {}, "attack": "spearhit", "impact": 10} | SPEAR_HOLD,
+    # 1.0.19 (owner, 2026-11-30: "the easterling axe is upside down"): its blade is modelled on +Y like the orc
+    # poleaxe's, so it is turned over the same way (x 180, was none), the blade below the shaft as the poleaxe's.
     "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (27.0, 0.75, 8.0),
-                "rotation": {}, "attack": "poleaxechop", "impact": 14, "hold": "poleaxehold", "twoHanded": True} | CARRY,
+                "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "poleaxehold", "twoHanded": True} | CARRY,
 }
 # 0.0.113 (owner, 2026-11-10: rohan_axe.bbmodel and "Easterling Scimitar.bbmodel", sent without notes; they fill the
 # model checklist's "Rohan axe, one-handed" and "Easterlings saber" slots). Measured on the boxes:
@@ -1834,7 +1839,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.18",
+        "version": "1.0.19",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",
