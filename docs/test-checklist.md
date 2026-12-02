@@ -985,3 +985,9 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 ## 182. Silent gait loops (1.0.20)
 - [ ] 182.1 An NPC rider's horse walking, trotting and galloping makes no looping hoofbeat sound; a wild or player horse still does
 - [ ] 182.2 No hoofbeat loop keeps playing after a rider's horse dies or its rider dies and it runs off
+
+## 183. Mounted rider lineup (1.0.21)
+- [ ] 183.1 `/recruits weaponlineup riders` (DebugCommands on): one row per rider type (16 with all mount mods), each rider seated on a horse, dire wolf, giant boar or caribou within a few seconds, holding the item its name tag names; the chat legend lists every row
+- [ ] 183.2 The mounts stay standing in their rows (no wandering, no wolves attacking the lineup) and the riders face you
+- [ ] 183.3 Owner by eye: each rider's weapon or shield sits right in the hand from the saddle; note any to adjust
+- [ ] 183.4 `/recruits weaponlineup clear` removes every rider and its mount; plain `/recruits weaponlineup` still puts riders on foot

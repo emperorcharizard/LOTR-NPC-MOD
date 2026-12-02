@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.21 (2026-12-02)
+- `/recruits weaponlineup riders` (testing, DebugCommands on; owner: "add riders to the recruit lineup command"): every rider type on its mount, one row per rider type and one column per weapon or shield it can hold, standing still with AI off and named "row.column item". Mounts stand 4.5 blocks apart. Rider types with no mount mod installed are left out. `/recruits weaponlineup clear` removes the riders and their mounts.
+
 ## 1.0.20 (2026-12-01)
 - NPC riders' horses and caribou no longer loop their trot and gallop hoofbeat sounds (owner, after the Armies mod review). The gait's sound loop is stopped on our riders' mounts, alive or dead. Their growls, howls and attack sounds from the dire wolves' and boars' own AI are unchanged.
 
