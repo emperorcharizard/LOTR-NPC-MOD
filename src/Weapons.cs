@@ -370,11 +370,17 @@ namespace LotrNpcs
             string code = Attrs.String(entity.WatchedAttributes, WeaponAttr);
             if (code == Looks.NoWeapon) code = null;
             if (code != null && shownPose != null) code = shownPose;
-            if (code == shownItem || !(entity is EntityAgent agent)) return;
-            shownItem = code;
-            Item item = code == null ? null : entity.World.GetItem(new AssetLocation(code));
-            if (code != null && item == null) entity.World.Logger.Warning("[lotrnpcs] {0}: weapon item {1} does not exist.", entity.Code, code);
-            SetHand(agent, item);
+            if (code != shownItem && entity is EntityAgent agent)
+            {
+                shownItem = code;
+                Item item = code == null ? null : entity.World.GetItem(new AssetLocation(code));
+                if (code != null && item == null) entity.World.Logger.Warning("[lotrnpcs] {0}: weapon item {1} does not exist.", entity.Code, code);
+                SetHand(agent, item);
+            }
+            // 1.0.22 (owner, 2026-12-02: lineup dwarves "no longer holding their shields" after a reload): always, also
+            // when the hand stays empty. An NPC loading with no weapon (lineup shield columns, or a recruit whose owner
+            // took its weapon) returned above before showing its shield, so the shield only appeared once an
+            // attribute changed.
             ShowShield();
         }
 

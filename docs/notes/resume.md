@@ -3,7 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
-# Update 2026-12-02: 1.0.22 on main (built, not installed; the owner's game runs 1.0.21)
+# Update 2026-12-02: 1.0.23 on main (1.0.22 installed): shields on weaponless NPCs after reload, Easterling axe flicker, elven longsword bigger with its own two-handed guard (184.7-184.9)
+
+# Update 2026-12-02: 1.0.22 (installed in the test world)
 Owner's lineup review: riders spear only, Combat Overhaul spears gripped 43% up for NPCs (SpearGrip.cs), bigger Misty Mountains spear, Rohan spear held lower, Easterling axe's own two-handed halberd hold. Checklist 184. Install with tools/game/restart.ps1 when the owner is ready.
 
 # Update 2026-12-02: 1.0.21 on main (built, not installed: the owner's game was running)

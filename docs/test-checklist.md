@@ -999,3 +999,6 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 184.4 The Misty Mountains orc spear is about as long as the other spears now
 - [ ] 184.5 The Rohirric spear is held a little lower on the shaft than before; the Haradrim and dwarven boar spears unchanged
 - [ ] 184.6 Easterlings with the Easterling axe stand with it across the body in both hands (head up beyond the right shoulder, blade forward), not on the shoulder like a hammer; it still chops, and walking looks right
+- [ ] 184.7 (1.0.23) After a restart, the lineup's shield columns (dwarves and others) still hold their shields
+- [ ] 184.8 (1.0.23) The Easterling axe's head no longer flickers, up close or far
+- [ ] 184.9 (1.0.23) Elves with the elven longsword hold it in both hands before the belly, blade forward and up (not straight up from the shoulder), and it looks about 2 blocks long; Gondor captains' swords unchanged

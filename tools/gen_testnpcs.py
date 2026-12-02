@@ -270,8 +270,14 @@ NEW_WEAPONS = {
     # 1.0.19 (owner, 2026-11-30: "upside down", "held in the middle of the weapon rather than the handle"): the handle
     # runs x -1 to 17.6 (guard 17.6-18.7, blade 18-38), so the grip moves from x 14.5 (by the guard, near the middle of
     # the whole sword) to the middle of the handle, and it is turned over (x 270, was 90): its edge is the other side.
+    # 1.0.22 (owner, 2026-12-02, lineup screenshot: "elf longsword may need to be bigger and held correctly"; it
+    # stood straight up from the right shoulder in greatswordhold, the left hand off the handle): scale 0.8 (2.0
+    # blocks, was 1.5) and its own two-handed guard, elfswordhold (tools/preview/solvehold.py elfswordhold;
+    # previews/elfswordhold-1.0.22.png): both hands on the handle before the belly, the right at the handle's middle
+    # (x 9, as 1.0.19 set), the left a quarter block below, the blade forward and up with the edge down.
     "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (9.0, 0.0, 9.05),
-                     "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "greatswordhold", "twoHanded": True},
+                     "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "elfswordhold", "twoHanded": True,
+                     "scale": 0.8, "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
     # 1.0.17 (owner, 2026-11-30: "the black numenorean spear is much too small"): scale 0.8, the vanilla spears' own,
     # so 2.9 blocks held (was 2.17 at 0.6; vanilla iron spear 2.34, Rohirric 2.44, Haradrim 2.35).
     "bnspear": {"source": "numenorean_spear.bbmodel", "name": "Numenorean spear", "grip": (-6.8, 0.0, 8.0),
@@ -288,7 +294,7 @@ NEW_WEAPONS = {
     # shoulder, blade forward, the right hand on the wrap by the chest and the left hand on the shaft at the belly.
     # Both arms and the item are held; it still chops with poleaxechop.
     "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (27.0, 0.75, 8.0),
-                "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "halberdhold", "twoHanded": True,
+                "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "halberdhold", "twoHanded": True, "unfight": True,
                 "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
 }
 # 0.0.113 (owner, 2026-11-10: rohan_axe.bbmodel and "Easterling Scimitar.bbmodel", sent without notes; they fill the
@@ -459,6 +465,65 @@ SHIELD = {"model": "morc_shield.json", "atlas": "Mordor Orc Shield Texture.png",
 MM_SHIELD = {"model": "misty_mountain_orc_shield.json", "atlas": "Moria Orc Shield Texture.png", "name": "Orc shield",
              "hand": {"translation": {"x": 0.2025, "y": 0.1673, "z": -0.2804}, "rotation": {"x": 2.0, "y": 179.0, "z": -177.9},
                       "origin": {"x": 0, "y": 0, "z": 0}, "scale": WEAPON_SCALE}}
+
+
+def separate_coplanar(elements, step=0.04):
+    """1.0.22 (owner, 2026-12-02: "the textures are constantly flashing on the head of the easterling axe"): parts of a
+    model that overlap with a face in the same plane z-fight (the Easterling axe's blade pieces all span z -0.2 to 0.2).
+    Each leaf part is grown by the smallest number of steps that no overlapping earlier part sharing one of its face
+    planes has (on every side; parts turned about Z only in Z, which keeps their outline). Planes are compared as
+    built, so two parts that clashed always end up at different sizes, and most parts stay as they are."""
+    leaves = []
+
+    def walk(es, ox, oy, oz):
+        for e in es:
+            if e.get("children"):
+                f = e["from"]
+                walk(e["children"], ox + f[0], oy + f[1], oz + f[2])
+                continue
+            if e.get("rotationX") or e.get("rotationY"):
+                continue
+            f, t = e["from"], e["to"]
+            lo, hi = [f[0] + ox, f[1] + oy, f[2] + oz], [t[0] + ox, t[1] + oy, t[2] + oz]
+            turned = bool(e.get("rotationZ"))
+            if turned:
+                # Outline in X/Y after the turn about the rotation origin (as a box around it).
+                import math
+                a = math.radians(e["rotationZ"])
+                o = e.get("rotationOrigin") or [0, 0, 0]
+                cx, cy = o[0] + ox, o[1] + oy
+                pts = [(x, y) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
+                xs = [cx + (x - cx) * math.cos(a) - (y - cy) * math.sin(a) for x, y in pts]
+                ys = [cy + (x - cx) * math.sin(a) + (y - cy) * math.cos(a) for x, y in pts]
+                lo[0], hi[0], lo[1], hi[1] = min(xs), max(xs), min(ys), max(ys)
+            leaves.append((e, lo, hi, turned))
+
+    walk(elements, 0, 0, 0)
+
+    def clash(a, b):
+        (_, alo, ahi, aturned), (_, blo, bhi, bturned) = a, b
+        axes = (2,) if aturned or bturned else (0, 1, 2)
+        for ax in axes:
+            others = [i for i in range(3) if i != ax]
+            overlap = all(min(ahi[i], bhi[i]) - max(alo[i], blo[i]) > 1e-3 for i in others)
+            same = abs(alo[ax] - blo[ax]) < 1e-3 or abs(ahi[ax] - bhi[ax]) < 1e-3
+            if overlap and same:
+                return True
+        return False
+
+    levels = []
+    for i, leaf in enumerate(leaves):
+        taken = {levels[j] for j in range(i) if clash(leaves[j], leaf)}
+        level = next(k for k in range(len(leaves) + 1) if k not in taken)
+        levels.append(level)
+        if level == 0:
+            continue
+        e, _, _, turned = leaf
+        grow = level * step
+        for ax in ((2,) if turned else (0, 1, 2)):
+            e["from"][ax] = round(e["from"][ax] - grow, 4)
+            e["to"][ax] = round(e["to"][ax] + grow, 4)
+    return max(levels, default=0)
 
 
 def place_grip(hand, old_grip, new_grip, rotation):
@@ -826,6 +891,8 @@ def write_weapons():
             # 0.0.94: converted from the owner's Blockbench project at build time (bbmodel_to_vs), so the text patch
             # carries the model and its embedded texture without a separate PNG.
             shape, sheet = BBMODEL.convert(BBMODEL.load(os.path.join(WEAPON_SOURCE_DIR, w["source"])))
+            if w.get("unfight"):
+                separate_coplanar(shape["elements"])
             w = dict(w, atlas=w["source"])
         else:
             with open(os.path.join(WEAPON_DIR, w["model"]), encoding="utf-8-sig") as f:
@@ -1852,7 +1919,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.22",
+        "version": "1.0.23",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

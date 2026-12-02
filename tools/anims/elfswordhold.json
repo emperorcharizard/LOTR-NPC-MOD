@@ -1,0 +1,39 @@
+{
+ "name": "elfswordhold (1.0.22, solved by tools/preview/solvehold.py elfswordhold)",
+ "code": "elfswordhold",
+ "quantityframes": 30,
+ "onActivityStopped": "EaseOut",
+ "onAnimationEnd": "Repeat",
+ "keyframes": [
+  {
+   "frame": 0,
+   "elements": {
+    "UpperArmR": {
+     "rotationX": -9.61,
+     "rotationY": 1.2,
+     "rotationZ": -42.56
+    },
+    "LowerArmR": {
+     "rotationX": -44.76,
+     "rotationY": -75.86,
+     "rotationZ": -26.91
+    },
+    "ItemAnchor": {
+     "rotationX": 72.58,
+     "rotationY": -110.87,
+     "rotationZ": -96.53
+    },
+    "UpperArmL": {
+     "rotationX": 17.84,
+     "rotationY": -3.87,
+     "rotationZ": -42.76
+    },
+    "LowerArmL": {
+     "rotationX": -113.35,
+     "rotationY": 69.65,
+     "rotationZ": 115.3
+    }
+   }
+  }
+ ]
+}

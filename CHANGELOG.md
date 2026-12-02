@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.23 (2026-12-02)
+Owner, testing 1.0.22 in the lineup:
+- Shields show again on NPCs that load with no weapon (the lineup's shield columns after a restart; also a recruit whose owner took its weapon but left its shield). The client only checked the shield when the weapon changed.
+- The Easterling axe's head no longer flickers: its overlapping blade pieces shared face planes (z-fighting), and the parts that clashed are now each a hair thicker (at most 0.03 blocks).
+- The elven longsword is bigger (scale 0.8, 2 blocks; was 1.5) and has its own two-handed guard (`elfswordhold`): both hands on the handle before the belly, the right at the handle's middle and the left below it, the blade forward and up with the edge down. It used the Gondor captain's guard, which stood it straight up from the right shoulder with the left hand off the handle. Preview: `previews/elfswordhold-1.0.22.png`.
+
 ## 1.0.22 (2026-12-02)
 Owner's look over the mounted lineup (1.0.21):
 - Riders carry only spears ("I want all riders to use the spear only as default"), their shields unchanged. Mordor orc riders, whose faction has no spear, take the orc spear the Misty Mountains and Gundabad orcs carry. Riders already in a world pick a spear when they next load.

@@ -1,7 +1,7 @@
 """Solves a two-handed hold pose for a long weapon (1.0.22, owner: the Easterling axe "should have a unique two handed
 animation hold"; it shared the hammers' shoulder carry). Writes tools/anims/<code>.json and a preview PNG.
 
-    python tools/preview/solvehold.py        (after python tools/build.py)
+    python tools/preview/solvehold.py [halberdhold|elfswordhold]        (after python tools/build.py)
 
 The pose (halberd guard): the shaft slants across the front of the body, head up beyond the right shoulder and a little
 forward, blade facing forward; the right hand holds the wrap (the item's grip) in front of the right chest, the left
@@ -23,28 +23,42 @@ from vsrender import boxes, render, T, S, RXYZ, D, corners  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GEN = os.path.join(ROOT, "build", "gen", "assets", "lotrnpcs")
 LRC = os.path.join(ROOT, "build", "lrc", "assets", "lrc")
-CODE = "halberdhold"
-ITEM = "eastaxe"
-
-# Target line, in blocks (body centre x 0.5, z 0.5, feet y 0).
-R = np.array([0.18, 1.14, 0.33])          # right hand, at the grip
-U = np.array([-0.20, 0.80, -0.60])         # up the shaft toward the head (butt clear of the ground)
+# Each hold: the body, the item, its shaft axis (y, z on the model), the item's ends and grip (x), a probe toward its
+# blade or edge (model offset from the axis), and the targets in blocks (body centre x 0.5, z 0.5, feet y 0):
+# R the right hand at the grip, U up the shaft toward the head, the left hand LEFT_BELOW down the shaft from the
+# right, BLADE the way the blade or edge faces (made perpendicular to U), and soft elbow targets.
+HOLDS = {
+    # Halberd guard (1.0.22): across the body, head up beyond the right shoulder, blade forward.
+    "halberdhold": dict(body="seraph-faceless", item="eastaxe", axis=(0.75, 8.0), ends=(-9, 59), grip=27.0, probe=(44.0, 4.0 - 0.75, 0.0),
+                        R=(0.18, 1.14, 0.33), U=(-0.20, 0.80, -0.60), below=0.42, blade=(-1.0, 0.0, 0.0),
+                        elbow_r=(0.45, -0.32, 0.12), elbow_l=(0.45, -0.05, 0.86)),
+    # Two-handed sword guard (1.0.22, elven longsword): hilt before the belly, blade forward and up, edge down.
+    "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=9.0, probe=(30.0, 0.0, -3.0),
+                         R=(0.0, 1.0, 0.47), U=(-0.50, 0.85, 0.05), below=0.25, blade=(-0.85, -0.5, 0.0),
+                         elbow_r=(0.30, 0.12, 0.18), elbow_l=(0.30, 0.15, 0.80)),
+}
+CODE = sys.argv[1] if len(sys.argv) > 1 else "halberdhold"
+H = HOLDS[CODE]
+ITEM = H["item"]
+AXIS_Y, AXIS_Z = H["axis"]
+R = np.array(H["R"], float)
+U = np.array(H["U"], float)
 U /= np.linalg.norm(U)
-LEFT_BELOW = 0.42                         # left hand this far down the shaft from the right
-BLADE = np.array([-1.0, 0.0, 0.0])         # blade faces forward (made perpendicular to U below)
+LEFT_BELOW = H["below"]
+BLADE = np.array(H["blade"], float)
 BLADE = BLADE - U * BLADE.dot(U)
 BLADE /= np.linalg.norm(BLADE)
 L = R - U * LEFT_BELOW
-# Elbows down by the ribs, not out at the side (soft).
-ELBOW_R = np.array([0.45, R[1] - 0.32, 0.12])
-ELBOW_L = np.array([0.45, L[1] - 0.05, 0.86])
+# Elbows (soft), y relative to the hand they lead to.
+ELBOW_R = np.array(H["elbow_r"]) + np.array([0, R[1], 0])
+ELBOW_L = np.array(H["elbow_l"]) + np.array([0, L[1], 0])
 
 
 def load(p):
     return json.load(open(p, encoding="utf-8-sig"))
 
 
-body = load(os.path.join(LRC, "shapes", "entity", "humanoid", "seraph-faceless.json"))
+body = load(os.path.join(LRC, "shapes", "entity", "humanoid", H["body"] + ".json"))
 item = load(os.path.join(GEN, "itemtypes", f"orcweapon-{ITEM}.json"))
 tf = item["tpHandTransform"]
 shape = load(os.path.join(GEN, "shapes", "item", "orcweapon", f"{ITEM}.json"))
@@ -93,15 +107,17 @@ def item_matrix(aps):
             @ RXYZ((float(ap["rotationX"]) + rot.get("x", 0)) * D, (float(ap["rotationY"]) + rot.get("y", 0)) * D, (float(ap["rotationZ"]) + rot.get("z", 0)) * D))
 
 
-def item_point(im, x, y=0.75, z=8.0):
+def item_point(im, x, y=None, z=None):
+    y = AXIS_Y if y is None else y
+    z = AXIS_Z if z is None else z
     return (im @ np.array([x / 16, y / 16, z / 16, 1]))[:3]
 
 
-# Torso and head boxes at rest (the hold moves only the arms), slightly grown: nothing may enter them.
+# Torso, head and thigh boxes at rest (the hold moves only the arms), slightly grown: nothing may enter them.
 rest, _ = fk(np.zeros(15))
 SOLID = []
 for m, size, name in rest:
-    if name in ("UpperTorso", "LowerTorso", "Head", "Neck"):
+    if name in ("UpperTorso", "LowerTorso", "Head", "Neck", "UpperFootL", "UpperFootR"):
         pts = np.array(corners(m, size))
         SOLID.append((pts.min(0) - 0.03, pts.max(0) + 0.03))
 
@@ -114,13 +130,14 @@ def cost_right(v):
     out, aps = fk(v)
     im = item_matrix(aps)
     hand = ap_point(aps, "RightHand")
-    grip = item_point(im, 27.0)
-    axis = item_point(im, 40.0) - grip
+    grip = item_point(im, H["grip"])
+    axis = item_point(im, H["ends"][1]) - grip
     axis /= np.linalg.norm(axis)
-    blade = item_point(im, 44.0, 4.0) - item_point(im, 44.0, 0.75)
+    px, dy, dz = H["probe"]
+    blade = item_point(im, px, AXIS_Y + dy, AXIS_Z + dz) - item_point(im, px)
     blade /= np.linalg.norm(blade)
     c = 400 * np.sum((hand - R) ** 2) + 400 * np.sum((grip - R) ** 2) + 20 * (1 - axis.dot(U)) + 6 * (1 - blade.dot(BLADE))
-    for x in np.linspace(-9, 59, 18):
+    for x in np.linspace(H["ends"][0], H["ends"][1], 18):
         c += 60 * inside(item_point(im, x))
     for m, size, name in out:
         if name in ("UpperArmR", "LowerArmR"):
@@ -134,7 +151,7 @@ def cost_left(v, im):
     out, aps = fk(v)
     hand = ap_point(aps, "LeftHand")
     # Nearest point on the shaft line to the hand.
-    a, b = item_point(im, -9), item_point(im, 59)
+    a, b = item_point(im, H["ends"][0]), item_point(im, H["ends"][1])
     t = np.clip((hand - a).dot(b - a) / (b - a).dot(b - a), 0, 1)
     on = a + t * (b - a)
     c = 400 * np.sum((hand - L) ** 2) + 400 * np.sum((hand - on) ** 2)
@@ -179,7 +196,7 @@ def main():
     v, cl = search(lambda w: cost_left(w, im), v, list(range(9, 15)), rng)
     out, aps = fk(v)
     hand_r, hand_l = ap_point(aps, "RightHand"), ap_point(aps, "LeftHand")
-    a, b = item_point(im, -9), item_point(im, 59)
+    a, b = item_point(im, H["ends"][0]), item_point(im, H["ends"][1])
     t = np.clip((hand_l - a).dot(b - a) / (b - a).dot(b - a), 0, 1)
     print(f"right cost {cr:.4f}, left cost {cl:.4f}")
     print("right hand off target (px)", np.round((hand_r - R) * 16, 2), " left hand off target (px)", np.round((hand_l - L) * 16, 2),
@@ -188,7 +205,7 @@ def main():
     names = ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]
     elements = {n: {"rotationX": round(float(v[3 * i]), 2), "rotationY": round(float(v[3 * i + 1]), 2), "rotationZ": round(float(v[3 * i + 2]), 2)}
                 for i, n in enumerate(names)}
-    anim = {"name": "Halberd guard (1.0.22, solved by tools/preview/solvehold.py)", "code": CODE, "quantityframes": 30,
+    anim = {"name": f"{CODE} (1.0.22, solved by tools/preview/solvehold.py {CODE})", "code": CODE, "quantityframes": 30,
             "onActivityStopped": "EaseOut", "onAnimationEnd": "Repeat", "keyframes": [{"frame": 0, "elements": elements}]}
     with open(os.path.join(ROOT, "tools", "anims", CODE + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(anim, f, indent=1)
