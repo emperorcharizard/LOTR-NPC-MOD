@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.22 (2026-12-02)
+Owner's look over the mounted lineup (1.0.21):
+- Riders carry only spears ("I want all riders to use the spear only as default"), their shields unchanged. Mordor orc riders, whose faction has no spear, take the orc spear the Misty Mountains and Gundabad orcs carry. Riders already in a world pick a spear when they next load.
+- The game's spears (Combat Overhaul's versions, which put the hand at the butt) are held 43% up the shaft by our NPCs, on foot and mounted, like our own spears. Players keep Combat Overhaul's grip; without Combat Overhaul nothing changes. Client-side, `SpearGrip.cs`.
+- The Misty Mountains orc spear is 1.2x bigger (2.7 blocks; it was the smallest).
+- The Rohirric spear is held a little lower on the shaft (37% up from the butt, was 43%).
+- The Easterling axe has its own two-handed hold, a halberd guard (`halberdhold`): the shaft across the front of the body, head up beyond the right shoulder, blade forward, both hands on the shaft. It used the hammers' shoulder carry. Preview: `previews/halberdhold-1.0.22.png` (solved by `tools/preview/solvehold.py`).
+
 ## 1.0.21 (2026-12-02)
 - `/recruits weaponlineup riders` (testing, DebugCommands on; owner: "add riders to the recruit lineup command"): every rider type on its mount, one row per rider type and one column per weapon or shield it can hold, standing still with AI off and named "row.column item". Mounts stand 4.5 blocks apart. Rider types with no mount mod installed are left out. `/recruits weaponlineup clear` removes the riders and their mounts.
 

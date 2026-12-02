@@ -1038,7 +1038,7 @@ public static class Program {
         Check(armed.Where(c => !c.EndsWith("-archer")).SequenceEqual(ranked) && armed.All(c => HeldWeapon(entityFiles[c], "server")["weapons"].Any())
             && armed.Count(c => c.EndsWith("-archer")) == 17 && entityFiles.Keys.Where(c => c.EndsWith("-archer")).All(armed.Contains),
             "every ranked NPC carries a weapon (0.0.76: the falx where its faction has no model yet), the Shire's hobbits and the rankless ones none, and every archer its bow");
-        armed.RemoveAll(c => !c.StartsWith("test-mordororc-") || c.EndsWith("-archer") || c.EndsWith("-guard") || c.EndsWith("-shock") || c.EndsWith("-recruitguard") || c.EndsWith("-recruitshock"));
+        armed.RemoveAll(c => !c.StartsWith("test-mordororc-") || c.EndsWith("-archer") || c.EndsWith("-rider") || c.EndsWith("-guard") || c.EndsWith("-shock") || c.EndsWith("-recruitguard") || c.EndsWith("-recruitshock"));
         Check(armed.All(c => JToken.DeepEquals(HeldWeapon(entityFiles[c], "server"), HeldWeapon(entityFiles[c], "client")) && HeldWeapon(entityFiles[c], "server")["weapons"].Count() == 6), "...with the same six weapons listed on both sides");
         var bodyShape = Body("seraph-faceless");
         var bodyAnims = new HashSet<string>(bodyShape["animations"].Select(a => (string)a["code"]));
@@ -1144,9 +1144,12 @@ public static class Program {
             "0.0.127: gear leaves out only leaves under 0.5 voxels on every side; parents, attachment points, step parents and their targets, and the attached roots stay; a smaller size keeps more");
         // 0.0.125 riders: spears weigh PREFER (3) times their foot weight, the rest stay; seated riders keep only the riding pose.
         float MountWeaponWeight(string code, string item) => HeldWeapon(entityFiles[code], "server")["weapons"].Where(w => ((string)w["item"]).Contains(item)).Select(w => (float?)w["weight"] ?? 1f).Single();
-        Check(MountWeaponWeight("test-rohan-rider", "rhspear") == 3 && MountWeaponWeight("test-rohan-rider", "rhsword") == 1 && MountWeaponWeight("test-rohan-warrior", "rhspear") == 1
-            && MountWeaponWeight("test-gondor-rider", "spear-generic-steel") == 9 && MountWeaponWeight("test-gondor-rider", "gdsword") == 1,
-            "0.0.125: riders prefer spears (3x their weight on foot), warriors on foot are unchanged");
+        // 1.0.22 (owner: "all riders to use the spear only"): every rider lists only spears; Mordor riders the orc spear.
+        string[] riderTypes = entityFiles.Keys.Where(c => c.EndsWith("-rider")).ToArray();
+        Check(riderTypes.Length >= 16 && riderTypes.All(c => HeldWeapon(entityFiles[c], "server")["weapons"].Any() && HeldWeapon(entityFiles[c], "server")["weapons"].All(w => ((string)w["attackAnimation"]).Contains("spear")))
+            && HeldWeapon(entityFiles["test-mordororc-rider"], "server")["weapons"].Single()["item"].ToString() == "lotrnpcs:orcweapon-mmspear"
+            && MountWeaponWeight("test-rohan-warrior", "rhsword") == 1 && MountWeaponWeight("test-gondor-rider", "spear-generic-steel") == 3,
+            "1.0.22: riders carry only spears (Mordor's the orc spear), with their foot weights; warriors on foot keep their swords");
         Check(Riders.IsLegAnimation(new AnimationMetaData { Code = "sprint", Animation = "sprint" }) && Riders.IsLegAnimation(new AnimationMetaData { Code = "idle", Animation = "idle1" })
             && !Riders.IsLegAnimation(new AnimationMetaData { Code = "rideelk-walk", Animation = "rideelk-walk" }) && !Riders.IsLegAnimation(new AnimationMetaData { Code = "hit", Animation = "hit" })
             && !Riders.IsLegAnimation(null) && new[] { "rideelk-idle", "rideelk-walk", "rideelk-run" }.All(bodyAnims.Contains) && Riders.MountedExtraReach == 0.5f && Riders.MountedReach(null) == (0f, 0f),
@@ -1425,6 +1428,10 @@ public static class Program {
             Check(AnimationLod.Interval(19.9 * 19.9, 20) == 1 && AnimationLod.Interval(39 * 39, 20) == 2 && AnimationLod.Interval(59 * 59, 20) == 3 && AnimationLod.Interval(61 * 61, 20) == 4
                 && AnimationLod.Interval(100, 1) == 3 && AnimationLod.Interval(100 * 100, 1000) == 1,
                 "0.0.116: far NPCs animate every 2nd, 3rd or 4th frame past 1, 2 and 3 times the full-rate distance (kept between 4 and 256 blocks)");
+            Check(SpearGrip.GripFor("game", "spear-generic-steel", -2.5f, 0, 0, 0) == SpearGrip.GenericGripX && SpearGrip.GripFor("game", "spear-scrap-scrap", -2.5f, 0, 0, 0) == SpearGrip.ScrapGripX
+                && SpearGrip.GripFor("game", "spear-scrap-scrap", -1.14f, -90, 0, 0) == null && SpearGrip.GripFor("game", "spear-generic-iron", -1.24f, 0, 0, 0) == null
+                && SpearGrip.GripFor("lotrnpcs", "orcweapon-rhspear", -2.5f, 0, 0, 0) == null && SpearGrip.GripFor("game", "blade-falx-iron", -2.5f, 0, 0, 0) == null,
+                "1.0.22: NPCs grip Combat Overhaul's spears (held at the butt, x -2.5, no rotation) 43% up the shaft; the game's own spear transforms, our spears and other items keep theirs");
             int lodCount = 0; float lodSkipped = 0; int lodRuns = 0; float lodTime = 0;
             for (int f = 0; f < 12; f++) { float dt = 0.01f; if (AnimationLod.Step(ref lodCount, ref lodSkipped, ref dt, 3)) { lodRuns++; lodTime += dt; } }
             float nearDt = 0.01f; int nearCount = 0; float nearSkipped = 0;
@@ -1781,7 +1788,7 @@ public static class Program {
             // 0.0.112: the owner's new swords, spears, Easterling axe and steel hammers, each held by its grip; the Black
             // Numenorean shield (no handle) where the kite shield's grip is, 0.1 px behind its rim.
             Check(new (string item, double x, double y, double z)[] { ("gdsword", 2.5, 0, 8), ("gdsteelsword", 2.5, 0, 8), ("rhsword", 2.5, 0, 8), ("bnsteelsword", 2.5, 0, 8), ("morgulblade", 2.5, 0, 8),
-                    ("elflongsword", 9.0, 0, 9.05), ("bnspear", -6.8, 0, 8), ("rhspear", -1.2, 0.75, 8), ("eastaxe", 27, 0.75, 8), ("dwwarhammersteel", -28, 2.05, 8.05), ("dwshorthammersteel", 4, 1.05, 8.05) }
+                    ("elflongsword", 9.0, 0, 9.05), ("bnspear", -6.8, 0, 8), ("rhspear", -5.2, 0.75, 8), ("eastaxe", 27, 0.75, 8), ("dwwarhammersteel", -28, 2.05, 8.05), ("dwshorthammersteel", 4, 1.05, 8.05) }
                     .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002)
                 && Gap(HandPoint(OffTf("bnshield"), 8.0, 16.0, 9.96), mordorGrip) < 0.002,
                 "0.0.112: the new swords, spears, Easterling axe and steel hammers are each held by their grip, and the Black Numenorean shield where the kite shield's grip is");

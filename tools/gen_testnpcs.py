@@ -183,9 +183,11 @@ WEAPONS = {
 MM_WEAPONS = {
     "mmsword": {"model": "misty_mountain_orc_sword.json", "atlas": "Moria Orc Sword Texture.png", "name": "Orc sword",
                 "grip": (3.6, 0.9), "rotation": {}, "attack": "falx", "impact": 12.5},
+    # 1.0.22 (owner, 2026-12-02: the Misty Mountains spear "is small in comparison to all the others"): 1.2x, 2.7
+    # blocks held (was 2.25; Haradrim 2.35, Rohirric 2.44, Numenorean 2.9). Same grip point on the model.
     "mmspear": {"model": "moria_spear.json", "atlas": "Moria Spear Texture.png", "name": "Orc spear",
                 "grip": (-4.0, 0.75), "rotation": {}, "attack": "spearhit", "impact": 10, "hold": "spearidle",
-                "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor"]},
+                "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor"], "scale": round(WEAPON_SCALE * 1.2, 3)},
 }
 # 0.0.76 (user, 2026-11-04): the owner's Blockbench models, converted by tools/bbmodel_to_vs.py (originals in
 # tools/weapons/source). grip is (x, y, z) on the haft's axis, measured on the converted model; rotation turns the model
@@ -274,12 +276,20 @@ NEW_WEAPONS = {
     # so 2.9 blocks held (was 2.17 at 0.6; vanilla iron spear 2.34, Rohirric 2.44, Haradrim 2.35).
     "bnspear": {"source": "numenorean_spear.bbmodel", "name": "Numenorean spear", "grip": (-6.8, 0.0, 8.0),
                 "rotation": {}, "attack": "spearhit", "impact": 10, "scale": 0.8} | SPEAR_HOLD,
-    "rhspear": {"source": "rohan_spear.bbmodel", "name": "Rohirric spear", "grip": (-1.2, 0.75, 8.0),
+    # 1.0.22 (owner, 2026-12-02: the Rohan spear "can be held a bit lower down the shaft"): grip 4 units nearer the
+    # butt (37% up from it, was 43%), so more of the spear stands above the hand.
+    "rhspear": {"source": "rohan_spear.bbmodel", "name": "Rohirric spear", "grip": (-5.2, 0.75, 8.0),
                 "rotation": {}, "attack": "spearhit", "impact": 10} | SPEAR_HOLD,
     # 1.0.19 (owner, 2026-11-30: "the easterling axe is upside down"): its blade is modelled on +Y like the orc
     # poleaxe's, so it is turned over the same way (x 180, was none), the blade below the shaft as the poleaxe's.
+    # 1.0.22 (owner, 2026-12-02: "The easterling axe is held like a giant hammer ... it should have a unique two
+    # handed animation hold"): its own halberd guard, halberdhold (tools/anims, solved by tools/preview/solvehold.py;
+    # previews/halberdhold-1.0.22.png): the shaft slants across the front of the body, head up beyond the right
+    # shoulder, blade forward, the right hand on the wrap by the chest and the left hand on the shaft at the belly.
+    # Both arms and the item are held; it still chops with poleaxechop.
     "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (27.0, 0.75, 8.0),
-                "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "poleaxehold", "twoHanded": True} | CARRY,
+                "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "halberdhold", "twoHanded": True,
+                "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
 }
 # 0.0.113 (owner, 2026-11-10: rohan_axe.bbmodel and "Easterling Scimitar.bbmodel", sent without notes; they fill the
 # model checklist's "Rohan axe, one-handed" and "Easterlings saber" slots). Measured on the boxes:
@@ -784,9 +794,12 @@ def held_weapon(faction, rank):
     listed = {name: ALL_WEAPONS[name] for name in prefs} if prefs else WEAPONS_OF.get(faction, {})
     shields = SHIELD_OF.get(faction, [])
     shields = shields.get(base, []) if isinstance(shields, dict) else shields
-    if rank == "rider" and any(w.get("attack") == "spearhit" for w in listed.values()):
-        # 0.0.125 (owner, 2026-11-13: riders "prefer spears"): each spear weighs PREFER times what it would on foot.
-        prefs = {n: (prefs or {}).get(n, 1) * (PREFER if w.get("attack") == "spearhit" else 1) for n, w in listed.items()}
+    if rank == "rider":
+        # 1.0.22 (owner, 2026-12-02, after the mounted lineup: "I want all riders to use the spear only as default"):
+        # riders carry only their faction's spears (0.0.125 weighted spears x3). Mordor orcs have no spear of their
+        # own, so their riders take the orc spear the Misty Mountains and Gundabad orcs carry.
+        listed = {n: w for n, w in listed.items() if w.get("attack") == "spearhit"} or {"mmspear": MM_WEAPONS["mmspear"]}
+        prefs = {n: (prefs or {}).get(n, 1) for n in listed}
     behavior = {"code": "lotrnpcs:heldweapon", "weapons": weapon_list(listed, prefs)}
     if shields:
         behavior["shields"] = [s if ":" in s else f"lotrnpcs:orcweapon-{s}" for s in shields]
@@ -1839,7 +1852,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.21",
+        "version": "1.0.22",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-02: 1.0.22 on main (built, not installed; the owner's game runs 1.0.21)
+Owner's lineup review: riders spear only, Combat Overhaul spears gripped 43% up for NPCs (SpearGrip.cs), bigger Misty Mountains spear, Rohan spear held lower, Easterling axe's own two-handed halberd hold. Checklist 184. Install with tools/game/restart.ps1 when the owner is ready.
+
 # Update 2026-12-02: 1.0.21 on main (built, not installed: the owner's game was running)
 `/recruits weaponlineup riders` stands every rider type on its mount, one row per rider type, a column per weapon/shield (owner asked). Not run in game yet: checklist 183. Install with tools/game/restart.ps1 when the owner is done playing.
 

@@ -1,0 +1,219 @@
+"""Solves a two-handed hold pose for a long weapon (1.0.22, owner: the Easterling axe "should have a unique two handed
+animation hold"; it shared the hammers' shoulder carry). Writes tools/anims/<code>.json and a preview PNG.
+
+    python tools/preview/solvehold.py        (after python tools/build.py)
+
+The pose (halberd guard): the shaft slants across the front of the body, head up beyond the right shoulder and a little
+forward, blade facing forward; the right hand holds the wrap (the item's grip) in front of the right chest, the left
+hand the shaft lower down in front of the belly. The arms' joint angles are searched (random restarts and shrinking
+coordinate steps, no scipy) so that the right hand and the item hit the target line and blade direction, the left
+hand lands on the shaft, and no arm or shaft point enters the torso or head. Forward is -X (checked: the game's spearhit
+thrusts the right hand to x -0.56 at its impact frame), the right side -Z (the right hand hangs at z 0.22, the left at
+0.78). A first try with forward +X put the halberd behind the back, the right arm bent backwards (owner caught it)."""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vsrender import boxes, render, T, S, RXYZ, D, corners  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+GEN = os.path.join(ROOT, "build", "gen", "assets", "lotrnpcs")
+LRC = os.path.join(ROOT, "build", "lrc", "assets", "lrc")
+CODE = "halberdhold"
+ITEM = "eastaxe"
+
+# Target line, in blocks (body centre x 0.5, z 0.5, feet y 0).
+R = np.array([0.18, 1.14, 0.33])          # right hand, at the grip
+U = np.array([-0.20, 0.80, -0.60])         # up the shaft toward the head (butt clear of the ground)
+U /= np.linalg.norm(U)
+LEFT_BELOW = 0.42                         # left hand this far down the shaft from the right
+BLADE = np.array([-1.0, 0.0, 0.0])         # blade faces forward (made perpendicular to U below)
+BLADE = BLADE - U * BLADE.dot(U)
+BLADE /= np.linalg.norm(BLADE)
+L = R - U * LEFT_BELOW
+# Elbows down by the ribs, not out at the side (soft).
+ELBOW_R = np.array([0.45, R[1] - 0.32, 0.12])
+ELBOW_L = np.array([0.45, L[1] - 0.05, 0.86])
+
+
+def load(p):
+    return json.load(open(p, encoding="utf-8-sig"))
+
+
+body = load(os.path.join(LRC, "shapes", "entity", "humanoid", "seraph-faceless.json"))
+item = load(os.path.join(GEN, "itemtypes", f"orcweapon-{ITEM}.json"))
+tf = item["tpHandTransform"]
+shape = load(os.path.join(GEN, "shapes", "item", "orcweapon", f"{ITEM}.json"))
+SC = tf["scale"]
+
+
+def pose_of(v):
+    names = ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]
+    return {n: {"degX": v[3 * i], "degY": v[3 * i + 1], "degZ": v[3 * i + 2]} for i, n in enumerate(names)}
+
+
+def fk(v):
+    out, aps = [], {}
+    boxes(body["elements"], np.eye(4), pose_of(v), out, aps, lambda e, t: e["name"])
+    return out, aps
+
+
+def elbow(out, name):
+    """World point of the lower arm's rotation origin (the elbow)."""
+    m, size, _ = next(b for b in out if b[2] == name)
+    e = find(body["elements"], name)
+    f = e["from"]
+    o = e.get("rotationOrigin") or [0, 0, 0]
+    return (m @ np.array([(o[0] - f[0]) / 16, (o[1] - f[1]) / 16, (o[2] - f[2]) / 16, 1]))[:3]
+
+
+def find(es, n):
+    for e in es:
+        if e["name"] == n:
+            return e
+        r = find(e.get("children") or [], n)
+        if r:
+            return r
+
+
+def ap_point(aps, code):
+    m, ap = aps[code]
+    return (m @ np.array([float(ap["posX"]) / 16, float(ap["posY"]) / 16, float(ap["posZ"]) / 16, 1]))[:3]
+
+
+def item_matrix(aps):
+    """As EntityShapeRenderer.RenderItem places an item on RightHand (heldpreview.py item_boxes)."""
+    apm, ap = aps["RightHand"]
+    tr, rot = tf["translation"], tf["rotation"]
+    return (apm @ S(SC, SC, SC) @ T(float(ap["posX"]) / 16 + tr["x"], float(ap["posY"]) / 16 + tr["y"], float(ap["posZ"]) / 16 + tr["z"])
+            @ RXYZ((float(ap["rotationX"]) + rot.get("x", 0)) * D, (float(ap["rotationY"]) + rot.get("y", 0)) * D, (float(ap["rotationZ"]) + rot.get("z", 0)) * D))
+
+
+def item_point(im, x, y=0.75, z=8.0):
+    return (im @ np.array([x / 16, y / 16, z / 16, 1]))[:3]
+
+
+# Torso and head boxes at rest (the hold moves only the arms), slightly grown: nothing may enter them.
+rest, _ = fk(np.zeros(15))
+SOLID = []
+for m, size, name in rest:
+    if name in ("UpperTorso", "LowerTorso", "Head", "Neck"):
+        pts = np.array(corners(m, size))
+        SOLID.append((pts.min(0) - 0.03, pts.max(0) + 0.03))
+
+
+def inside(p):
+    return sum(float(np.prod(np.clip(np.minimum(p - lo, hi - p), 0, None)) ** (1 / 3)) for lo, hi in SOLID)
+
+
+def cost_right(v):
+    out, aps = fk(v)
+    im = item_matrix(aps)
+    hand = ap_point(aps, "RightHand")
+    grip = item_point(im, 27.0)
+    axis = item_point(im, 40.0) - grip
+    axis /= np.linalg.norm(axis)
+    blade = item_point(im, 44.0, 4.0) - item_point(im, 44.0, 0.75)
+    blade /= np.linalg.norm(blade)
+    c = 400 * np.sum((hand - R) ** 2) + 400 * np.sum((grip - R) ** 2) + 20 * (1 - axis.dot(U)) + 6 * (1 - blade.dot(BLADE))
+    for x in np.linspace(-9, 59, 18):
+        c += 60 * inside(item_point(im, x))
+    for m, size, name in out:
+        if name in ("UpperArmR", "LowerArmR"):
+            c += 60 * sum(inside(p) for p in corners(m, size))
+    c += 30 * np.sum((elbow(out, "LowerArmR") - ELBOW_R) ** 2)
+    c += 2e-5 * np.sum(np.array(v[0:9]) ** 2)
+    return c
+
+
+def cost_left(v, im):
+    out, aps = fk(v)
+    hand = ap_point(aps, "LeftHand")
+    # Nearest point on the shaft line to the hand.
+    a, b = item_point(im, -9), item_point(im, 59)
+    t = np.clip((hand - a).dot(b - a) / (b - a).dot(b - a), 0, 1)
+    on = a + t * (b - a)
+    c = 400 * np.sum((hand - L) ** 2) + 400 * np.sum((hand - on) ** 2)
+    for m, size, name in out:
+        if name in ("UpperArmL", "LowerArmL"):
+            c += 60 * sum(inside(p) for p in corners(m, size))
+    c += 30 * np.sum((elbow(out, "LowerArmL") - ELBOW_L) ** 2)
+    c += 2e-5 * np.sum(np.array(v[9:15]) ** 2)
+    return c
+
+
+def search(cost, v0, idx, rng, restarts=24, start=60.0):
+    best_v, best_c = None, float("inf")
+    for r in range(restarts):
+        v = np.array(v0, float)
+        if r:
+            v[idx] = rng.uniform(-120, 120, len(idx))
+        c = cost(v)
+        step = start
+        while step > 0.05:
+            improved = False
+            for i in idx:
+                for d in (step, -step):
+                    w = v.copy()
+                    w[i] = min(180, max(-180, w[i] + d))
+                    cw = cost(w)
+                    if cw < c:
+                        v, c, improved = w, cw, True
+            if not improved:
+                step /= 2
+        if c < best_c:
+            best_v, best_c = v, c
+    return best_v, best_c
+
+
+def main():
+    rng = np.random.default_rng(22)
+    v = np.zeros(15)
+    v, cr = search(cost_right, v, list(range(9)), rng)
+    _, aps = fk(v)
+    im = item_matrix(aps)
+    v, cl = search(lambda w: cost_left(w, im), v, list(range(9, 15)), rng)
+    out, aps = fk(v)
+    hand_r, hand_l = ap_point(aps, "RightHand"), ap_point(aps, "LeftHand")
+    a, b = item_point(im, -9), item_point(im, 59)
+    t = np.clip((hand_l - a).dot(b - a) / (b - a).dot(b - a), 0, 1)
+    print(f"right cost {cr:.4f}, left cost {cl:.4f}")
+    print("right hand off target (px)", np.round((hand_r - R) * 16, 2), " left hand off target (px)", np.round((hand_l - L) * 16, 2),
+          " left hand off shaft (px)", round(float(np.linalg.norm(hand_l - (a + t * (b - a)))) * 16, 2))
+    print("head end", np.round(b, 2), "butt end", np.round(a, 2))
+    names = ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]
+    elements = {n: {"rotationX": round(float(v[3 * i]), 2), "rotationY": round(float(v[3 * i + 1]), 2), "rotationZ": round(float(v[3 * i + 2]), 2)}
+                for i, n in enumerate(names)}
+    anim = {"name": "Halberd guard (1.0.22, solved by tools/preview/solvehold.py)", "code": CODE, "quantityframes": 30,
+            "onActivityStopped": "EaseOut", "onAnimationEnd": "Repeat", "keyframes": [{"frame": 0, "elements": elements}]}
+    with open(os.path.join(ROOT, "tools", "anims", CODE + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(anim, f, indent=1)
+        f.write("\n")
+    # Preview: body, arms coloured, the item tan; side, front and top.
+    col = {"ArmR": (90, 150, 220), "ArmL": (90, 200, 120), "Head": (230, 200, 160)}
+    polys = [(m, size, next((c for k, c in col.items() if k in name), (200, 190, 180))) for m, size, name in out]
+    ib = []
+    boxes(shape["elements"], im, {}, ib, {}, lambda e, tex: (190, 150, 90))
+    polys += ib
+    from PIL import Image
+    tiles = []
+    for view in ("side", "back", "top"):  # "back" looks at the face (forward is -X)
+        p = os.path.join(ROOT, "build", f"{CODE}-{view}.png")
+        render(polys, view, p, scale=130, W=520, H=620, center=(0.5, 1.15, 0.5))
+        tiles.append(Image.open(p))
+    sheet = Image.new("RGB", (sum(t.width for t in tiles), max(t.height for t in tiles)), (255, 255, 255))
+    x = 0
+    for t in tiles:
+        sheet.paste(t, (x, 0))
+        x += t.width
+    os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
+    sheet.save(os.path.join(ROOT, "previews", f"{CODE}-1.0.22.png"))
+    print(json.dumps(elements))
+
+
+if __name__ == "__main__":
+    main()

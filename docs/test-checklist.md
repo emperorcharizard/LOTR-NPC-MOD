@@ -987,7 +987,15 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 182.2 No hoofbeat loop keeps playing after a rider's horse dies or its rider dies and it runs off
 
 ## 183. Mounted rider lineup (1.0.21)
-- [ ] 183.1 `/recruits weaponlineup riders` (DebugCommands on): one row per rider type (16 with all mount mods), each rider seated on a horse, dire wolf, giant boar or caribou within a few seconds, holding the item its name tag names; the chat legend lists every row
-- [ ] 183.2 The mounts stay standing in their rows (no wandering, no wolves attacking the lineup) and the riders face you
+- [x] 183.1 `/recruits weaponlineup riders` (DebugCommands on): one row per rider type (16 with all mount mods), each rider seated on a horse, dire wolf, giant boar or caribou within a few seconds, holding the item its name tag names; the chat legend lists every row
+- [x] 183.2 The mounts stay standing in their rows (no wandering, no wolves attacking the lineup) and the riders face you
 - [ ] 183.3 Owner by eye: each rider's weapon or shield sits right in the hand from the saddle; note any to adjust
 - [ ] 183.4 `/recruits weaponlineup clear` removes every rider and its mount; plain `/recruits weaponlineup` still puts riders on foot
+
+## 184. Rider spears and grips (1.0.22)
+- [ ] 184.1 `/recruits weaponlineup riders`: every rider row shows only spears (and shields); Mordor orc riders carry the orc spear
+- [ ] 184.2 Gondor, Arnor, Dale, Uruk, Easterling and Dunlending riders' game spears are gripped a bit below the middle, not at the butt, and no longer look huge; the same on foot (`/recruits weaponlineup`, e.g. Angmar's scrap spear)
+- [ ] 184.3 A player holding a game spear still holds it as before (Combat Overhaul's grip)
+- [ ] 184.4 The Misty Mountains orc spear is about as long as the other spears now
+- [ ] 184.5 The Rohirric spear is held a little lower on the shaft than before; the Haradrim and dwarven boar spears unchanged
+- [ ] 184.6 Easterlings with the Easterling axe stand with it across the body in both hands (head up beyond the right shoulder, blade forward), not on the shoulder like a hammer; it still chops, and walking looks right

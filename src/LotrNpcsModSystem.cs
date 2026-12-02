@@ -61,6 +61,8 @@ namespace LotrNpcs
             XpInfoText.Apply(api);
             // Far NPCs animate less often (AnimationLod.cs).
             AnimationLod.Apply(api);
+            // NPCs grip Combat Overhaul's spears 43% up the shaft, not at the butt (SpearGrip.cs).
+            SpearGrip.Apply(api);
             // Spawn item portraits are built a few at a time once the player is in creative mode, so opening the LOTR
             // NPCs tab doesn't stall the game.
             api.Event.LevelFinalize += () => PortraitWarmUp.Start(api);
@@ -72,6 +74,7 @@ namespace LotrNpcs
             cameraGuardApplied = false;
             XpInfoText.Remove();
             AnimationLod.Remove();
+            SpearGrip.Remove();
             GearSyncGuard.Remove();
             QuietMounts.Remove();
         }
