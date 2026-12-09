@@ -999,7 +999,11 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [x] 184.4 The Misty Mountains orc spear is about as long as the other spears now (owner, 2026-12-09, 1.0.24)
 - [x] 184.5 The Rohirric spear is held a little lower on the shaft than before; the Haradrim and dwarven boar spears unchanged (owner, 2026-12-09, 1.0.24)
 - [x] 184.6 Easterlings with the Easterling axe stand with it across the body in both hands (head up beyond the right shoulder, blade forward), not on the shoulder like a hammer; it still chops, and walking looks right (owner, 2026-12-09, 1.0.24)
-- [ ] 184.7 (1.0.23) After a restart, the lineup's shield columns (dwarves and others) still hold their shields
+- [x] 184.7 (1.0.23) After a restart, the lineup's shield columns (dwarves and others) still hold their shields (Claude, 2026-12-09: all shield columns after a reload on 1.0.25; Rohan/Dale game:shield-woodmetal, 4.7, never showed before 1.0.25)
 - [x] 184.8 (1.0.23) The Easterling axe's head no longer flickers, up close or far (owner, 2026-12-09, 1.0.24)
 - [x] 184.9 (1.0.23) Elves with the elven longsword hold it in both hands before the belly, blade forward and up (not straight up from the shoulder), and it looks about 2 blocks long; Gondor captains' swords unchanged (owner, 2026-12-09, 1.0.24)
 - [x] 182.3 An NPC rider's dire wolf or giant boar never growls, howls or makes attack sounds, also after a world reload; a wild or tamed one still does (1.0.24) (owner, 2026-12-09, 1.0.24, rider lineup spawned after a restart)
+
+## 185. Game round shield on NPCs (1.0.25)
+- [x] 185.1 The lineup's 4.7 `shield-woodmetal` (Rohan and Dale) shows a round oak shield with an iron rim on the left arm, also after a reload (Claude, 2026-12-09)
+- [ ] 185.2 Rohan and Dale warriors and riders in the wild or hired carry it too (owner by eye)

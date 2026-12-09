@@ -394,8 +394,30 @@ namespace LotrNpcs
             Item item = code == null ? null : entity.World.GetItem(new AssetLocation(code));
             if (code != null && item == null) entity.World.Logger.Warning("[lotrnpcs] {0}: shield item {1} does not exist.", entity.Code, code);
             if (agent.LeftHandItemSlot != null && agent.LeftHandItemSlot != shownShieldSlot) return;
-            shownShieldSlot = item == null ? null : new DummySlot(new ItemStack(item));
+            shownShieldSlot = item == null ? null : new DummySlot(ShieldStack(item));
             agent.LeftHandItemSlot = shownShieldSlot;
+        }
+
+        // Picks for game shields built from stack attributes, by attribute name; others take the first listed state.
+        static readonly Dictionary<string, string> ShieldMaterials = new Dictionary<string, string> { ["metal"] = "iron", ["wood"] = "oak", ["deco"] = "none" };
+
+        /// <summary>
+        /// The shield stack to show. 1.0.25 (Claude, 2026-12-09: the lineup's Rohan/Dale game:shield-woodmetal showed
+        /// nothing): the game's round shields (ItemShieldFromAttributes) draw from their stack's variant attributes
+        /// (metal, wood, ...), and a bare stack draws as nothing, so each listed variant group gets a value.
+        /// </summary>
+        public static ItemStack ShieldStack(Item item)
+        {
+            ItemStack stack = new ItemStack(item);
+            Dictionary<string, string[]> groups = item.Attributes?["variantGroups"].AsObject<Dictionary<string, string[]>>(null);
+            if (groups == null) return stack;
+            foreach (KeyValuePair<string, string[]> group in groups)
+            {
+                if (group.Value == null || group.Value.Length == 0) continue;
+                string pick = ShieldMaterials.TryGetValue(group.Key, out string want) && group.Value.Contains(want) ? want : group.Value[0];
+                stack.Attributes.SetString(group.Key, pick);
+            }
+            return stack;
         }
 
         /// <summary>
