@@ -1007,3 +1007,7 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 ## 185. Game round shield on NPCs (1.0.25)
 - [x] 185.1 The lineup's 4.7 `shield-woodmetal` (Rohan and Dale) shows a round oak shield with an iron rim on the left arm, also after a reload (Claude, 2026-12-09)
 - [ ] 185.2 Rohan and Dale warriors and riders in the wild or hired carry it too (owner by eye)
+
+## 186. Names (1.0.26)
+- [ ] 186.1 A wild hobbit's name tag and grumble lines say "Hobbit Farmer"; a hired one is still "Farmer <name>"
+- [ ] 186.2 Uruk-hai name tags, creative inventory items and messages say "Uruk-hai Snaga/Warrior/Captain/Archer/Rider" with no "Isengard"

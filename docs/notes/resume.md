@@ -3,6 +3,9 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-09: 1.0.26 on main (not installed yet; 1.0.25 is in the test world)
+Owner: wild hobbits are now "Hobbit Farmer", and the Uruk-hai names drop "Isengard" (lang-en.json overrides). Checklist 186. Ask before `--publish` (owner said "Not yet" for 1.0.25).
+
 # Update 2026-12-09: 1.0.25 on main and INSTALLED in the test world
 Owner tested 1.0.24 in the lineups: riders spear-only, grips, Misty Mountains spear, Rohan grip, Easterling halberd hold and axe flicker, elven longsword, quiet rider wolves/boars all pass (182.3, 183.3, 183.4, 184.1-184.9). 184.7 found that Rohan/Dale's game round shield (shield-woodmetal) never showed on NPCs: fixed in 1.0.25 (ShieldStack gives it iron and oak), checklist 185. Owner passed the race sounds and grumbles by ear the same day (176.1-176.4, 177.1). Open: 184.3 (player spear grip), 176.5-176.7, 177.3-177.5, 179, 180.5/180.6, 181.2, 182.1/182.2, 185.2. Ask before `--publish`.
 

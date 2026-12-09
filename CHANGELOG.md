@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.26 (2026-12-09)
+Owner:
+- Unhired hobbits are called "Hobbit Farmer" (was "Hobbit"); hired, their title stays "Farmer".
+- The Uruk-hai names drop "Isengard": "Uruk-hai Snaga", "Uruk-hai Warrior", "Uruk-hai Captain" and so on (all 9 Uruk-hai types). Talk lines and the faction name "Uruk-hai of Isengard" are unchanged.
+
 ## 1.0.25 (2026-12-09)
 - Rohan and Dale NPCs' game round shield (`game:shield-woodmetal`) shows: it is drawn from its stack's metal and wood, and our NPCs' shield had neither, so it drew as nothing. They now carry it in iron and oak. Seen in the lineup (column 4.7); the kite, dwarf, Easterling and crude shields were fine.
 
