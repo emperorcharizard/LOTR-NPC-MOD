@@ -713,12 +713,12 @@ public static class Program {
         Check(new[] { "recruit", "warrior" }.All(r => Outfits("test-tormentedelf-" + r).Count == 1 && Outfits("test-tormentedelf-" + r)[0].SequenceEqual(new[] { rangerBody, rangerLegs }))
             && Outfits("test-tormentedelf-captain").Count == 1 && Outfits("test-tormentedelf-captain")[0].SequenceEqual(new[] { rangerBody, rangerLegs, "game:clothes-head-rottenking" }),
             "tormented elves wear the Angmar Ranger tunic and leggings bareheaded; captains add the Rotten king crown");
-        // Easterlings (user): tin bronze brigandine, tin bronze plate, and plate with the Woodland Sentinel helmet over an iron chain coif.
-        string[] Tb(string kind) => new[] { "head", "body", "legs" }.Select(p => "game:armor-" + p + "-" + kind + "-tinbronze").ToArray();
-        Check(Outfits("test-easterling-recruit").Count == 1 && Outfits("test-easterling-recruit")[0].SequenceEqual(Tb("brigandine"))
-            && Outfits("test-easterling-warrior").Count == 1 && Outfits("test-easterling-warrior")[0].SequenceEqual(Tb("plate"))
-            && Outfits("test-easterling-captain").Count == 1 && Outfits("test-easterling-captain")[0].SequenceEqual(new[] { "wlel:armor-head-tierthreescale-woodlandhelmetmedium-woodlandhelmetmedium-none", "game:armor-head-chain-iron@face", "game:armor-body-plate-tinbronze", "game:armor-legs-plate-tinbronze" }),
-            "Easterlings: brigandine recruits, plate warriors, captains in plate with the Woodland Sentinel helmet over an iron chain coif in the face slot");
+        // Easterlings (owner, 1.0.28): the Rhun mod's Clansman (recruits, archers), Warrior and Warlord sets.
+        string[] Rhun(string tier, string kind) => new[] { "helmet", "armor", "leggings" }.Select((k, i) => "rhun:armor-" + new[] { "head", "body", "legs" }[i] + "-" + tier + "-rhun" + k + kind + "-rhun" + k + kind + "-none").ToArray();
+        Check(Outfits("test-easterling-recruit").Count == 1 && Outfits("test-easterling-recruit")[0].SequenceEqual(Rhun("tierthreechain", "medium"))
+            && Outfits("test-easterling-warrior").Count == 1 && Outfits("test-easterling-warrior")[0].SequenceEqual(Rhun("tierfourscale", "heavy"))
+            && Outfits("test-easterling-captain").Count == 1 && Outfits("test-easterling-captain")[0].SequenceEqual(Rhun("tierfivescale", "heavier")),
+            "Easterlings: Rhun Clansman recruits, Warrior warriors, Warlord captains");
         // Haradrim (user), every rank alike: since 0.0.78 their fallback, worn without the haradrimarmor mod.
         bool haradOk = true;
         foreach (string rank in new[] { "recruit", "warrior", "captain", "archer" }) {
@@ -1502,8 +1502,8 @@ public static class Program {
                 && TypeHelmets("test-uruk-captain").All(c => c.Contains("urukhaihelmetgeneral")) && TypeHelmets("test-uruk-warrior").All(c => !c.Contains("scout") && !c.Contains("general"))
                 && TypeHelmets("test-gondor-recruit").All(TypeHelmets("test-gondor-captain").Contains),
                 "0.0.112: each orc and Uruk unit may choose only its own helmets (a Mordor captain, since 1.0.7, the Gundabad tusked or warlord helmet, a Black Uruk the Orc Warrior helmet, Uruk captains the General helmets); other factions' ranks still choose the helmets beneath them (0.0.76)");
-            Check(TypeHelmets("test-easterling-captain").All(c => !c.Contains('@')) && TypeHelmets("test-easterling-captain").Any(c => c.Contains("woodlandhelmetmedium")),
-                "the Easterling captain's face coif isn't offered as a helmet");
+            Check(TypeHelmets("test-easterling-captain").All(c => !c.Contains('@')) && TypeHelmets("test-easterling-captain").Any(c => c.Contains("rhunhelmetheavier")),
+                "the Easterling captain may choose the Warlord helmet, and gear in a face slot is never offered as a helmet");
             Check(TypeHelmets("test-hobbit").Length == 0, "hobbits have no helmets to choose (their hats aren't helmets)");
             Check(TypeHelmets("test-gondor-recruit").Length == 3 && TypeHelmets("test-gondor-recruit").Any(c => c.Contains("gondorlevyhelmet")), "0.0.82: a Gondor Man-at-Arms chooses the Man-at-Arms helmet with or without chain, or the Levy helmet");
 

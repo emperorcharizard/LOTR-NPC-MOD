@@ -696,28 +696,31 @@
       ]
     },
 
-    // Easterlings (vanilla armor): tin bronze brigandine, tin bronze plate, and for captains plate with the Woodland
-    // Sentinel helmet over an iron chain coif worn in the face slot ("@face").
+    // Easterlings (Rhun mod, owner 2026-12-09: "easterling clansmen is recruit / archer"): Clansman for recruits
+    // and archers, Warrior for warriors, Warlord for captains. The mod's Variag Raider set is left for a Variag
+    // faction of its own. Without the mod they wear the plain vanilla rank outfits.
     "easterling": {
       "recruit": [
         [
-          "game:armor-head-brigandine-tinbronze", "game:armor-body-brigandine-tinbronze",
-          "game:armor-legs-brigandine-tinbronze"
+          "rhun:armor-head-tierthreechain-rhunhelmetmedium-rhunhelmetmedium-none",
+          "rhun:armor-body-tierthreechain-rhunarmormedium-rhunarmormedium-none",
+          "rhun:armor-legs-tierthreechain-rhunleggingsmedium-rhunleggingsmedium-none"
         ]
       ],
 
       "warrior": [
         [
-          "game:armor-head-plate-tinbronze", "game:armor-body-plate-tinbronze",
-          "game:armor-legs-plate-tinbronze"
+          "rhun:armor-head-tierfourscale-rhunhelmetheavy-rhunhelmetheavy-none",
+          "rhun:armor-body-tierfourscale-rhunarmorheavy-rhunarmorheavy-none",
+          "rhun:armor-legs-tierfourscale-rhunleggingsheavy-rhunleggingsheavy-none"
         ]
       ],
 
       "captain": [
         [
-          "wlel:armor-head-tierthreescale-woodlandhelmetmedium-woodlandhelmetmedium-none",
-          "game:armor-head-chain-iron@face", "game:armor-body-plate-tinbronze",
-          "game:armor-legs-plate-tinbronze"
+          "rhun:armor-head-tierfivescale-rhunhelmetheavier-rhunhelmetheavier-none",
+          "rhun:armor-body-tierfivescale-rhunarmorheavier-rhunarmorheavier-none",
+          "rhun:armor-legs-tierfivescale-rhunleggingsheavier-rhunleggingsheavier-none"
         ]
       ]
     },

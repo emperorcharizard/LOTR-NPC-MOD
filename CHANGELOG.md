@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.28 (2026-12-09)
+- Easterlings wear the To Rule Them All: Rhun armor (owner): Clansman for recruits and archers, Warrior for warriors, Warlord for captains. Without the Rhun mod they wear the plain vanilla rank outfits (they wore tin bronze before). Its Variag Raider set is kept for a Variag faction of its own later.
+- Works with To Rule Them All: Isengard 0.6.0 (new Uruk-hai armor shapes and textures, same item codes).
+
 ## 1.0.27 (2026-12-09)
 - The name tags of unhired hobbits and Uruk-hai now carry the new names too ("Hobbit Farmer", "Uruk-hai warrior"): 1.0.26 changed only the item and creature names, and a name tag comes from the NPC type's own name. Unhired NPCs already in a world take their type's current name when they load; named (hired) NPCs keep theirs.
 

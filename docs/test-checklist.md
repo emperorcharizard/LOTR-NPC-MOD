@@ -1012,3 +1012,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 186.1 A wild hobbit's name tag and grumble lines say "Hobbit Farmer"; a hired one is still "Farmer <name>"
 - [ ] 186.2 Uruk-hai name tags, creative inventory items and messages say "Uruk-hai Snaga/Warrior/Captain/Archer/Rider" with no "Isengard"
 - [ ] 186.3 (1.0.27) Wild hobbits and Uruk-hai already in the world before 1.0.26 show the new names after loading; hired, named ones keep their names
+
+## 187. Rhun armor and Isengard 0.6.0 (1.0.28)
+- [ ] 187.1 New Easterling recruits and archers wear the Clansman set, warriors the Warrior set, captains the Warlord set; riders their warriors'
+- [ ] 187.2 Easterlings' looks menu offers the Rhun helmets of their rank and below
+- [ ] 187.3 Uruk-hai armor (Isengard 0.6.0) shows on Uruk-hai NPCs with no missing pieces

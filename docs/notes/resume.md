@@ -3,6 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-09: 1.0.28 on main: Easterlings in Rhun armor (rhun0.1.0 and iseng0.6.0 installed in the test world, iseng0.5.1 in Mods-old). Checklist 187. Variag set reserved for a future Variag faction (owner). Owner asked about automatic mod update checks (idea: script on the mod DB API).
+
 # Update 2026-12-09: 1.0.27 on main and installed (1.0.26 renamed only lang text; 1.0.27 renames the name tags too and refreshes old NPCs)
 Owner: wild hobbits are now "Hobbit Farmer", and the Uruk-hai names drop "Isengard" (lang-en.json overrides). Checklist 186. Ask before `--publish` (owner said "Not yet" for 1.0.25).
 
