@@ -112,6 +112,22 @@
     }
   },
 
+  "variag": {
+    "model": "lrc:easterling",
+    "voice": "men",
+    "parts": {
+      "underwear": ["breeches"],
+
+      "hairbase": [
+        "bald", "balding", "short", "short-trimmed", "combed", "classic", "longwithstrands",
+        "layered"
+      ],
+
+      "haircolor": ["eerieblack", "indigodye", "liver", "oldburgundy"],
+      "brows": ["eerieblack", "indigodye", "liver", "oldburgundy"]
+    }
+  },
+
   "dwarf": {
     "model": "lrc:longbeard",
     "voice": "dwarf",

@@ -382,7 +382,7 @@ GAME_WEAPONS = {
 # Every orc faction but Isengard may carry the Mordor dagger and axe (0.0.76, user: "the orc dagger and the orc axe
 # should now be eligible accessories for all orc factions except isengard").
 ORC_SHARED = {k: WEAPONS[k] for k in ("dagger", "axe")}
-FALX_RACES = ["gondor", "rohan", "dale", "arnor", "haradrim", "easterling", "dunlending", "blacknumenorean",
+FALX_RACES = ["gondor", "rohan", "dale", "arnor", "haradrim", "easterling", "variag", "dunlending", "blacknumenorean",
               "tormentedelf", "wickeddwarf", "uruk"]
 # Each armed race's weapons (Mordor since 0.0.45, Misty Mountains 0.0.75, everyone but the Shire 0.0.76).
 # 0.0.96 (owner, 2026-11-07: "Let the gundabad orcs use the moria spear"): the Moria spear joins Gundabad's orc dagger
@@ -419,6 +419,8 @@ GAME_LOADOUTS = {
     "blacknumenorean": {"blackguard": 1, "ruinedmace": 1, "bnspear": 1},
     # 0.0.113: the owner's scimitar replaces the game's Forlorn blade.
     "easterling": {"bbronzespear": 1, "eastscimitar": 1, "eastaxe": 1},
+    # 1.0.30 (owner): the Variags carry the Easterlings' weapons.
+    "variag": {"bbronzespear": 1, "eastscimitar": 1, "eastaxe": 1},
     "uruk": {"falx": 1, "ironspear": 1, "ruinedbattleaxe": 1},
     "tormentedelf": {"ruinedsabre": 1, "ruinedgladius": 1, "silverspear": 1},
     "angmarorc": {"dagger": 1, "axe": 1, "scrapspear": 1, "scrapmace": 1},
@@ -638,7 +640,7 @@ SHIELD_OF = {"rohan": ["game:shield-woodmetal"], "dale": ["game:shield-woodmetal
              # own ("the black numenorean shield can be used by orcs"; chose Mordor), and the Numenorean kite shield
              # goes to Arnor (owner's choice).
              "mordororc": ["shield", "bnshield"], "goblin": ["mmshield"], "blacknumenorean": ["bnshield"], "arnor": ["kiteshield"],
-             "dwarf": ["dwtowershield", "dwshield"], "easterling": ["eastshield"],
+             "dwarf": ["dwtowershield", "dwshield"], "easterling": ["eastshield"], "variag": ["eastshield"],
              # 0.0.94: Gondor (owner: "gondor only"; both shields at random, "A") and elves (owner: "elves only").
              "gondor": ["gondorshield", "boromirshield"], "elf": ["elfshield"],
              # 0.0.97 (my call, the owner sent the two Haradrim shields without notes): by rank, as their armor goes
@@ -1230,6 +1232,10 @@ TEST_NPCS = [
     *ranks("dunlending", "Dunlending", "lotrnpcs:dunlending", SKINS + "human/westernmen/humanskin1"),
     *ranks("blacknumenorean", "Black Númenórean", "lotrnpcs:blacknumenorean", SKINS + "human/blacknumenor/humanskin17"),
     *ranks("easterling", "Easterling", "lotrnpcs:easterling", SKINS + "human/easterling/humanskin10"),
+    # 1.0.30 (owner, 2026-12-09: "variag should be their own faction, but only have the warrior rank at present"): the
+    # Variags of Khand, warriors only, on the Easterlings' model, with their weapons and shield and the Rhun mod's
+    # Variag Raider armor. No riders, archers or captains; zone groups are all warriors.
+    ("test-variag-warrior", "Variag warrior", "lotrnpcs:variag", SKINS + "human/easterling/humanskin10", WARRIOR_GEAR),
     *ranks("dwarf", "Dwarf", "lotrnpcs:dwarf", SKINS + "dwarf/dwarfskin1"),
     *ranks("wickeddwarf", "Wicked dwarf", "lotrnpcs:wickeddwarf", SKINS + "dwarf/dwarfskin3"),
     *ranks("elf", "Wood elf", "lotrnpcs:elf", SKINS + "elf/elfskin1"),
@@ -1307,14 +1313,14 @@ HOBBIT_NAMES, HOBBIT_SURNAMES = NAMES.pop("hobbit"), NAMES.pop("hobbitsurname")
 # Which list each people uses (the code's race part).
 NAMES_OF = {"mordororc": "orc", "angmarorc": "orc", "gundabadorc": "orc", "goblin": "goblin", "uruk": "uruk", "gondor": "gondor", "rohan": "rohan",
             "dale": "dale", "arnor": "arnor", "haradrim": "haradrim", "dunlending": "dunlending",
-            "blacknumenorean": "blacknumenorean", "easterling": "easterling", "dwarf": "dwarf", "wickeddwarf": "dwarf",
+            "blacknumenorean": "blacknumenorean", "easterling": "easterling", "variag": "easterling", "dwarf": "dwarf", "wickeddwarf": "dwarf",
             "elf": "elf", "tormentedelf": "elf"}
 
 
 # Spawn item portraits (user, 2026-11-03: "villager esque item profile pictures of the head, some shoulder, and the
 # armor the entity is wearing"): Portrait.cs builds them from these specs. Evil factions scowl, the others look resolute,
 # hobbits are kind; a race model without that expression shows its first one.
-EVIL = {"mordor", "angmar", "mistymountains", "gundabad", "isengard", "dunlendings", "blacknumenoreans", "easterlings", "haradrim",
+EVIL = {"mordor", "angmar", "mistymountains", "gundabad", "isengard", "dunlendings", "blacknumenoreans", "easterlings", "variags", "haradrim",
         "wickeddwarves", "tormentedelves"}
 PORTRAIT_FACE = {f: "angry" for f in EVIL} | {"shire": "kind"}
 # Skin parts a race's portrait shows instead of the model's first variant. Without an entry the portrait takes the
@@ -1789,6 +1795,11 @@ FACTION_TALK = {
                     [("Why did you come west?", "For land, for plunder, for the lord who calls us. Mostly for land."),
                      ("What is your homeland like?", "Wide grass and cold winds. Horse clans and wagon towns. Nothing like these crowded hills."),
                      ("Do you trust the orcs?", "Nobody trusts orcs. We march beside them because we're told to.")]),
+    "variags": (["Khand rides with you, then. Speak quickly.", "Another sword for the east. Good. What do you want?"],
+                "Pay well and point me at the enemy. That is all a Variag asks.",
+                [("Where is Khand?", "South and east of Mordor, where the grass gives way to dust. Hard land breeds hard riders."),
+                 ("Are you Easterlings?", "We march beside them, but we are our own people. Ask them, they'll tell you the same."),
+                 ("Why fight for the dark lord?", "He pays in land and plunder, and he wins. We go where the winning is.")]),
     "dwarves": (["Hail, friend of the mountain halls. Mind your step, the floor's new.", "A friend of the dwarves! Come, have a drink."],
                 "Right then. My axe goes where you go, so long as the pay holds.",
                 [("What do you dig for?", "Iron, gold, gems. And the old halls we lost when the deep things woke."),
@@ -1859,7 +1870,7 @@ assert set(FACTION_TALK) == set(FACTION_OF.values()), "talk lines for every fact
 # 0.0.90: each faction's people for the room line ("Room in your band: Mordor orcs 1, Men of Gondor 0.").
 FOLK = {
     "gondor": "Men of Gondor", "rohan": "Riders of Rohan", "dale": "Men of Dale", "arnor": "Dunedain of Arnor",
-    "haradrim": "Haradrim", "easterlings": "Easterlings", "blacknumenoreans": "Black Numenoreans", "dunlendings": "Dunlendings",
+    "haradrim": "Haradrim", "easterlings": "Easterlings", "variags": "Variags of Khand", "blacknumenoreans": "Black Numenoreans", "dunlendings": "Dunlendings",
     "isengard": "Uruk-hai", "mordor": "Mordor orcs", "angmar": "Servants of Angmar", "gundabad": "Gundabad orcs",
     "mistymountains": "Goblins of the Misty Mountains", "woodelves": "Wood elves", "tormentedelves": "Tormented elves",
     "dwarves": "Dwarves", "wickeddwarves": "Wicked dwarves", "shire": "Hobbits",
@@ -1922,7 +1933,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.29",
+        "version": "1.0.30",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

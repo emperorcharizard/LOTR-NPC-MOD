@@ -54,9 +54,9 @@ public static class Program {
             Check(parsed.Select(f => f.Id).SequenceEqual(new[] { "gondor", "lothlorien", "umbar" }) && parsed[1].Stance == "defensive" && parsed[1].Tier == "elf"
                 && parsed[2].Side == "none" && parsed[2].Tier == "men" && errs.Count == 5,
                 "faction files: ids lower-cased, a repeated or bad id skipped, an unknown side or tier falls back, an unreadable file reported");
-            Check(FactionRegistry.All.Count == 17 && FactionRegistry.Get("shire").Stance == "defensive" && FactionTiers.Of("isengard").Name == "uruk" && FactionTiers.Of("nobody").Name == "men"
-                && JoinSystem.BlocOf("dunlendings") == "other" && JoinSystem.BlocOf("mordor") == "shadow" && SpawnZoneSystem.Factions.Length == 17,
-                "the shipped faction file gives the 17 factions, their tiers, join sections and zone factions");
+            Check(FactionRegistry.All.Count == 18 && FactionRegistry.Get("shire").Stance == "defensive" && FactionTiers.Of("isengard").Name == "uruk" && FactionTiers.Of("nobody").Name == "men"
+                && JoinSystem.BlocOf("dunlendings") == "other" && JoinSystem.BlocOf("mordor") == "shadow" && SpawnZoneSystem.Factions.Length == 18,
+                "the shipped faction file gives the 18 factions (Variags since 1.0.30), their tiers, join sections and zone factions");
             // Faction packs: another mod's faction joins old config files once, on its side, and NPC types copy a template.
             var shipped = FactionRegistry.All.ToList();
             var pack = FactionRegistry.Parse(new[] { ("lorienpack:config/lotrnpcs-factions/lorien.json",
@@ -65,10 +65,15 @@ public static class Program {
             FactionRegistry.Set(shipped.Concat(pack));
             var old = FactionConfig.FromFile(Newtonsoft.Json.JsonConvert.DeserializeObject<FactionConfig>(Newtonsoft.Json.JsonConvert.SerializeObject(FactionConfig.FromFile(null, out _).Also(c => c.Factions.Remove("lothlorien")).Also(c => c.AddedFactions = null).Also(c => { foreach (var d in c.Factions.Values) { d.Allies.Remove("lothlorien"); d.Enemies.Remove("lothlorien"); } }))), out bool storeOld);
             Check(storeOld && old.Factions.ContainsKey("lothlorien") && old.Factions["lothlorien"].Allies.Contains("gondor") && old.Factions["lothlorien"].Enemies.Contains("mordor") && old.Factions["gondor"].Allies.Contains("lothlorien")
-                && old.Factions["mordor"].Enemies.Contains("lothlorien") && old.Factions["lothlorien"].HirePrices.Count > 0 && old.AddedFactions.SequenceEqual(new[] { "lothlorien" }) && pack[0].Template == "woodelves" && !pack[0].Shipped,
+                && old.Factions["mordor"].Enemies.Contains("lothlorien") && old.Factions["lothlorien"].HirePrices.Count > 0 && old.AddedFactions.SequenceEqual(new[] { "variags", "lothlorien" }) && pack[0].Template == "woodelves" && !pack[0].Shipped,
                 "a pack's faction joins an older config file with its side's lines, and the others list it");
             old.Factions.Remove("lothlorien");
             Check(!old.AddNewFactions() && !old.Factions.ContainsKey("lothlorien"), "...and once removed by the admin it stays removed");
+            // 1.0.30: a file from before the Variags takes them in once, allied to the Shadow, like a pack's faction.
+            var preVariag = FactionConfig.FromFile(Newtonsoft.Json.JsonConvert.DeserializeObject<FactionConfig>(Newtonsoft.Json.JsonConvert.SerializeObject(FactionConfig.FromFile(null, out _).Also(c => c.Factions.Remove("variags")).Also(c => c.AddedFactions = null).Also(c => { foreach (var d in c.Factions.Values) { d.Allies.Remove("variags"); d.Enemies.Remove("variags"); } }))), out bool storeVariag);
+            Check(storeVariag && preVariag.Factions.ContainsKey("variags") && preVariag.Factions["variags"].Allies.Contains("mordor") && preVariag.Factions["variags"].Enemies.Contains("gondor")
+                && preVariag.Factions["easterlings"].Allies.Contains("variags") && preVariag.Factions["rohan"].Enemies.Contains("variags") && preVariag.Factions["variags"].Stance == "aggressive",
+                "1.0.30: an older config file takes in the Variags once, allied to the Shadow and at war with the Free Peoples");
             var tpl = JObject.Parse(File.ReadAllText(Path.Combine(argv[0], "test-elf-warrior.json")));
             var made = FactionPackSystem.Entity(tpl, "test-lothlorien-warrior", pack[0], "warrior");
             var mBeh = made["server"]["behaviors"].First(b => (string)b["code"] == "lotrnpcs:startinggear");
@@ -118,7 +123,7 @@ public static class Program {
         Check(!types["test-uruk"].Attributes["lotrnpcsRank"].Exists && !types["test-goblin"].Attributes["lotrnpcsRank"].Exists, "rankless NPCs have no rank (so zones never spawn them)");
         Check(types["test-hobbit"].Attributes["lotrnpcsRank"].AsString() == "recruit", "hobbits count as the Shire's recruits");
         Check(types.Values.All(t => FactionConfig.DefaultFactions().ContainsKey(t.Attributes["lotrnpcsFaction"].AsString()) || FactionConfig.IsRetiredFaction(t.Attributes["lotrnpcsFaction"].AsString())), "every NPC's faction is in the default config (or retired)");
-        Check(!types.ContainsKey("test-gondor") && !types.ContainsKey("test-dwarf") && types.Count == 156, "the unarmored Gondor, Rohan, Dunlending, Easterling and Dwarf NPCs are replaced by ranked ones (" + types.Count + " NPCs)");
+        Check(!types.ContainsKey("test-gondor") && !types.ContainsKey("test-dwarf") && types.Count == 157, "the unarmored Gondor, Rohan, Dunlending, Easterling and Dwarf NPCs are replaced by ranked ones (" + types.Count + " NPCs)");
 
         TestAgent Npc(string code) { var e = new TestAgent(); e.SetProps(types[code]); SetCode(e, types[code].Code); return e; }
         long nextId = 1;
@@ -131,7 +136,7 @@ public static class Program {
         var cfg = new FactionConfig();
         SetLegacy(fs, cfg);
         List<string> none = new List<string>();
-        Check(fs.Config.Factions.Count == 17 && !fs.Config.Factions.ContainsKey("tormentedelves"), "17 default factions (Gundabad since 0.0.62; no tormented elves since 1.0.4): " + string.Join(",", fs.Config.Factions.Keys));
+        Check(fs.Config.Factions.Count == 18 && !fs.Config.Factions.ContainsKey("tormentedelves"), "18 default factions (Gundabad since 0.0.62; Variags since 1.0.30; no tormented elves since 1.0.4): " + string.Join(",", fs.Config.Factions.Keys));
         // relations: no sides, factions are only friendly when the config says so (user, 2026-11-02)
         var keys = fs.Config.Factions.Keys.ToList();
         Check(keys.All(a => keys.All(b => a == b || fs.Relation(a, b) == FactionRelation.Enemy)), "no factions are allies by default (0.0.76, user: \"No factions should be allies by default\"); every pair are enemies");
@@ -241,7 +246,7 @@ public static class Program {
             var sl = spaced.Replace("\r\n", "\n").Split('\n');
             int Before(string start) => Array.FindIndex(sl, l => l.StartsWith(start));
             File.WriteAllText(Path.Combine(Path.GetTempPath(), "lotrnpcs-factions-sample.json"), spaced);
-            Check(Newtonsoft.Json.JsonConvert.DeserializeObject<FactionConfig>(spaced).Factions.Count == 17 && sl[Before("    \"shire\": {") - 1] != "" && sl[Before("    \"gondor\": {") - 1] == ""
+            Check(Newtonsoft.Json.JsonConvert.DeserializeObject<FactionConfig>(spaced).Factions.Count == 18 && sl[Before("    \"shire\": {") - 1] != "" && sl[Before("    \"gondor\": {") - 1] == ""
                 && sl[Before("  \"Factions\": {") - 1] == "" && sl[Before("    \"--- Recruits ---") - 1] == "" && sl.Count(l => l == "") > 40 && !sl.Any(l => l.Length > 0 && l.Trim().Length == 0),
                 "the config file is spaced out: a blank line before each faction and each big block, never inside a short one, and it still reads back");
         }
@@ -327,7 +332,7 @@ public static class Program {
         File.WriteAllText("factions-default.json", text);
 
         // ---- hiring (0.0.37) ----
-        Check(types.Count == 156, "every NPC has the recruit behavior on both sides and the follow task (checked per file above)");
+        Check(types.Count == 157, "every NPC has the recruit behavior on both sides and the follow task (checked per file above)");
         var lang = JObject.Parse(File.ReadAllText(Path.Combine(argv[0], "..", "lang", "en.json")));
         var factionIds = FactionConfig.DefaultFactions().Keys.ToList();
         Check(factionIds.All(f => lang["talk-greet-" + f + "-1"] != null && lang["talk-greet-" + f + "-2"] != null && lang["talk-hired-" + f] != null
@@ -1204,7 +1209,7 @@ public static class Program {
         bool speedsOk = weaponEntries.All(w => { var m = entityAnims[(string)w["attackAnimation"]]; return (string)m["blendMode"] == "Average" && (float)m["elementWeight"]["UpperArmR"] > (float)m["elementWeight"]["UpperFootR"] * 10; });
         Check(speedsOk, "swings take over the arms and torso but leave the legs to walking and running");
         var melee = entityFiles.Values.Select(e => e["server"]["behaviors"].First(b => (string)b["code"] == "taskai")["aitasks"].First(t => (string)t["code"] == "lotrnpcs:meleeattack")).ToList();
-        Check(melee.Count == 156 && melee.All(t => (int)t["mincooldown"] == 1700 && (int)t["maxcooldown"] == 2100 && (int)t["attackDurationMs"] == 900 && (int)t["damagePlayerAtMs"] == 400 && (string)t["animation"] == "hit"),
+        Check(melee.Count == 157 && melee.All(t => (int)t["mincooldown"] == 1700 && (int)t["maxcooldown"] == 2100 && (int)t["attackDurationMs"] == 900 && (int)t["damagePlayerAtMs"] == 400 && (string)t["animation"] == "hit"),
             "every NPC waits 1700 to 2100 ms between swings (0.0.108: 0.5 s less than 0.0.44), with the same swing length, hit timing and unarmed punch");
         Check(entityFiles["test-mordororc-captain"]["server"]["behaviors"].First(b => (string)b["code"] == "taskai")["aitasks"].First(t => (string)t["code"] == "lotrnpcs:meleeattack").Value<double>("damage") == 7
             && (int)melee.First()["damageTier"] > 0, "weapons change no damage numbers (captain still 7)");
@@ -1575,7 +1580,7 @@ public static class Program {
             // Riders carry the warrior's shields. The retired guard and shock types (1.0.4) are left out.
             string ShieldsWanted(string c) => c.EndsWith("-rider") ? ShieldsWanted0(c.Replace("-rider", "-warrior")) : ShieldsWanted0(c);
             string ShieldsWanted0(string c) => c.EndsWith("-archer") ? null : c.StartsWith("test-mordororc-") ? "lotrnpcs:orcweapon-shield|lotrnpcs:orcweapon-bnshield" : c.StartsWith("test-goblin-") ? "lotrnpcs:orcweapon-mmshield"
-                : c.StartsWith("test-blacknumenorean-") ? "lotrnpcs:orcweapon-bnshield" : c.StartsWith("test-arnor-") ? "lotrnpcs:orcweapon-kiteshield" : c.StartsWith("test-dwarf-") ? "lotrnpcs:orcweapon-dwtowershield|lotrnpcs:orcweapon-dwshield" : c.StartsWith("test-easterling-") ? "lotrnpcs:orcweapon-eastshield"
+                : c.StartsWith("test-blacknumenorean-") ? "lotrnpcs:orcweapon-bnshield" : c.StartsWith("test-arnor-") ? "lotrnpcs:orcweapon-kiteshield" : c.StartsWith("test-dwarf-") ? "lotrnpcs:orcweapon-dwtowershield|lotrnpcs:orcweapon-dwshield" : c.StartsWith("test-easterling-") || c.StartsWith("test-variag-") ? "lotrnpcs:orcweapon-eastshield"
                 : c.StartsWith("test-gondor-") ? "lotrnpcs:orcweapon-gondorshield|lotrnpcs:orcweapon-boromirshield" : c.StartsWith("test-elf-") ? "lotrnpcs:orcweapon-elfshield"
                 : c == "test-haradrim-recruit" ? "lotrnpcs:orcweapon-hdlightshield" : c == "test-haradrim-warrior" || c == "test-haradrim-captain" ? "lotrnpcs:orcweapon-hdheavyshield"
                 : c.StartsWith("test-rohan-") || c.StartsWith("test-dale-") ? "game:shield-woodmetal" : c.StartsWith("test-dunlending-") ? "game:shield-crude" : null;
@@ -1656,7 +1661,7 @@ public static class Program {
                 && entityFiles.Keys.Count(c => c.EndsWith("-archer")) == 17, "one archer unit for every faction but the Shire (0.0.70; Mordor's since 0.0.55, the orcs' since 0.0.69)");
             string[] orcArchers = entityFiles.Keys.Where(c => c.EndsWith("-archer") && c != "test-mordororc-archer").ToArray();
             var archerFactions = orcArchers.Select(c => types[c].Attributes["lotrnpcsFaction"].AsString()).Append("mordor").ToList();
-            Check(archerFactions.Distinct().Count() == 17 && !archerFactions.Contains("shire") && FactionConfig.DefaultFactions().Keys.All(f => f == "shire" || archerFactions.Contains(f)), "...one per faction, every faction but the Shire");
+            Check(archerFactions.Distinct().Count() == 17 && !archerFactions.Contains("shire") && FactionConfig.DefaultFactions().Keys.All(f => f == "shire" || f == "variags" || archerFactions.Contains(f)), "...one per faction, every faction but the Shire and the Variags (warriors only, 1.0.30)");
             string GameBowOf(string c) => c is "test-elf-archer" or "test-easterling-archer" or "test-haradrim-archer" ? "game:bow-recurve" : c == "test-dunlending-archer" ? "game:bow-simple" : "game:bow-long";
             var orcArcherFaction = orcArchers.ToDictionary(c => c, c => types[c].Attributes["lotrnpcsFaction"].AsString());
             JToken TaskList(string c) => entityFiles[c]["server"]["behaviors"].First(b => (string)b["code"] == "taskai")["aitasks"];
@@ -2517,7 +2522,7 @@ public static class Program {
             var c90 = FactionConfig.FromFile(null, out bool store90);
             string j90 = Newtonsoft.Json.JsonConvert.SerializeObject(c90, Newtonsoft.Json.Formatting.Indented);
             FactionDef D(string f) => c90.Factions[f];
-            Check(store90 && c90.Version == FactionConfig.CurrentVersion && j90.Contains("\"MaxFollowers\": 3") && j90.Contains("\"Health\": {") && !j90.Replace("NpcVsNpcDamageMultiplier", "").Replace("BackHitMultiplier", "").Contains("Multiplier") && j90.Contains("\"DamageSpread\": 0.2") && c90.Factions.Count == 17
+            Check(store90 && c90.Version == FactionConfig.CurrentVersion && j90.Contains("\"MaxFollowers\": 3") && j90.Contains("\"Health\": {") && !j90.Replace("NpcVsNpcDamageMultiplier", "").Replace("BackHitMultiplier", "").Contains("Multiplier") && j90.Contains("\"DamageSpread\": 0.2") && c90.Factions.Count == 18
                 && c90.Factions.Values.All(d => d.MaxFollowers != null && d.MaxRecruits != null && d.Health?.Count == 4 && d.Damage?.Count == 4),
                 "a new file is version 20: every faction has MaxFollowers, MaxRecruits and Health and Damage for each rank (no multipliers), and DamageSpread 0.2");
             string RT(Dictionary<string, float> t) => string.Join("/", new[] { "recruit", "warrior", "captain", "archer" }.Select(r => t[r].ToString(System.Globalization.CultureInfo.InvariantCulture)));
@@ -2668,7 +2673,7 @@ public static class Program {
             // The menu's list and the pick.
             c92.Factions["wickeddwarves"].Joinable = false; Use(fs92, c92);
             var opts = JoinSystem.Options(c92);
-            Check(opts.Count == 16 && opts[0].Faction == "shire" && opts[1].Faction == "gondor" && opts.All(o => o.Faction != "wickeddwarves")
+            Check(opts.Count == 17 && opts[0].Faction == "shire" && opts[1].Faction == "gondor" && opts.All(o => o.Faction != "wickeddwarves")
                 && opts.First(o => o.Faction == "mordor").Followers == 3 && opts.First(o => o.Faction == "mordor").Roster == 16 && opts.First(o => o.Faction == "shire").Stance == "defensive",
                 "the menu lists every Joinable faction in the creative tab's order, with its stance, follow limit and roster; Joinable false leaves one out");
             var r1 = JoinSystem.Pick(fs92, "uidNew", "Frodo", "Mordor");
@@ -2720,13 +2725,13 @@ public static class Program {
             var opts93 = JoinSystem.Options(c93);
             string[] free93 = { "shire", "gondor", "rohan", "arnor", "dale", "dwarves", "woodelves" };
             // 0.0.95 (owner: "move wicked dwarves to the shadow faction").
-            string[] shadow93 = { "mordor", "angmar", "mistymountains", "gundabad", "isengard", "haradrim", "easterlings", "blacknumenoreans", "wickeddwarves" };
-            Check(opts93.Count == 17 && opts93.Where(o => o.Bloc == "free").Select(o => o.Faction).SequenceEqual(free93)
+            string[] shadow93 = { "mordor", "angmar", "mistymountains", "gundabad", "isengard", "haradrim", "easterlings", "variags", "blacknumenoreans", "wickeddwarves" };
+            Check(opts93.Count == 18 && opts93.Where(o => o.Bloc == "free").Select(o => o.Faction).SequenceEqual(free93)
                 && opts93.Where(o => o.Bloc == "shadow").Select(o => o.Faction).SequenceEqual(shadow93)
                 && opts93.Where(o => o.Bloc == "other").Select(o => o.Faction).SequenceEqual(new[] { "dunlendings" })
                 && JoinSystem.BlocOf("Mordor") == "shadow" && JoinSystem.BlocOf("WickedDwarves") == "shadow" && JoinSystem.BlocOf("myfaction") == "other" && JoinSystem.BlocOf(null) == "other"
                 && JoinSystem.Blocs.SequenceEqual(new[] { "free", "shadow", "other" }),
-                "the menu's sections: Free Peoples (7), Shadow (9, with Gundabad and, since 0.0.95, the wicked dwarves), Others (Dunlendings, and any faction an admin adds; the tormented elves until 1.0.4)");
+                "the menu's sections: Free Peoples (7), Shadow (10, with Gundabad, the Variags since 1.0.30 and, since 0.0.95, the wicked dwarves), Others (Dunlendings, and any faction an admin adds; the tormented elves until 1.0.4)");
             var types93 = Directory.GetFiles(argv[0], "*.json").Select(f => Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(f)))
                 .Where(j => j["attributes"]?["lotrnpcsFaction"] != null)
                 .Select(j => ("lotrnpcs:" + (string)j["code"], (string)j["attributes"]["lotrnpcsFaction"], (string)j["attributes"]["lotrnpcsRank"])).ToList();

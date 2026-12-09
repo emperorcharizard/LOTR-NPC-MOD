@@ -35,6 +35,7 @@
      "friendlyRaces": ["lrc:haradrim"]},
     {"id": "easterlings", "races": ["easterling"], "side": "shadow", "stance": "aggressive", "tier": "men",
      "friendlyRaces": ["lrc:easterling"]},
+    {"id": "variags", "races": ["variag"], "side": "shadow", "stance": "aggressive", "tier": "men", "friendlyRaces": []},
     {"id": "dunlendings", "races": ["dunlending"], "side": "none", "stance": "aggressive", "tier": "levy",
      "friendlyRaces": ["lrc:wildmen"]},
     {"id": "blacknumenoreans", "races": ["blacknumenorean"], "side": "shadow", "stance": "aggressive", "tier": "men",

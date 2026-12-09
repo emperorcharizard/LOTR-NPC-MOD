@@ -725,6 +725,18 @@
       ]
     },
 
+    // Variags of Khand (1.0.30, owner: "variag should be their own faction, but only have the warrior rank at
+    // present"): the Rhun mod's Variag Raider set.
+    "variag": {
+      "warrior": [
+        [
+          "rhun:armor-head-tierthreescale-variaghelmetmedium-variaghelmetmedium-none",
+          "rhun:armor-body-tierthreescale-variagarmormedium-variagarmormedium-none",
+          "rhun:armor-legs-tierthreescale-variagleggingsmedium-variagleggingsmedium-none"
+        ]
+      ]
+    },
+
     // Dunlendings (Isengard mod): Raider, Warrior (may wear the Raider helmet), Warlord (the first helmet only: the
     // second draws nothing).
     "dunlending": {

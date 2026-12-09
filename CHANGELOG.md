@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.30 (2026-12-09)
+- New faction: the Variags of Khand (owner), warriors only for now. They're on the Shadow side and aggressive, using the Easterlings' body and looks, weapons (black bronze spear, Easterling scimitar, Easterling axe) and shield, and the Rhun mod's Variag Raider armor. They have no recruits, captains, archers or riders yet; zone groups of Variags are all warriors. Existing server configs take the faction in once, with its Enemies and Allies lines.
+
 ## 1.0.29 (2026-12-09)
 Owner, on the Easterling axe:
 - It is held higher and no longer clips through the legs: the right hand holds the foot of the wrap (it held the top), and the two-handed hold was re-solved with the hands a little higher and the shins kept clear. The butt now ends outside the left leg at knee height.

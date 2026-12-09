@@ -364,8 +364,7 @@ namespace LotrNpcs
                 string faction = factions[rand.Next(factions.Count)];
                 bool captainNearby = nearby.Any(e => NpcTypeInfo.Of(e)?.Rank == "captain");
                 bool captainGroup = !captainNearby && typesByFactionRank.ContainsKey(faction + "/captain") && rand.NextDouble() < config.CaptainGroupChance;
-                // A faction without warriors (the Shire) sends recruits in their place.
-                List<string> ranks = WithRider(faction, GroupRanks(captainGroup, typesByFactionRank.ContainsKey(faction + "/archer"), faction).Select(r => typesByFactionRank.ContainsKey(faction + "/" + r) ? r : "recruit").ToList());
+                List<string> ranks = WithRider(faction, GroupRanks(captainGroup, typesByFactionRank.ContainsKey(faction + "/archer"), faction).Select(r => UnitRank(faction, r)).ToList());
                 SpawnGroup(faction, ranks, feet);
                 Vec3d middle = sapi.World.DefaultSpawnPosition.XYZ;
                 sapi.Logger.Notification("[lotrnpcs] Zone spawn: " + faction + " " + string.Join(", ", ranks) + " at "
@@ -409,7 +408,7 @@ namespace LotrNpcs
                 if (spot == null) continue;
                 string rival = rivals[rand.Next(rivals.Count)];
                 bool captainGroup = !captainAround && typesByFactionRank.ContainsKey(rival + "/captain") && rand.NextDouble() < config.CaptainGroupChance;
-                List<string> ranks = WithRider(rival, GroupRanks(captainGroup, typesByFactionRank.ContainsKey(rival + "/archer"), rival).Select(r => typesByFactionRank.ContainsKey(rival + "/" + r) ? r : "recruit").ToList());
+                List<string> ranks = WithRider(rival, GroupRanks(captainGroup, typesByFactionRank.ContainsKey(rival + "/archer"), rival).Select(r => UnitRank(rival, r)).ToList());
                 SpawnGroup(rival, ranks, spot);
                 Vec3d middle = sapi.World.DefaultSpawnPosition.XYZ;
                 sapi.Logger.Notification("[lotrnpcs] Zone spawn: " + rival + " " + string.Join(", ", ranks) + " at "
@@ -417,6 +416,14 @@ namespace LotrNpcs
                 return;
             }
         }
+
+        string UnitRank(string faction, string rank) => UnitRank(r => typesByFactionRank.ContainsKey(faction + "/" + r), rank);
+
+        /// <summary>
+        /// The rank to spawn for a group place: the rank itself when the faction has it, else its recruit, else its
+        /// warrior. The Shire has only recruits (hobbit farmers); 1.0.30's Variags only warriors.
+        /// </summary>
+        public static string UnitRank(System.Func<string, bool> has, string rank) => has(rank) ? rank : has("recruit") ? "recruit" : "warrior";
 
         List<string> GroupRanks(bool captainGroup, bool archers, string faction) => GroupRanks(config, rand, captainGroup, archers, GroupScale(faction));
 

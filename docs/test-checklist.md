@@ -1022,3 +1022,10 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [x] 188.1 The Easterling axe is held higher: the butt ends outside the left leg at knee height, not through the legs (Claude, lineup 7.4, 2026-12-09)
 - [ ] 188.2 Walking and chopping with it still look right; owner by eye
 - [ ] 188.3 Its handle wrap is the same red as the Rhun armor
+
+## 189. Variags of Khand (1.0.30)
+- [x] 189.1 Existing server config takes in `variags` once: Shadow allies, Free Peoples enemies (Claude, 2026-12-09)
+- [x] 189.2 `/entity spawn lotrnpcs:test-variag-warrior`: Variag warriors in the Rhun Variag Raider armor (Claude, 2026-12-09)
+- [ ] 189.3 They carry the black bronze spear, Easterling scimitar or Easterling axe, sometimes the Easterling shield; they fight Free Peoples NPCs and not Easterlings or orcs
+- [ ] 189.4 A Variag zone (`/recruits zone`) spawns groups of warriors only, without errors in server-main.log
+- [ ] 189.5 Joining the Variags and hiring a warrior works; its talk menu has the Variag lines; no promotion is offered

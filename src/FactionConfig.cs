@@ -453,13 +453,17 @@ namespace LotrNpcs
             return (others.Where(f => !Ally(f)).ToList(), others.Where(Ally).ToList());
         }
 
-        /// <summary>Takes in factions another installed mod defines that this file hasn't seen yet: each gets its
-        /// default values and lines, and the factions already here list it as an ally or an enemy by its side. True if
-        /// anything was added.</summary>
+        /// <summary>Factions this mod ships that older config files don't have yet (1.0.30: the Variags); they are
+        /// taken in once like a pack's.</summary>
+        public static readonly HashSet<string> ShippedLater = new HashSet<string> { "variags" };
+
+        /// <summary>Takes in factions another installed mod defines (or this mod added later, ShippedLater) that this
+        /// file hasn't seen yet: each gets its default values and lines, and the factions already here list it as an
+        /// ally or an enemy by its side. True if anything was added.</summary>
         public bool AddNewFactions()
         {
             bool changed = false;
-            foreach (FactionInfo info in FactionRegistry.All.Where(f => !f.Shipped))
+            foreach (FactionInfo info in FactionRegistry.All.Where(f => !f.Shipped || ShippedLater.Contains(f.Id)))
             {
                 AddedFactions = AddedFactions ?? new List<string>();
                 if (AddedFactions.Contains(info.Id)) continue;
