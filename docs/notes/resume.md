@@ -4,7 +4,7 @@ description: Where the lotrnpcs work stands and what's next; read first, update 
 ---
 
 # Update 2026-12-09: 1.0.25 on main and INSTALLED in the test world
-Owner tested 1.0.24 in the lineups: riders spear-only, grips, Misty Mountains spear, Rohan grip, Easterling halberd hold and axe flicker, elven longsword, quiet rider wolves/boars all pass (182.3, 183.3, 183.4, 184.1-184.9). 184.7 found that Rohan/Dale's game round shield (shield-woodmetal) never showed on NPCs: fixed in 1.0.25 (ShieldStack gives it iron and oak), checklist 185. Open: 184.3 (player spear grip), 176/177 sounds by ear, 179, 180.5/180.6, 181.2, 182.1/182.2, 185.2. Ask before `--publish`.
+Owner tested 1.0.24 in the lineups: riders spear-only, grips, Misty Mountains spear, Rohan grip, Easterling halberd hold and axe flicker, elven longsword, quiet rider wolves/boars all pass (182.3, 183.3, 183.4, 184.1-184.9). 184.7 found that Rohan/Dale's game round shield (shield-woodmetal) never showed on NPCs: fixed in 1.0.25 (ShieldStack gives it iron and oak), checklist 185. Owner passed the race sounds and grumbles by ear the same day (176.1-176.4, 177.1). Open: 184.3 (player spear grip), 176.5-176.7, 177.3-177.5, 179, 180.5/180.6, 181.2, 182.1/182.2, 185.2. Ask before `--publish`.
 
 # Update 2026-12-02: 1.0.23 on main (1.0.22 installed): shields on weaponless NPCs after reload, Easterling axe flicker, elven longsword bigger with its own two-handed guard (184.7-184.9)
 

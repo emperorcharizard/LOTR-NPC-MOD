@@ -945,16 +945,16 @@ Since 1.0.6 (owner: "publish as 1.06"), test with `lotrnpcs_1.0.6-test.zip`.
 
 ## 176. Race hurt and death sounds (1.0.9, real recordings since 1.0.10)
 Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt and two death clips each, named per race in `tools/data/races.json`.
-- [ ] 176.1 Orcs (Mordor, Gundabad, Misty Mountains goblins, Uruk-hai, Angmar recruits and archers): hit one, it gives a rough, raspy man's yell (not an animal growl, not the player grunt); killed, a longer raspy cry (1.0.12)
-- [ ] 176.2 Men (Gondor, Rohan, Dale, Arnor, Dunlendings, Easterlings, Haradrim, Black Numenoreans, Angmar warriors, riders and captains): a man's pain grunt that is not the vanilla player one; killed, a long groan
-- [ ] 176.3 Dwarves and wicked dwarves: the Men's voice deeper; hobbits: the same voice higher and lighter; elves: a different, clearer voice. None sounds sped up or chipmunk-like
-- [ ] 176.4 Each set has some variety (4 hurt, 2 death clips picked at random) and none clicks, crackles, hisses or is cut off; hurt sounds no louder than the vanilla player grunt and not annoying in a fight (1.0.12 made them quieter)
+- [x] 176.1 Orcs (Mordor, Gundabad, Misty Mountains goblins, Uruk-hai, Angmar recruits and archers): hit one, it gives a rough, raspy man's yell (not an animal growl, not the player grunt); killed, a longer raspy cry (1.0.12) (owner, 2026-12-09, 1.0.25: "All sound right")
+- [x] 176.2 Men (Gondor, Rohan, Dale, Arnor, Dunlendings, Easterlings, Haradrim, Black Numenoreans, Angmar warriors, riders and captains): a man's pain grunt that is not the vanilla player one; killed, a long groan (owner, 2026-12-09, 1.0.25: "All sound right")
+- [x] 176.3 Dwarves and wicked dwarves: the Men's voice deeper; hobbits: the same voice higher and lighter; elves: a different, clearer voice. None sounds sped up or chipmunk-like (owner, 2026-12-09, 1.0.25: "All sound right")
+- [x] 176.4 Each set has some variety (4 hurt, 2 death clips picked at random) and none clicks, crackles, hisses or is cut off; hurt sounds no louder than the vanilla player grunt and not annoying in a fight (1.0.12 made them quieter) (owner, 2026-12-09, 1.0.25: "All sound right")
 - [ ] 176.5 Hired NPCs and riders use the same sounds as wild ones of their race
 - [ ] 176.6 A 20 v 20 battle isn't a wall of noise and FPS is no worse than before (compare with the same staging)
 - [ ] 176.7 Faction pack (Lindon example, template woodelves): its NPCs use the elf sounds
 
 ## 177. Idle grumbles (1.0.11)
-- [ ] 177.1 Stand near idle NPCs of each race for a few minutes: now and then one makes a quiet idle noise (orcs growl, snort or belch; Men and dwarves grunt or cough; hobbits and elves sigh), not every few seconds
+- [x] 177.1 Stand near idle NPCs of each race for a few minutes: now and then one makes a quiet idle noise (orcs growl, snort or belch; Men and dwarves grunt or cough; hobbits and elves sigh), not every few seconds (owner, 2026-12-09, 1.0.25: "All sound right")
 - [x] 177.2 With it, chat shows a line from it like "Mordor Orc Snaga Gorbag: *mutters in the Black Speech*", in the race's voice; nothing from NPCs more than 12 blocks away
 - [ ] 177.3 A camp of 10+ NPCs doesn't flood chat (at most one line every 30 s) and doesn't sound like a constant drone
 - [ ] 177.4 NPCs in a fight don't grumble, nor for 30 s after it, nor in a battle line (1.0.13); hired followers do, wild ones too
