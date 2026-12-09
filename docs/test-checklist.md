@@ -994,12 +994,12 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 
 ## 184. Rider spears and grips (1.0.22)
 - [x] 184.1 `/recruits weaponlineup riders`: every rider row shows only spears (and shields); Mordor orc riders carry the orc spear (Claude, 2026-12-09, 1.0.24: legend lists only spears and shields, Mordor riders orcweapon-mmspear)
-- [x] 184.2 Gondor, Arnor, Dale, Uruk, Easterling and Dunlending riders' game spears are gripped a bit below the middle, not at the butt, and no longer look huge; the same on foot (`/recruits weaponlineup`, e.g. Angmar's scrap spear) (owner, 2026-12-09, 1.0.24: rider lineup looks right; on foot still to see)
+- [x] 184.2 Gondor, Arnor, Dale, Uruk, Easterling and Dunlending riders' game spears are gripped a bit below the middle, not at the butt, and no longer look huge; the same on foot (`/recruits weaponlineup`, e.g. Angmar's scrap spear) (owner, 2026-12-09, 1.0.24: rider and foot lineups look right)
 - [ ] 184.3 A player holding a game spear still holds it as before (Combat Overhaul's grip)
 - [x] 184.4 The Misty Mountains orc spear is about as long as the other spears now (owner, 2026-12-09, 1.0.24)
 - [x] 184.5 The Rohirric spear is held a little lower on the shaft than before; the Haradrim and dwarven boar spears unchanged (owner, 2026-12-09, 1.0.24)
-- [ ] 184.6 Easterlings with the Easterling axe stand with it across the body in both hands (head up beyond the right shoulder, blade forward), not on the shoulder like a hammer; it still chops, and walking looks right
+- [x] 184.6 Easterlings with the Easterling axe stand with it across the body in both hands (head up beyond the right shoulder, blade forward), not on the shoulder like a hammer; it still chops, and walking looks right (owner, 2026-12-09, 1.0.24)
 - [ ] 184.7 (1.0.23) After a restart, the lineup's shield columns (dwarves and others) still hold their shields
-- [ ] 184.8 (1.0.23) The Easterling axe's head no longer flickers, up close or far
-- [ ] 184.9 (1.0.23) Elves with the elven longsword hold it in both hands before the belly, blade forward and up (not straight up from the shoulder), and it looks about 2 blocks long; Gondor captains' swords unchanged
+- [x] 184.8 (1.0.23) The Easterling axe's head no longer flickers, up close or far (owner, 2026-12-09, 1.0.24)
+- [x] 184.9 (1.0.23) Elves with the elven longsword hold it in both hands before the belly, blade forward and up (not straight up from the shoulder), and it looks about 2 blocks long; Gondor captains' swords unchanged (owner, 2026-12-09, 1.0.24)
 - [x] 182.3 An NPC rider's dire wolf or giant boar never growls, howls or makes attack sounds, also after a world reload; a wild or tamed one still does (1.0.24) (owner, 2026-12-09, 1.0.24, rider lineup spawned after a restart)
