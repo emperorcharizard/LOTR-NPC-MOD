@@ -1,5 +1,5 @@
 {
- "name": "Halberd guard (1.0.22, solved by tools/preview/solvehold.py)",
+ "name": "halberdhold (1.0.22, solved by tools/preview/solvehold.py halberdhold)",
  "code": "halberdhold",
  "quantityframes": 30,
  "onActivityStopped": "EaseOut",
@@ -9,29 +9,29 @@
    "frame": 0,
    "elements": {
     "UpperArmR": {
-     "rotationX": -1.15,
-     "rotationY": 28.26,
-     "rotationZ": 15.7
+     "rotationX": -0.33,
+     "rotationY": 27.56,
+     "rotationZ": 12.94
     },
     "LowerArmR": {
-     "rotationX": 0.52,
-     "rotationY": -7.29,
-     "rotationZ": -105.56
+     "rotationX": -0.88,
+     "rotationY": -7.93,
+     "rotationZ": -114.53
     },
     "ItemAnchor": {
-     "rotationX": 20.8,
-     "rotationY": -40.96,
-     "rotationZ": 15.16
+     "rotationX": 25.72,
+     "rotationY": -36.68,
+     "rotationZ": 25.82
     },
     "UpperArmL": {
-     "rotationX": -1.07,
-     "rotationY": -16.67,
-     "rotationZ": -2.3
+     "rotationX": -4.42,
+     "rotationY": -17.46,
+     "rotationZ": 2.54
     },
     "LowerArmL": {
-     "rotationX": 26.46,
-     "rotationY": -0.51,
-     "rotationZ": -40.39
+     "rotationX": 6.62,
+     "rotationY": 158.44,
+     "rotationZ": 68.42
     }
    }
   }

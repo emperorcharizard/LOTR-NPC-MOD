@@ -293,7 +293,10 @@ NEW_WEAPONS = {
     # previews/halberdhold-1.0.22.png): the shaft slants across the front of the body, head up beyond the right
     # shoulder, blade forward, the right hand on the wrap by the chest and the left hand on the shaft at the belly.
     # Both arms and the item are held; it still chops with poleaxechop.
-    "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (27.0, 0.75, 8.0),
+    # 1.0.29 (owner, 2026-12-09: "held too low and is clipping through the legs"): the right hand at the wrap's foot
+    # (grip 21, was 27), so 0.23 blocks more of the axe stands above it; halberdhold re-solved with the hands higher
+    # and the shins solid too. The wrap's red is the Rhun armor's (owner: "the same as the red of the easterling armor").
+    "eastaxe": {"source": "easterling_axe.bbmodel", "name": "Easterling axe", "grip": (21.0, 0.75, 8.0),
                 "rotation": {"x": 180}, "attack": "poleaxechop", "impact": 14, "hold": "halberdhold", "twoHanded": True, "unfight": True,
                 "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
 }
@@ -1919,7 +1922,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.28",
+        "version": "1.0.29",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

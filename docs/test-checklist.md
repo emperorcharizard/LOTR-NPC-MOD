@@ -1017,3 +1017,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 187.1 New Easterling recruits and archers wear the Clansman set, warriors the Warrior set, captains the Warlord set; riders their warriors'
 - [ ] 187.2 Easterlings' looks menu offers the Rhun helmets of their rank and below
 - [ ] 187.3 Uruk-hai armor (Isengard 0.6.0) shows on Uruk-hai NPCs with no missing pieces
+
+## 188. Easterling axe (1.0.29)
+- [x] 188.1 The Easterling axe is held higher: the butt ends outside the left leg at knee height, not through the legs (Claude, lineup 7.4, 2026-12-09)
+- [ ] 188.2 Walking and chopping with it still look right; owner by eye
+- [ ] 188.3 Its handle wrap is the same red as the Rhun armor

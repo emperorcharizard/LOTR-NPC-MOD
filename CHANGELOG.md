@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.29 (2026-12-09)
+Owner, on the Easterling axe:
+- It is held higher and no longer clips through the legs: the right hand holds the foot of the wrap (it held the top), and the two-handed hold was re-solved with the hands a little higher and the shins kept clear. The butt now ends outside the left leg at knee height.
+- The red of its handle wrap is the Rhun armor's red (the maroon of the Easterling armor, shading kept).
+
 ## 1.0.28 (2026-12-09)
 - Easterlings wear the To Rule Them All: Rhun armor (owner): Clansman for recruits and archers, Warrior for warriors, Warlord for captains. Without the Rhun mod they wear the plain vanilla rank outfits (they wore tin bronze before). Its Variag Raider set is kept for a Variag faction of its own later.
 - Works with To Rule Them All: Isengard 0.6.0 (new Uruk-hai armor shapes and textures, same item codes).

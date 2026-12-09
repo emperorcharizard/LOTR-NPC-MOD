@@ -29,8 +29,8 @@ LRC = os.path.join(ROOT, "build", "lrc", "assets", "lrc")
 # right, BLADE the way the blade or edge faces (made perpendicular to U), and soft elbow targets.
 HOLDS = {
     # Halberd guard (1.0.22): across the body, head up beyond the right shoulder, blade forward.
-    "halberdhold": dict(body="seraph-faceless", item="eastaxe", axis=(0.75, 8.0), ends=(-9, 59), grip=27.0, probe=(44.0, 4.0 - 0.75, 0.0),
-                        R=(0.18, 1.14, 0.33), U=(-0.20, 0.80, -0.60), below=0.42, blade=(-1.0, 0.0, 0.0),
+    "halberdhold": dict(body="seraph-faceless", item="eastaxe", axis=(0.75, 8.0), ends=(-9, 59), grip=21.0, probe=(44.0, 4.0 - 0.75, 0.0),
+                        R=(0.16, 1.22, 0.33), U=(-0.20, 0.80, -0.60), below=0.42, blade=(-1.0, 0.0, 0.0),
                         elbow_r=(0.45, -0.32, 0.12), elbow_l=(0.45, -0.05, 0.86)),
     # Two-handed sword guard (1.0.22, elven longsword): hilt before the belly, blade forward and up, edge down.
     "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=9.0, probe=(30.0, 0.0, -3.0),
@@ -113,11 +113,11 @@ def item_point(im, x, y=None, z=None):
     return (im @ np.array([x / 16, y / 16, z / 16, 1]))[:3]
 
 
-# Torso, head and thigh boxes at rest (the hold moves only the arms), slightly grown: nothing may enter them.
+# Torso, head, thigh and shin (1.0.29) boxes at rest (the hold moves only the arms), slightly grown: nothing may enter them.
 rest, _ = fk(np.zeros(15))
 SOLID = []
 for m, size, name in rest:
-    if name in ("UpperTorso", "LowerTorso", "Head", "Neck", "UpperFootL", "UpperFootR"):
+    if name in ("UpperTorso", "LowerTorso", "Head", "Neck", "UpperFootL", "UpperFootR", "LowerFootL", "LowerFootR"):
         pts = np.array(corners(m, size))
         SOLID.append((pts.min(0) - 0.03, pts.max(0) + 0.03))
 
@@ -137,7 +137,7 @@ def cost_right(v):
     blade = item_point(im, px, AXIS_Y + dy, AXIS_Z + dz) - item_point(im, px)
     blade /= np.linalg.norm(blade)
     c = 400 * np.sum((hand - R) ** 2) + 400 * np.sum((grip - R) ** 2) + 20 * (1 - axis.dot(U)) + 6 * (1 - blade.dot(BLADE))
-    for x in np.linspace(H["ends"][0], H["ends"][1], 18):
+    for x in np.linspace(H["ends"][0], H["ends"][1], 36):
         c += 60 * inside(item_point(im, x))
     for m, size, name in out:
         if name in ("UpperArmR", "LowerArmR"):
