@@ -1029,3 +1029,6 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 189.3 They carry the black bronze spear, Easterling scimitar or Easterling axe, sometimes the Easterling shield; they fight Free Peoples NPCs and not Easterlings or orcs
 - [ ] 189.4 A Variag zone (`/recruits zone`) spawns groups of warriors only, without errors in server-main.log
 - [ ] 189.5 Joining the Variags and hiring a warrior works; its talk menu has the Variag lines; no promotion is offered
+
+## 190. Easterling scimitar size (1.0.31)
+- [ ] 190.1 Easterlings and Variags with the Easterling scimitar hold a sword about as long as the orc scimitar (1.4 blocks), still in the hand

@@ -312,8 +312,10 @@ NEW_WEAPONS = {
 NEW_WEAPONS |= {
     "rhaxe": {"source": "rohan_axe.bbmodel", "name": "Rohirric axe", "grip": (1.5, 0.75, 8.0),
               "rotation": {"x": 180}, "attack": "axehit", "impact": 22.5},
+    # 1.0.31 (owner, 2026-12-09, a Variag holding it: "whatever sword this is, is incredibly small"): scale 0.95,
+    # 1.43 blocks (was 0.6, 0.90), like the orc scimitar (1.45) and the Gondor sword (1.42).
     "eastscimitar": {"source": "easterling_scimitar.bbmodel", "name": "Easterling scimitar", "grip": (3.8, 1.1, 2.5),
-                     "rotation": {}, "attack": "falx", "impact": 12.5},
+                     "rotation": {}, "attack": "falx", "impact": 12.5, "scale": 0.95},
 }
 # 0.0.94 (owner, 2026-11-06: Haradrim_Spear.bbmodel "for haradrim only"; "replace the default option they have now for
 # spear / pike"): kept as tools/weapons/source/haradrim_spear.bbmodel and converted at build time. It lies along +Z,
@@ -1933,7 +1935,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.30",
+        "version": "1.0.31",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

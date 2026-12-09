@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.31 (2026-12-09)
+- The Easterling scimitar is bigger (owner: "incredibly small"): 1.43 blocks, was 0.90, the size of the orc scimitar and the Gondor sword. Easterlings and Variags carry it.
+
 ## 1.0.30 (2026-12-09)
 - New faction: the Variags of Khand (owner), warriors only for now. They're on the Shadow side and aggressive, using the Easterlings' body and looks, weapons (black bronze spear, Easterling scimitar, Easterling axe) and shield, and the Rhun mod's Variag Raider armor. They have no recruits, captains, archers or riders yet; zone groups of Variags are all warriors. Existing server configs take the faction in once, with its Enemies and Allies lines.
 

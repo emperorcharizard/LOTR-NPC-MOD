@@ -3,6 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-09: 1.0.31 on main and installed: Easterling scimitar 1.43 blocks (was 0.90). Held-back mod updates checked (lotrnpcs-0113.md): PML 1.26.1, CO 0.18.10, Synergy 1.1.25 safe; Feverstone 3.3.0 likely (check dire wolf riders); gond 0.6.0 renames the Fountain Guard helmet our Gondor captains wear (armor.json needs the new code). None installed yet.
+
 # Update 2026-12-09: 1.0.30 on main and installed: the Variags of Khand, a warriors-only Shadow faction (Easterling model, weapons and shield, Rhun Variag Raider armor). Checklist 189. Mod update checker: `python tools/modupdates.py --all` (2026-12-09: the 7 safe updates installed, old zips in Mods-old; waiting on the owner: gond 0.6.0, playermodellib 1.26.1, combatoverhaulfork 0.18.10, feverstonewilds 3.3.0, synergy 1.1.25).
 
 # Update 2026-12-09: 1.0.29 on main and installed: Easterling axe held higher (no leg clipping), wrap in the Rhun red. Checklist 188. Next: a Variag faction with only the warrior rank (owner).
