@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.21 (2026-12-09)
+## 1.0.24 (2026-12-09)
 - NPC riders' mounts are fully quiet (owner): the dire wolves' and giant boars' growls, howls and attack sounds, which come from their own AI, no longer play. They still move and fight as before.
 
 ## 1.0.23 (2026-12-02)
