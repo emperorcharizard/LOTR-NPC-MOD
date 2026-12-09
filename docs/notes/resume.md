@@ -3,7 +3,7 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
-# Update 2026-12-09: 1.0.30 on main and installed: the Variags of Khand, a warriors-only Shadow faction (Easterling model, weapons and shield, Rhun Variag Raider armor). Checklist 189. Mod update checker: `python tools/modupdates.py --all` (13 updates found 2026-12-09, none installed; statushudcont is installed twice; check gond 0.6.0 item codes and PML 1.26.1 before updating).
+# Update 2026-12-09: 1.0.30 on main and installed: the Variags of Khand, a warriors-only Shadow faction (Easterling model, weapons and shield, Rhun Variag Raider armor). Checklist 189. Mod update checker: `python tools/modupdates.py --all` (2026-12-09: the 7 safe updates installed, old zips in Mods-old; waiting on the owner: gond 0.6.0, playermodellib 1.26.1, combatoverhaulfork 0.18.10, feverstonewilds 3.3.0, synergy 1.1.25).
 
 # Update 2026-12-09: 1.0.29 on main and installed: Easterling axe held higher (no leg clipping), wrap in the Rhun red. Checklist 188. Next: a Variag faction with only the warrior rank (owner).
 
