@@ -9,29 +9,29 @@
    "frame": 0,
    "elements": {
     "UpperArmR": {
-     "rotationX": -9.61,
-     "rotationY": 1.2,
-     "rotationZ": -42.56
+     "rotationX": 5.88,
+     "rotationY": 9.51,
+     "rotationZ": 7.2
     },
     "LowerArmR": {
-     "rotationX": -44.76,
-     "rotationY": -75.86,
-     "rotationZ": -26.91
+     "rotationX": 79.92,
+     "rotationY": -16.61,
+     "rotationZ": -89.92
     },
     "ItemAnchor": {
-     "rotationX": 72.58,
-     "rotationY": -110.87,
-     "rotationZ": -96.53
+     "rotationX": 84.49,
+     "rotationY": 99.84,
+     "rotationZ": 89.22
     },
     "UpperArmL": {
-     "rotationX": 17.84,
-     "rotationY": -3.87,
-     "rotationZ": -42.76
+     "rotationX": 21.18,
+     "rotationY": -20.39,
+     "rotationZ": -52.13
     },
     "LowerArmL": {
-     "rotationX": -113.35,
-     "rotationY": 69.65,
-     "rotationZ": 115.3
+     "rotationX": -36.88,
+     "rotationY": 41.81,
+     "rotationZ": 60.22
     }
    }
   }

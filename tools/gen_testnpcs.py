@@ -275,7 +275,11 @@ NEW_WEAPONS = {
     # blocks, was 1.5) and its own two-handed guard, elfswordhold (tools/preview/solvehold.py elfswordhold;
     # previews/elfswordhold-1.0.22.png): both hands on the handle before the belly, the right at the handle's middle
     # (x 9, as 1.0.19 set), the left a quarter block below, the blade forward and up with the edge down.
-    "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (9.0, 0.0, 9.05),
+    # 1.0.32 (owner, 2026-12-09: "this longsword is held awkwardly", with film stills of elves holding it upright before
+    # them): elfswordhold re-solved as that upright hold: the blade straight up before the right shoulder, edge
+    # forward, the right hand just under the guard at the chest (grip x 15, was 9), the left half a block lower on
+    # the handle by the pommel, elbows out.
+    "elflongsword": {"source": "elven_longsword.bbmodel", "name": "Elven longsword", "grip": (15.0, 0.0, 9.05),
                      "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "elfswordhold", "twoHanded": True,
                      "scale": 0.8, "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
     # 1.0.17 (owner, 2026-11-30: "the black numenorean spear is much too small"): scale 0.8, the vanilla spears' own,
@@ -1935,7 +1939,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.31",
+        "version": "1.0.32",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

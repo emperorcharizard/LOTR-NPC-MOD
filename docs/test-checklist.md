@@ -1032,3 +1032,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 
 ## 190. Easterling scimitar size (1.0.31)
 - [ ] 190.1 Easterlings and Variags with the Easterling scimitar hold a sword about as long as the orc scimitar (1.4 blocks), still in the hand
+
+## 191. Upright elven longsword and the mod updates (1.0.32)
+- [ ] 191.1 Elves with the elven longsword hold it upright before the right shoulder, right hand under the guard, left hand lower on the handle (lineup 8.3), as in the owner's film stills; it still chops
+- [ ] 191.2 With Gondor 0.6.0, new Gondor captains wear the Fountain Guard helmet
+- [ ] 191.3 After the updates (PML 1.26.1, Combat Overhaul 0.18.10, Feverstone Wilds 3.3.0, Synergy 1.1.25): the world loads without new errors; NPC looks are unchanged; `/recruits weaponlineup riders` seats the dire wolf rows; game spears are still gripped higher for NPCs

@@ -32,10 +32,11 @@ HOLDS = {
     "halberdhold": dict(body="seraph-faceless", item="eastaxe", axis=(0.75, 8.0), ends=(-9, 59), grip=21.0, probe=(44.0, 4.0 - 0.75, 0.0),
                         R=(0.16, 1.22, 0.33), U=(-0.20, 0.80, -0.60), below=0.42, blade=(-1.0, 0.0, 0.0),
                         elbow_r=(0.45, -0.32, 0.12), elbow_l=(0.45, -0.05, 0.86)),
-    # Two-handed sword guard (1.0.22, elven longsword): hilt before the belly, blade forward and up, edge down.
-    "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=9.0, probe=(30.0, 0.0, -3.0),
-                         R=(0.0, 1.0, 0.47), U=(-0.50, 0.85, 0.05), below=0.25, blade=(-0.85, -0.5, 0.0),
-                         elbow_r=(0.30, 0.12, 0.18), elbow_l=(0.30, 0.15, 0.80)),
+    # Upright two-handed hold (1.0.32, elven longsword; owner's film stills): blade straight up before the right
+    # shoulder, edge forward, right hand under the guard at the chest, left hand lower by the pommel, elbows out.
+    "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=15.0, probe=(30.0, 0.0, -3.0),
+                         R=(0.16, 1.28, 0.30), U=(-0.06, 1.0, 0.0), below=0.50, blade=(-1.0, 0.0, 0.0),
+                         elbow_r=(0.50, -0.28, 0.02), elbow_l=(0.48, 0.12, 0.95)),
 }
 CODE = sys.argv[1] if len(sys.argv) > 1 else "halberdhold"
 H = HOLDS[CODE]

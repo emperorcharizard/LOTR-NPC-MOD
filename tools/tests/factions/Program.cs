@@ -1793,7 +1793,7 @@ public static class Program {
             // 0.0.112: the owner's new swords, spears, Easterling axe and steel hammers, each held by its grip; the Black
             // Numenorean shield (no handle) where the kite shield's grip is, 0.1 px behind its rim.
             Check(new (string item, double x, double y, double z)[] { ("gdsword", 2.5, 0, 8), ("gdsteelsword", 2.5, 0, 8), ("rhsword", 2.5, 0, 8), ("bnsteelsword", 2.5, 0, 8), ("morgulblade", 2.5, 0, 8),
-                    ("elflongsword", 9.0, 0, 9.05), ("bnspear", -6.8, 0, 8), ("rhspear", -5.2, 0.75, 8), ("eastaxe", 21, 0.75, 8), ("dwwarhammersteel", -28, 2.05, 8.05), ("dwshorthammersteel", 4, 1.05, 8.05) }
+                    ("elflongsword", 15.0, 0, 9.05), ("bnspear", -6.8, 0, 8), ("rhspear", -5.2, 0.75, 8), ("eastaxe", 21, 0.75, 8), ("dwwarhammersteel", -28, 2.05, 8.05), ("dwshorthammersteel", 4, 1.05, 8.05) }
                     .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002)
                 && Gap(HandPoint(OffTf("bnshield"), 8.0, 16.0, 9.96), mordorGrip) < 0.002,
                 "0.0.112: the new swords, spears, Easterling axe and steel hammers are each held by their grip, and the Black Numenorean shield where the kite shield's grip is");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.32 (2026-12-09)
+- Elves hold the elven longsword upright before them, as in the films (owner's stills): the blade straight up in front of the right shoulder, the right hand just under the guard at the chest, the left hand lower on the long handle by the pommel. It was a forward guard with both hands bunched at the chest.
+- Gondor captains' Fountain Guard helmet follows its new name in To Rule Them All: Gondor 0.6.0 (`gondorhelmetfountain-gondorhelmetfountain`; was `gondorhelmetinfantry-gondorhelmetfountain`). With Gondor 0.5.2 their outfit is skipped and captains wear the plain vanilla one; update the Gondor mod.
+
 ## 1.0.31 (2026-12-09)
 - The Easterling scimitar is bigger (owner: "incredibly small"): 1.43 blocks, was 0.90, the size of the orc scimitar and the Gondor sword. Easterlings and Variags carry it.
 
