@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.27 (2026-12-09)
+- The name tags of unhired hobbits and Uruk-hai now carry the new names too ("Hobbit Farmer", "Uruk-hai warrior"): 1.0.26 changed only the item and creature names, and a name tag comes from the NPC type's own name. Unhired NPCs already in a world take their type's current name when they load; named (hired) NPCs keep theirs.
+
 ## 1.0.26 (2026-12-09)
 Owner:
 - Unhired hobbits are called "Hobbit Farmer" (was "Hobbit"); hired, their title stays "Farmer".

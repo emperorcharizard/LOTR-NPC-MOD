@@ -192,6 +192,22 @@ namespace LotrNpcs
             npc.WatchedAttributes.MarkPathDirty(NamedAttr);
         }
 
+        /// <summary>
+        /// Server, on load: an unnamed NPC whose name tag is no longer one its type gives (the type was renamed) takes
+        /// the type's current one. 1.0.26 (owner, 2026-12-09): wild hobbits kept "Hobbit" and Uruk-hai "Isengard
+        /// Uruk-hai ..." after the renames, as the game stores the tag at spawn.
+        /// </summary>
+        public static void RefreshTypeName(Entity npc)
+        {
+            if (npc.WatchedAttributes.GetBool(NamedAttr)) return;
+            JsonObject tagBehavior = npc.Properties.Server?.BehaviorsAsJsonObj?.FirstOrDefault(b => b["code"].AsString() == "nametag");
+            string[] names = tagBehavior?["selectFromRandomName"].AsArray<string>(null);
+            string now = NameOf(npc);
+            if (names == null || names.Length == 0 || now == null || names.Contains(now)) return;
+            npc.WatchedAttributes.GetTreeAttribute("nametag").SetString("name", names[0]);
+            npc.WatchedAttributes.MarkPathDirty("nametag");
+        }
+
         /// <summary>A random name from the NPC type's "lotrnpcsNames" list, with a random "lotrnpcsSurnames" entry
         /// after it when the type has those (hobbits), or null when it has no list.</summary>
         public static string RandomName(EntityProperties type, Random rand, string model = null)

@@ -3,7 +3,7 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
-# Update 2026-12-09: 1.0.26 on main (not installed yet; 1.0.25 is in the test world)
+# Update 2026-12-09: 1.0.27 on main and installed (1.0.26 renamed only lang text; 1.0.27 renames the name tags too and refreshes old NPCs)
 Owner: wild hobbits are now "Hobbit Farmer", and the Uruk-hai names drop "Isengard" (lang-en.json overrides). Checklist 186. Ask before `--publish` (owner said "Not yet" for 1.0.25).
 
 # Update 2026-12-09: 1.0.25 on main and INSTALLED in the test world

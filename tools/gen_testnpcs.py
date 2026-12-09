@@ -1206,17 +1206,17 @@ TEST_NPCS = [
     ("test-goblin-archer", "Misty Mountains orc archer", "lotrnpcs:goblin", SKINS + "orc/orcskin6", RECRUIT_GEAR),
     ("test-goblin-guard", "Misty Mountains orc guard", "lotrnpcs:goblin", SKINS + "orc/orcskin6", WARRIOR_GEAR),
     ("test-goblin-shock", "Misty Mountains orc shock trooper", "lotrnpcs:goblin", SKINS + "orc/orcskin6", WARRIOR_GEAR),
-    ("test-uruk-recruit", "Isengard Uruk-hai recruit", "lotrnpcs:uruk", SKINS + "orc/orcskin9", RECRUIT_GEAR),
-    ("test-uruk-warrior", "Isengard Uruk-hai warrior", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
-    ("test-uruk-captain", "Isengard Uruk-hai captain", "lotrnpcs:uruk", SKINS + "orc/orcskin9", CAPTAIN_GEAR),
-    ("test-uruk-archer", "Isengard Uruk-hai archer", "lotrnpcs:uruk", SKINS + "orc/orcskin9", RECRUIT_GEAR),
-    ("test-uruk-guard", "Isengard Uruk-hai guard", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
-    ("test-uruk-shock", "Isengard Uruk-hai shock trooper", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
+    ("test-uruk-recruit", "Uruk-hai recruit", "lotrnpcs:uruk", SKINS + "orc/orcskin9", RECRUIT_GEAR),
+    ("test-uruk-warrior", "Uruk-hai warrior", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
+    ("test-uruk-captain", "Uruk-hai captain", "lotrnpcs:uruk", SKINS + "orc/orcskin9", CAPTAIN_GEAR),
+    ("test-uruk-archer", "Uruk-hai archer", "lotrnpcs:uruk", SKINS + "orc/orcskin9", RECRUIT_GEAR),
+    ("test-uruk-guard", "Uruk-hai guard", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
+    ("test-uruk-shock", "Uruk-hai shock trooper", "lotrnpcs:uruk", SKINS + "orc/orcskin9", WARRIOR_GEAR),
     # Gundabad (0.0.62, work in progress): the Mordor orc body at 0.9 size (user's choice), the bone armor, no helmets.
     # 0.0.63: the Mordor orc with lighter skins (their own model until 1.0.4; now lotrnpcs:mordororc with Gundabad's skins in tools/data/races.json).
     *[(f"test-gundabadorc-{rank}", f"Gundabad orc {BRANCH_NAMES.get(rank, rank)}", "lotrnpcs:gundabadorc", SKINS + "orc/orcskin1", GUNDABAD_FALLBACK[BASE_RANK.get(rank, rank)])
       for rank in ("recruit", "warrior", "captain", "archer", "guard", "shock")],
-    ("test-hobbit", "Hobbit", "lotrnpcs:hobbit", SKINS + "hobbit/hobbitskin1", HOBBIT_GEAR),
+    ("test-hobbit", "Hobbit Farmer", "lotrnpcs:hobbit", SKINS + "hobbit/hobbitskin1", HOBBIT_GEAR),
     # 0.0.35 (user, 2026-11-02): every faction has recruits, warriors and captains. These replace the unarmored
     # Gondor, Rohan, Dunlending, Easterling and Dwarf test NPCs.
     *ranks("gondor", "Gondor", "lotrnpcs:gondor", SKINS + "human/westernmen/humanskin1"),
@@ -1442,7 +1442,7 @@ write("itemtypes/creature.json", {
 
 # How the game names an NPC in death messages and the damage log, such as "killed by a Mordor orc captain".
 # Without a "prefixandcreature-" entry it says "a wild animal".
-PEOPLE = {"Goblin": "goblin", "Hobbit": "hobbit"}
+PEOPLE = {"Goblin": "goblin", "Hobbit Farmer": "hobbit farmer"}
 
 
 def prefix_and_creature(name):
@@ -1919,7 +1919,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.26",
+        "version": "1.0.27",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

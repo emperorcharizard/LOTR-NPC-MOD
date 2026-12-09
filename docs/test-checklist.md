@@ -1011,3 +1011,4 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 ## 186. Names (1.0.26)
 - [ ] 186.1 A wild hobbit's name tag and grumble lines say "Hobbit Farmer"; a hired one is still "Farmer <name>"
 - [ ] 186.2 Uruk-hai name tags, creative inventory items and messages say "Uruk-hai Snaga/Warrior/Captain/Archer/Rider" with no "Isengard"
+- [ ] 186.3 (1.0.27) Wild hobbits and Uruk-hai already in the world before 1.0.26 show the new names after loading; hired, named ones keep their names
