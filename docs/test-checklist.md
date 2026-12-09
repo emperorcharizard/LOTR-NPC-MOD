@@ -1002,3 +1002,4 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 184.7 (1.0.23) After a restart, the lineup's shield columns (dwarves and others) still hold their shields
 - [ ] 184.8 (1.0.23) The Easterling axe's head no longer flickers, up close or far
 - [ ] 184.9 (1.0.23) Elves with the elven longsword hold it in both hands before the belly, blade forward and up (not straight up from the shoulder), and it looks about 2 blocks long; Gondor captains' swords unchanged
+- [ ] 182.3 An NPC rider's dire wolf or giant boar never growls, howls or makes attack sounds, also after a world reload; a wild or tamed one still does (1.0.21)

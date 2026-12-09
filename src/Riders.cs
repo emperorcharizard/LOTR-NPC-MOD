@@ -556,7 +556,7 @@ namespace LotrNpcs
     /// <summary>
     /// 1.0.15 (owner: "the horse sounds are still on, remove them"): the mounts our riders ride make no entity sounds
     /// (hurt, death, idle; the Feverstone horse brays like a donkey at every hit), so a cavalry fight isn't a wall of
-    /// braying; 1.0.20 also stops their gait sound loops. A Harmony prefix on Entity.PlayEntitySound skips entities carrying QuietAttr, a watched attribute so
+    /// braying; 1.0.20 also stops their gait sound loops, 1.0.21 their AI tasks' sounds (growls, howls, attacks). A Harmony prefix on Entity.PlayEntitySound skips entities carrying QuietAttr, a watched attribute so
     /// clients see it too. Other horses, wolves and boars, the players' own included, are untouched; hoofbeats are
     /// block sounds and stay.
     /// </summary>
@@ -607,7 +607,34 @@ namespace LotrNpcs
         /// <summary>Marks a rider's mount quiet (once; the attribute is saved with the mount).</summary>
         public static void Mark(Entity mount)
         {
-            if (mount != null && !Quiet(mount)) mount.WatchedAttributes.SetBool(QuietAttr, true);
+            if (mount == null) return;
+            if (!Quiet(mount)) mount.WatchedAttributes.SetBool(QuietAttr, true);
+            SilenceTasks(mount);
+        }
+
+        // 1.0.21 (owner: "Yes, silence them", the dire wolves' and boars' growls, howls and attack sounds): those come
+        // from the mount's own AI tasks, which play their "sound" and "finishSound" (AiTaskBase) through
+        // World.PlaySoundAt, outside PlayEntitySound. Both are cleared on every task of a marked mount, on the server,
+        // once per mount per session (task objects are made anew when a world loads); the tasks still run.
+        static readonly AccessTools.FieldRef<AiTaskBase, AssetLocation> taskSoundOf = AccessTools.FieldRefAccess<AiTaskBase, AssetLocation>("sound");
+        static readonly AccessTools.FieldRef<AiTaskBase, AssetLocation> taskFinishSoundOf = AccessTools.FieldRefAccess<AiTaskBase, AssetLocation>("finishSound");
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, object> tasksSilenced = new System.Runtime.CompilerServices.ConditionalWeakTable<Entity, object>();
+
+        static void SilenceTasks(Entity mount)
+        {
+            if (mount.World?.Side != EnumAppSide.Server || tasksSilenced.TryGetValue(mount, out _)) return;
+            List<IAiTask> tasks = mount.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager?.AllTasks;
+            // Not spawned yet: the rider's next tick tries again.
+            if (tasks == null) return;
+            foreach (IAiTask task in tasks)
+            {
+                if (task is AiTaskBase t)
+                {
+                    taskSoundOf(t) = null;
+                    taskFinishSoundOf(t) = null;
+                }
+            }
+            tasksSilenced.Add(mount, new object());
         }
 
         // Harmony prefix: false skips the sound.

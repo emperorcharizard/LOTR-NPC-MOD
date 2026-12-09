@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.21 (2026-12-09)
+- NPC riders' mounts are fully quiet (owner): the dire wolves' and giant boars' growls, howls and attack sounds, which come from their own AI, no longer play. They still move and fight as before.
+
 ## 1.0.23 (2026-12-02)
 Owner, testing 1.0.22 in the lineup:
 - Shields show again on NPCs that load with no weapon (the lineup's shield columns after a restart; also a recruit whose owner took its weapon but left its shield). The client only checked the shield when the weapon changed.

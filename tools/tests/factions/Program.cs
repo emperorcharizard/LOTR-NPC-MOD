@@ -2951,6 +2951,8 @@ public static class Program {
                 && HarmonyLib.AccessTools.Method(typeof(Vintagestory.GameContent.EntityBehaviorGait), "OnGameTick") != null
                 && gaitSoundField != null && gaitSoundField.FieldType == typeof(Vintagestory.API.Client.ILoadedSound),
                 "1.0.20: the game's gait behaviour still has the method and sound field the mounts' gait-loop silencing patches");
+            Check(new[] { "sound", "finishSound" }.All(n => HarmonyLib.AccessTools.Field(typeof(AiTaskBase), n)?.FieldType == typeof(AssetLocation)),
+                "1.0.21: the game's AI tasks still keep their sounds in the fields the mounts' task silencing clears");
             var horse = Mob("game:drifter-normal");
             bool quietBefore = QuietMounts.Quiet(horse);
             QuietMounts.Mark(horse);

@@ -11,6 +11,9 @@ Owner's lineup review: riders spear only, Combat Overhaul spears gripped 43% up 
 # Update 2026-12-02: 1.0.21 on main (built, not installed: the owner's game was running)
 `/recruits weaponlineup riders` stands every rider type on its mount, one row per rider type, a column per weapon/shield (owner asked). Not run in game yet: checklist 183. Install with tools/game/restart.ps1 when the owner is done playing.
 
+# Update 2026-12-09: 1.0.21 on main (not installed; 1.0.18 is in the test world)
+NPC riders' mounts fully quiet: entity sounds (1.0.15), gait loops (1.0.20), and now their AI tasks' sounds (dire wolf/boar growls, howls, attacks) cleared by QuietMounts.Mark. Open: 182 by ear, 180.5/180.6, 181.2, 176/177/179. Next idea from the Armies review: the ICustomRepulseBehavior repulse hook. Ask before `--publish`.
+
 # Update 2026-12-01: 1.0.20 on main, INSTALLED in the test world 2026-12-02 (1.0.18 removed from Mods)
 Our riders' horses and caribou no longer loop trot/gallop hoofbeats (QuietMounts patches EntityBehaviorGait's gait sound loop). Armies 1.0.0 reviewed for ideas: docs/notes/armies-mod-review.md (next candidate from it: the ICustomRepulseBehavior repulse hook). Open: 182 by ear, 180.5/180.6, 181.2, 176/177/179. Ask before `--publish`.
 
