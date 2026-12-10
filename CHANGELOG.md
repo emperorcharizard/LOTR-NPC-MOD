@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.33 (2026-12-09)
+Owner: weapons of a kind should be sized alike.
+- **One-handed swords:** all about 1.45 blocks. The Haradrim curved sword, Misty Mountains sword and Easterling scimitar are bigger (they were 1.28); the Morgul blade is a little shorter (1.55, was 1.68).
+- **Daggers:** 0.8 blocks (the orc dagger was 1.08).
+- **One-handed axes and hammers:** about 1.15 blocks (the orc axe was 0.91, the orc hammer 1.02); the Rohirric axe is 1.3 (was 1.56).
+- **Spears:** all 2.5 blocks (they ranged from 2.25 to 2.90); the dwarven boar spear stays 2.23 for the shorter dwarves.
+- **Shields:** round shields about 1.0 (Boromir's round shield was 0.60); kite and infantry shields about 1.25 (the Black Numenorean shield was 0.99, the Numenorean kite 1.10, the Mordor shield 1.13 (now 1.2), the Misty Mountains shield 1.52); the elven shield is 1.35 (was 1.48).
+- **Unchanged:** two-handed weapons already agreed (longswords about 2, polearms about 2.6, the dwarven warhammer 2.1). Bows are unchanged.
+- **Elven longsword hold:** the left elbow no longer bends backwards (the solver now keeps elbows to the bends the game's own animations use).
+
 ## 1.0.32 (2026-12-09)
 - Elves hold the elven longsword upright before them, as in the films (owner's stills): the blade straight up in front of the right shoulder, the right hand just under the guard at the chest, the left hand lower on the long handle by the pommel. It was a forward guard with both hands bunched at the chest.
 - Gondor captains' Fountain Guard helmet follows its new name in To Rule Them All: Gondor 0.6.0 (`gondorhelmetfountain-gondorhelmetfountain`; was `gondorhelmetinfantry-gondorhelmetfountain`). With Gondor 0.5.2 their outfit is skipped and captains wear the plain vanilla one; update the Gondor mod.

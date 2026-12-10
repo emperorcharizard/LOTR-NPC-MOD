@@ -36,7 +36,7 @@ HOLDS = {
     # shoulder, edge forward, right hand under the guard at the chest, left hand lower by the pommel, elbows out.
     "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=15.0, probe=(30.0, 0.0, -3.0),
                          R=(0.16, 1.28, 0.30), U=(-0.06, 1.0, 0.0), below=0.50, blade=(-1.0, 0.0, 0.0),
-                         elbow_r=(0.50, -0.28, 0.02), elbow_l=(0.48, 0.12, 0.95)),
+                         elbow_r=(0.50, -0.28, 0.02), elbow_l=(0.48, 0.12, 0.95), natural_elbows=True),
 }
 CODE = sys.argv[1] if len(sys.argv) > 1 else "halberdhold"
 H = HOLDS[CODE]
@@ -127,6 +127,16 @@ def inside(p):
     return sum(float(np.prod(np.clip(np.minimum(p - lo, hi - p), 0, None)) ** (1 / 3)) for lo, hi in SOLID)
 
 
+def elbow_limits(v, i):
+    """1.0.33 (owner: the elf's "left arm is inverted"): the solver bent a forearm backwards (rotationZ +60, a 42 degree
+    sideways turn). The game's own animations bend the elbow with rotationZ between 0 and about -150 and turn the
+    forearm little (holdbothhands: LowerArmL x 30, y -16, z -60). Squared degrees outside that, for the lower arm at
+    v[i:i+3]."""
+    x, y, z = v[i], v[i + 1], v[i + 2]
+    over = max(0.0, z) + max(0.0, -150 - z) + max(0.0, abs(x) - 50) + max(0.0, abs(y) - 30)
+    return over * over
+
+
 def cost_right(v):
     out, aps = fk(v)
     im = item_matrix(aps)
@@ -144,6 +154,8 @@ def cost_right(v):
         if name in ("UpperArmR", "LowerArmR"):
             c += 60 * sum(inside(p) for p in corners(m, size))
     c += 30 * np.sum((elbow(out, "LowerArmR") - ELBOW_R) ** 2)
+    if H.get("natural_elbows"):
+        c += 0.05 * elbow_limits(v, 3)
     c += 2e-5 * np.sum(np.array(v[0:9]) ** 2)
     return c
 
@@ -160,6 +172,8 @@ def cost_left(v, im):
         if name in ("UpperArmL", "LowerArmL"):
             c += 60 * sum(inside(p) for p in corners(m, size))
     c += 30 * np.sum((elbow(out, "LowerArmL") - ELBOW_L) ** 2)
+    if H.get("natural_elbows"):
+        c += 0.05 * elbow_limits(v, 12)
     c += 2e-5 * np.sum(np.array(v[9:15]) ** 2)
     return c
 

@@ -3,6 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-09: 1.0.33 on main and in Mods (game closed, not launched): weapons and shields of a kind sized alike (table in gen_testnpcs.py RESIZED), elf longsword hold with natural elbows. Checklist 192.
+
 # Update 2026-12-09: 1.0.32 on main and in Mods (game closed, not launched: owner said "do not test in game yet"). Elves hold the longsword upright (film stills); Gondor captain helmet renamed for gond 0.6.0; the 5 held-back mod updates installed (old zips in Mods-old). Checklist 191 for the next launch.
 
 # Update 2026-12-09: 1.0.31 on main and installed: Easterling scimitar 1.43 blocks (was 0.90). Held-back mod updates checked (lotrnpcs-0113.md): PML 1.26.1, CO 0.18.10, Synergy 1.1.25 safe; Feverstone 3.3.0 likely (check dire wolf riders); gond 0.6.0 renames the Fountain Guard helmet our Gondor captains wear (armor.json needs the new code). None installed yet.

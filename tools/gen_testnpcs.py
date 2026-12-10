@@ -637,6 +637,32 @@ SHIELDS = {"shield": SHIELD, "mmshield": MM_SHIELD, "kiteshield": KITE_SHIELD, "
            "dwshield": DW_IRON_SHIELD, "eastshield": EASTERLING_SHIELD, "gondorshield": GONDOR_SHIELD,
            "boromirshield": BOROMIR_SHIELD, "elfshield": ELF_SHIELD, "hdlightshield": HD_LIGHT_SHIELD,
            "hdheavyshield": HD_HEAVY_SHIELD}
+# 1.0.33 (owner, 2026-12-09: the Haradrim curved sword "too small in comparison to other swords", the Black Numenorean
+# shield "small in comparison to the other shields"; "do a check and make all the weapons for their intentions
+# similarly sized, shortswords, longswords, spears, shields, axes, great hammers etc."). Measured held size (the
+# longest side of the shape's bounding box x scale, in blocks) and set each outlier to its kind's size:
+#   one-handed swords 1.45 (gdsword 1.45, rhsword 1.43, bnsteelsword 1.51, hdsword 1.53, orc scimitar 1.44): the
+#     Haradrim curved sword, Misty Mountains sword and Easterling scimitar were 1.28, the Morgul blade 1.68 (-> 1.55);
+#   daggers 0.8 (dwdagger, knife 0.76): the orc dagger was 1.08;
+#   one-handed axes and hammers 1.15 (dwaxe 1.16, dwshorthammer 1.19): orc axe 0.91, orc hammer 1.02, Rohirric axe
+#     1.56 (-> 1.3, its long haft kept a little longer);
+#   spears 2.5 (game spears 2.34): Black Numenorean 2.90, Misty Mountains 2.72, Rohirric 2.44, Haradrim 2.30, elven
+#     2.25 (the dwarven boar spear stays 2.23 for the shorter dwarves);
+#   round shields 1.0 (Haradrim light 0.98, dwarven 0.93): Boromir's round shield was 0.60;
+#   kite and infantry shields 1.25 (Easterling 1.20, Gondor 1.24, Haradrim heavy 1.31): Black Numenorean 0.99,
+#     Numenorean kite 1.10, Mordor 1.13 (-> 1.2), Misty Mountains 1.52;
+#   tall shields 1.35: the elven shield was 1.48 (the dwarven tower shield stays 1.21 for dwarves).
+# Two-handed weapons already agree: longswords 1.9-2.0, polearms 2.56-2.58, the dwarven warhammer 2.11. Bows unchanged.
+# A shield or weapon scales about its grip, so it stays in the hand; a shield's plate moves out with its scale.
+RESIZED = {"hdcurvedsword": 0.68, "mmsword": 0.68, "eastscimitar": 1.076, "morgulblade": 0.554, "dagger": 0.444,
+           "axe": 0.758, "hammer": 0.676, "rhaxe": 0.5, "bnspear": 0.69, "mmspear": 0.662, "rhspear": 0.615,
+           "hdspear": 0.652, "elfspear": 0.667}
+RESIZED_SHIELDS = {"boromirshield": 1.0, "bnshield": 0.758, "kiteshield": 0.682, "shield": 0.637, "mmshield": 0.493,
+                   "elfshield": 0.547}
+for _name, _scale in RESIZED.items():
+    ALL_WEAPONS[_name]["scale"] = _scale
+for _name, _scale in RESIZED_SHIELDS.items():
+    SHIELDS[_name]["hand"] = dict(SHIELDS[_name]["hand"], scale=_scale)
 # Races whose melee NPCs may carry a shield, and which. Several: each NPC that rolls a shield picks one at random
 # (0.0.76, dwarves). Mordor since 0.0.55, Misty Mountains 0.0.71, Black Numenoreans and dwarves 0.0.76.
 # 0.0.101: a full "domain:code" is a game shield (stand-ins: Rohan and Dale the wood-and-metal shield, Dunlendings the
@@ -1939,7 +1965,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.32",
+        "version": "1.0.33",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

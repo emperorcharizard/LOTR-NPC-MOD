@@ -1037,3 +1037,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 191.1 Elves with the elven longsword hold it upright before the right shoulder, right hand under the guard, left hand lower on the handle (lineup 8.3), as in the owner's film stills; it still chops
 - [ ] 191.2 With Gondor 0.6.0, new Gondor captains wear the Fountain Guard helmet
 - [x] 191.3 After the updates (PML 1.26.1, Combat Overhaul 0.18.10, Feverstone Wilds 3.3.0, Synergy 1.1.25): the world loads without new errors; NPC looks are unchanged; `/recruits weaponlineup riders` seats the dire wolf rows; game spears are still gripped higher for NPCs (Claude, 2026-12-09: all six load, client-main.log errors identical to a launch before the updates; rider lineup seated all 8 dire wolf riders, 17 horse and 4 boar riders, no server errors; looks and spear grips not looked at)
+
+## 192. Weapons sized by kind (1.0.33)
+- [ ] 192.1 In `/recruits weaponlineup`, one-handed swords look about the same length across factions (Haradrim curved sword, Misty Mountains sword and Easterling scimitar no longer short); spears all about 2.5 blocks
+- [ ] 192.2 Shields of a kind look alike in size (Black Numenorean, kite, Mordor, Misty Mountains about 1.25; Boromir's round shield no longer tiny); none floats off the arm or sinks into it
+- [ ] 192.3 The elves' left elbow bends naturally in the longsword hold (no backwards bend)

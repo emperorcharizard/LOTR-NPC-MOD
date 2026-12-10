@@ -1162,6 +1162,8 @@ public static class Program {
         var weaponEntries = HeldWeapon(entityFiles["test-mordororc-warrior"], "server")["weapons"].ToList();
         var entityAnims = entityFiles["test-mordororc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"]);
         bool animsOk = true, itemsOk = true, texturesOk = true;
+        // 1.0.33 (owner: weapons of a kind sized alike): the Mordor orcs' weapons that left the 0.6 scale.
+        var Resized1033 = new Dictionary<string, float> { ["dagger"] = 0.444f, ["axe"] = 0.758f, ["hammer"] = 0.676f, ["mmspear"] = 0.662f, ["bnspear"] = 0.69f };
         var ownTextures = new HashSet<string>(); var standIns = new HashSet<string>();
         var goodTextures = new HashSet<string> { "game:block/metal/ingot/iron", "game:block/metal/tarnished/rusty-iron", "game:block/metal/tarnished/rusty-iron2", "game:block/metal/tarnished/iron",
             "game:item/tool/handle", "game:block/leather/plain", "game:block/leather/black", "game:block/cloth/linen/black", "game:block/cloth/burlap/string", "game:item/resource/hide/pelt",
@@ -1174,7 +1176,7 @@ public static class Program {
             string itemFile = Path.Combine(assets, "itemtypes", "orcweapon-" + name + ".json"), shapeFile = Path.Combine(assets, "shapes", "item", "orcweapon", name + ".json");
             if (!item.StartsWith("lotrnpcs:orcweapon-") || !File.Exists(itemFile) || !File.Exists(shapeFile)) { itemsOk = false; Console.WriteLine("  missing item or shape for " + item); continue; }
             var it = JObject.Parse(File.ReadAllText(itemFile));
-            if ((string)it["code"] != "orcweapon-" + name || it["creativeinventory"] != null || (bool?)it["attributes"]?["handbook"]?["exclude"] != true || (float)it["tpHandTransform"]["scale"] != 0.6f
+            if ((string)it["code"] != "orcweapon-" + name || it["creativeinventory"] != null || (bool?)it["attributes"]?["handbook"]?["exclude"] != true || (float)it["tpHandTransform"]["scale"] != (Resized1033.TryGetValue(name, out float rs) ? rs : 0.6f)
                 || (float)it["tpHandTransform"]["origin"]["x"] != 0 || lang["item-orcweapon-" + name] == null) { itemsOk = false; Console.WriteLine("  item " + item + " is set up wrong"); }
             foreach (var tex in ((JObject)JObject.Parse(File.ReadAllText(shapeFile))["textures"]).Properties()) {
                 string path = (string)tex.Value;
@@ -1618,7 +1620,7 @@ public static class Program {
             double[] up = Rot((double)off["rotation"]["x"], (double)off["rotation"]["y"] - 180, (double)off["rotation"]["z"], new[] { 1.0, 0, 0 });
             // 0.0.59 (user: 2.5 px "floats off of the body", none clipped): slid 1.0 px out along its face, so the grip bar
             // rests on the hand's surface. gripMiss is in the shield's units: 1.0 px / 16 / 0.6 scale = 0.104.
-            Check(Math.Abs(gripMiss - 1.0 / 16 / 0.6) < 0.01 && (float)off["scale"] == 0.6f && Math.Abs(up[1]) < 0.05 && shieldItem["tpHandTransform"] != null, "0.0.59: the shield is held by its grip bar in the left hand, 1 px out to rest on the hand, across the forearm (user: \"perpendicular\"), at the weapons' scale (grip out by " + (gripMiss * 0.6 * 16).ToString("0.00") + " px, along the arm " + up[1].ToString("0.00") + ")");
+            Check(Math.Abs(gripMiss - 1.0 / 16 / 0.6) < 0.01 && (float)off["scale"] == 0.637f && Math.Abs(up[1]) < 0.05 && shieldItem["tpHandTransform"] != null, "0.0.59: the shield is held by its grip bar in the left hand, 1 px out to rest on the hand, across the forearm (user: \"perpendicular\"), at the weapons' scale (grip out by " + (gripMiss * 0.6 * 16).ToString("0.00") + " px, along the arm " + up[1].ToString("0.00") + ")");
             // 0.0.56: hired NPCs go by rank, then name.
             System.Func<string, bool> hasTitle = k => lang[k.Substring("lotrnpcs:".Length)] != null;
             Check(Recruit.TitleKey("mordor", "warrior", hasTitle) == "lotrnpcs:title-warrior" && (string)lang["title-warrior"] == "Warrior" && (string)lang["title-captain"] == "Captain" && (string)lang["title-recruit"] == "Recruit" && (string)lang["title-archer"] == "Archer"
@@ -1783,7 +1785,7 @@ public static class Program {
                 "the sword is swung like the scimitar and the spear thrust, each held by its grip; between thrusts only the right arm holds the spear level; the rankless legacy goblin stays unarmed");
             // 0.0.76: the owner's Blockbench weapons, each held by its grip (measured on the converted models).
             Check(new (string item, double x, double y, double z)[] { ("dwaxe", -3, 3.97, 7.37), ("dwbattleaxe", -13, 1.05, 8.05), ("dwdagger", -6, 2.5, 8.1), ("dwspear", -8.6, 0, 8), ("elfspear", 1.15, 0, 11.39), ("hdspear", 11, 1, 26.2), ("poleaxe", 9.27, 0.75, 8) }
-                    .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002) && Math.Abs((double)Tf("elfspear")["scale"] - 0.6) < 0.001,
+                    .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002) && Math.Abs((double)Tf("elfspear")["scale"] - 0.667) < 0.001,
                 "the dwarven axe, battleaxe, dagger and boar spear, the elven spear (60 units since 0.0.94) and the Haradrim spear are each held by their grip; the poleaxe grip is 0.25 blocks further up the shaft (6.67 px)");
             JToken OffTf(string item) => JObject.Parse(File.ReadAllText(Path.Combine(assets, "itemtypes", "orcweapon-" + item + ".json")))["tpOffHandTransform"];
             double[] mordorGrip = HandPoint(OffTf("shield"), 3.7, 0.75, 6.0);
@@ -2773,8 +2775,8 @@ public static class Program {
             Newtonsoft.Json.Linq.JObject Item(string n) => Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(itemsDir, "orcweapon-" + n + ".json")));
             double Scale(string n) => (double)Item(n)["tpHandTransform"]["scale"];
             Check(Math.Abs(Scale("dwaxe") - 0.72) < 1e-6 && Math.Abs(Scale("dwbattleaxe") - 0.72) < 1e-6 && Math.Abs(Scale("dwspear") - 0.66) < 1e-6
-                && Math.Abs(Scale("dwdagger") - 0.369) < 1e-3 && Math.Abs(Scale("elfspear") - 0.6) < 1e-6 && Math.Abs(Scale("hdspear") - 0.6) < 1e-6,
-                "weapon sizes: dwarven axe and battleaxe +20%, boar spear +10%, dwarven dagger at the orc knife's length, elven spear (60 units) and Haradrim spear at the normal scale");
+                && Math.Abs(Scale("dwdagger") - 0.369) < 1e-3 && Math.Abs(Scale("elfspear") - 0.667) < 1e-6 && Math.Abs(Scale("hdspear") - 0.652) < 1e-6,
+                "weapon sizes: dwarven axe and battleaxe +20%, boar spear +10%, dwarven dagger at the orc knife's length; the elven and Haradrim spears 2.5 blocks like the other spears (1.0.33)");
             string Held(string type) => File.ReadAllText(Path.Combine(argv[0], type + ".json"));
             Check(new[] { "recruit", "warrior", "captain" }.All(r => Held("test-haradrim-" + r).Contains("orcweapon-hdspear") && !Held("test-haradrim-" + r).Contains("pike-iron")
                     && Held("test-gondor-" + r).Contains("orcweapon-gondorshield") && Held("test-gondor-" + r).Contains("orcweapon-boromirshield") && Held("test-elf-" + r).Contains("orcweapon-elfshield"))
