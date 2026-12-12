@@ -3,7 +3,7 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
-# Update 2026-12-12: 1.0.36 on main (1.0.34 in Mods, game closed). Owner approved features 1, 4, 5, 6, 7, 8 of the list in lotrnpcs-0113.md 1.0.34; 4 and 7 were already built. Done: 1 repulse hook (1.0.34, src/Repulse.cs, checklist 193), 5 camp life (1.0.35, src/Camp.cs, checklist 194), 6 cheaper sight checks (1.0.36, FactionSeek.SeenInSearch, checklist 195); none checked in game. Next: 8 arcing archer shots. 192 (weapon sizes) still unchecked. Ask before `--publish`.
+# Update 2026-12-12: 1.0.37 on main and in Mods (game closed). Owner approved features 1, 4, 5, 6, 7, 8 of the list in lotrnpcs-0113.md 1.0.34; 4 and 7 were already built. Done: 1 repulse hook (1.0.34, src/Repulse.cs, checklist 193), 5 camp life (1.0.35, src/Camp.cs, checklist 194), 6 cheaper sight checks (1.0.36, FactionSeek.SeenInSearch, checklist 195), 8 arcing archer shots (1.0.37, Archery lob, checklist 196). All approved features done; none checked in game. Next: launch and test 192-196. 192 (weapon sizes) still unchecked. Ask before `--publish`.
 
 # Update 2026-12-09: 1.0.33 on main and in Mods (game closed, not launched): weapons and shields of a kind sized alike (table in gen_testnpcs.py RESIZED), elf longsword hold with natural elbows. Checklist 192.
 

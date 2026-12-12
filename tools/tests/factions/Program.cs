@@ -1853,6 +1853,21 @@ public static class Program {
                 if (best > 0.25) { arcsOk = false; Console.WriteLine("  arc misses by " + best); }
             }
             Check(arcsOk, "the aim solves a low arc that passes through the target, up and down hill");
+            // 1.0.37: the lob lands on the same target, steeper and higher than the low arc.
+            bool lobsOk = true;
+            foreach (var target in new[] { new Vec3d(12, 65.1, 3), new Vec3d(20, 63, -4), new Vec3d(-15, 67.5, 8) })
+            {
+                double g = 0.75 * Vintagestory.API.Config.GlobalConstants.GravityPerSecond;
+                if (!Archery.SolveArc(from, target, 28, g, out Vec3d lo) || !Archery.SolveArc(from, target, 28, g, out Vec3d v, high: true) || v.Y <= lo.Y) { lobsOk = false; continue; }
+                double px = from.X, py = from.Y, pz = from.Z, vx = v.X, vy = v.Y, vz = v.Z, best = double.MaxValue, top = py;
+                for (int tick = 0; tick < 1200; tick++)
+                {
+                    px += vx; py += vy; pz += vz; vy -= g / 60.0; top = Math.Max(top, py);
+                    best = Math.Min(best, Math.Sqrt((px - target.X) * (px - target.X) + (py - target.Y) * (py - target.Y) + (pz - target.Z) * (pz - target.Z)));
+                }
+                if (best > 0.6 || top < Math.Max(from.Y, target.Y) + 3) { lobsOk = false; Console.WriteLine("  lob misses by " + best + ", top " + top); }
+            }
+            Check(lobsOk, "1.0.37: the lob solves a steep arc through the same target, rising well above both ends");
             Check(!Archery.SolveArc(from, new Vec3d(500, 65, 0), 28, 0.75 * Vintagestory.API.Config.GlobalConstants.GravityPerSecond, out _), "...and says when a target is out of reach");
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");

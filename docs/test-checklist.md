@@ -1059,3 +1059,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 195.1 NPCs still find enemies as fast as before in open ground, and still don't target through walls
 - [ ] 195.2 An enemy stepping out from behind a wall is noticed within about 2 s; one that ducks out of sight mid-fight is lost after LoseSightMs (5 s) as before
 - [ ] 195.3 `/recruits bench 200` on real terrain: server ticks no worse than on 1.0.35 (note both numbers)
+
+## 196. Arcing archer shots (1.0.37)
+- [ ] 196.1 An archer with a low wall or a hill between it and an enemy 8+ blocks away lobs arrows over it (steep, high arc) and hits now and then; it no longer just stands idle
+- [ ] 196.2 Open-ground shots still fly the flat low arc as before; close targets (under 8 blocks) behind cover are not lobbed at
+- [ ] 196.3 No arrows lobbed into a ceiling indoors or under trees (the curve is traced before shooting)

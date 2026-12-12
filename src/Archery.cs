@@ -50,9 +50,10 @@ namespace LotrNpcs
         /// <summary>
         /// The launch velocity (blocks per tick, as Pos.Motion) for a low arc from start to target at the given speed
         /// (blocks per second) under the given gravity (blocks per second squared). Vanilla's AiTaskShootAtEntityR math
-        /// without OpenTK. False when the target is out of reach at that speed.
+        /// without OpenTK. False when the target is out of reach at that speed. high: the steep lob instead (1.0.37),
+        /// for shooting over a wall or a hill.
         /// </summary>
-        public static bool SolveArc(Vec3d start, Vec3d target, double speedPerSecond, double gravityPerSecond2, out Vec3d velocity)
+        public static bool SolveArc(Vec3d start, Vec3d target, double speedPerSecond, double gravityPerSecond2, out Vec3d velocity, bool high = false)
         {
             velocity = new Vec3d();
             // Per "minute" units as vanilla: speed / 60 per tick, gravity / 60 per tick.
@@ -64,9 +65,28 @@ namespace LotrNpcs
             double s2 = speed * speed;
             double disc = s2 * s2 - g * (g * horizontal * horizontal + 2 * dy * s2);
             if (disc < 0) return false;
-            double angle = Math.Atan2(s2 - Math.Sqrt(disc), g * horizontal);
+            double angle = Math.Atan2(s2 + (high ? 1 : -1) * Math.Sqrt(disc), g * horizontal);
             double h = speed * Math.Cos(angle);
             velocity.Set(dx / horizontal * h, speed * Math.Sin(angle), dz / horizontal * h);
+            return true;
+        }
+
+        /// <summary>Nothing solid along the flight from start to target at this launch velocity (as SolveArc gives it,
+        /// blocks per tick), traced as segments straight lines along the curve.</summary>
+        public static bool ArcClear(IWorldAccessor world, IWorldIntersectionSupplier blocks, Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments)
+        {
+            double g = gravityPerSecond2 / 60.0, dx = target.X - start.X, dz = target.Z - start.Z;
+            double hv = Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
+            if (hv < 1e-9) return Sight.Clear(world, blocks, start, target);
+            double flight = Math.Sqrt(dx * dx + dz * dz) / hv;
+            Vec3d prev = start;
+            for (int i = 1; i <= segments; i++)
+            {
+                double t = flight * i / segments;
+                Vec3d p = i == segments ? target : new Vec3d(start.X + velocity.X * t, start.Y + velocity.Y * t - 0.5 * g * t * t, start.Z + velocity.Z * t);
+                if (!Sight.Clear(world, blocks, prev, p)) return false;
+                prev = p;
+            }
             return true;
         }
 
@@ -202,7 +222,20 @@ namespace LotrNpcs
             // it. From the eye itself, a steep line down from just behind a ledge clipped the ledge, so an archer on
             // a cliff's edge never picked a target below.
             Vec3d from = Sight.Toward(Archery.Eye(entity), target.Pos.X, target.Pos.Z, Sight.ArrowAhead), to = Archery.Chest(target);
-            return Sight.Clear(entity.World, this, from, to);
+            return Sight.Clear(entity.World, this, from, to) || LobClear(from, to);
+        }
+
+        /// <summary>1.0.37 (owner's feature list, arcing shots): when the straight line is blocked, a target at least
+        /// LobMinDistance away may still be hit with the steep lob over the wall or hill, if its whole curve is clear
+        /// (LobSegments traces, only tried after the straight line failed).</summary>
+        public const double LobMinDistance = 8;
+        public const int LobSegments = 8;
+        bool LobClear(Vec3d from, Vec3d to)
+        {
+            double dx = to.X - from.X, dz = to.Z - from.Z;
+            if (dx * dx + dz * dz < LobMinDistance * LobMinDistance) return false;
+            double gravity = gravityFactor * GlobalConstants.GravityPerSecond;
+            return Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d v, high: true) && Archery.ArcClear(entity.World, this, from, to, v, gravity, LobSegments);
         }
 
         /// <summary>In range with a clear shot (an archer that can shoot back at its attacker doesn't
@@ -327,12 +360,19 @@ namespace LotrNpcs
             Vec3d from = Archery.Eye(entity).Ahead(0.4, 0, entity.Pos.Yaw);
             Vec3d to = Archery.Chest(target);
             double gravity = gravityFactor * GlobalConstants.GravityPerSecond;
-            // Lead a moving target by its motion over the flight time, as vanilla does.
+            // The lob when the straight line is blocked and its curve is clear (LobClear).
+            bool high = !Sight.Clear(entity.World, this, from, to) && LobClear(from, to);
+            // Lead a moving target by its motion over the flight time, as vanilla does (a lob flies longer).
             double flight = from.DistanceTo(to) / arrowSpeed * 60;
+            if (high && Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d lob, high: true))
+            {
+                double dx = to.X - from.X, dz = to.Z - from.Z, hv = Math.Sqrt(lob.X * lob.X + lob.Z * lob.Z);
+                if (hv > 1e-9) flight = Math.Sqrt(dx * dx + dz * dz) / hv;
+            }
             to.Add(target.Pos.Motion.X * flight, 0, target.Pos.Motion.Z * flight);
             double speed = arrowSpeed;
             Vec3d velocity = null;
-            for (int i = 0; i < 10 && !Archery.SolveArc(from, to, speed, gravity, out velocity); i++) speed *= 1.1;
+            for (int i = 0; i < 10 && !Archery.SolveArc(from, to, speed, gravity, out velocity, high); i++) speed *= 1.1;
             if (velocity == null || velocity.Length() < 1e-6) return;
             double spread = dispersionDeg;
             velocity = Archery.Scatter(velocity, (entity.World.Rand.NextDouble() * 2 - 1) * spread, (entity.World.Rand.NextDouble() * 2 - 1) * spread);
