@@ -1134,6 +1134,12 @@ public static class Program {
             && BattleSpacing.ContactShift(0, 0, 90, out double ctx, out double ctz) && Math.Abs(Math.Sqrt(ctx * ctx + ctz * ctz) - BattleSpacing.BodyContact / 2) < 1e-9
             && BattleSpacing.ContactScan > BattleSpacing.BodyContact,
             "0.0.130: two NPCs closer than 0.7 blocks each step out by half the overlap, along the line between them (one spot: a direction from the id); none at 0.7 or more");
+        // 1.0.35 camp life.
+        AiTaskCamp.RingSpot(10.5, 20.5, 0, out double rx0, out double rz0); AiTaskCamp.RingSpot(10.5, 20.5, 4, out double rx4, out double rz4);
+        Check(AiTaskCamp.IsFire("firepit-lit") && AiTaskCamp.IsFire("firepit-extinct") && AiTaskCamp.IsFire("somemod-campfire-lit") && !AiTaskCamp.IsFire("firepit-construct2")
+            && !AiTaskCamp.IsFire("chest-east") && !AiTaskCamp.IsFire(null)
+            && Math.Abs(rx0 - 10.5) < 1e-9 && Math.Abs(rz0 - (20.5 + AiTaskCamp.RingRadius)) < 1e-9 && Math.Abs(rx4 - 10.5) < 1e-9 && Math.Abs(rz4 - (20.5 - AiTaskCamp.RingRadius)) < 1e-9,
+            "1.0.35: built firepits and other mods' campfires count as fires (a firepit being laid doesn't); campers take one of 8 spots 2.2 blocks round it, by id");
         // 0.0.127 gear detail: only tiny leaves go; parents, attachment points, step parent targets and roots stay.
         ShapeElement gdBox(string name, double sx, double sy, double sz, string stepParent = null, params ShapeElement[] children) =>
             new ShapeElement { Name = name, From = new double[] { 0, 0, 0 }, To = new double[] { sx, sy, sz }, StepParentName = stepParent, Children = children.Length > 0 ? children : null };

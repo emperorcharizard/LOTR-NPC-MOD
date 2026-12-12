@@ -1048,3 +1048,9 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 193.2 Recruits in a formation walk and stand in shape without jostling each other; no NPC jitters in place
 - [ ] 193.3 The player and animals still push and get pushed by NPCs as before; riders and their mounts aren't shoved off by foot soldiers
 - [ ] 193.4 No new [Error] lines naming lotrnpcs or repulse in server-main.log or client-main.log
+
+## 194. Camp life (1.0.35)
+- [ ] 194.1 Place a firepit (built, lit or not) near a group of wild NPCs: within about 10 s idle ones walk to it and take places round it about 2 blocks out, facing the fire
+- [ ] 194.2 About two in three sit on the floor, the rest stand; after 30 to 90 s they get up and wander, and come back later
+- [ ] 194.3 An enemy or a hostile player coming near gets them up and fighting at once (no sitting pose left on a fighter)
+- [ ] 194.4 Recruits, riders and lineup NPCs never camp; zone patrols keep patrolling

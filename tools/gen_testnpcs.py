@@ -43,6 +43,8 @@ ANIMS = [
     {"code": "hurt", "animation": "hurt", "blendMode": "Average"},
     # 0.0.137: stepping back while facing an enemy (FactionMember.cs Face), weighted over the controls' walk.
     {"code": "lotrnpcs-walkback", "animation": "walkback", "blendMode": "Average", "weight": 10, "animationSpeed": 1.1},
+    # 1.0.35: sitting by a campfire (Camp.cs), the game's floor sit.
+    {"code": "lotrnpcs-campsit", "animation": "sitflooridle", "blendMode": "Average", "weight": 10},
     {"code": "hit", "animation": "hit", "blendMode": "Add",
      "elementWeight": {"UpperArmR": 4, "LowerArmR": 4, "UpperArmL": 4, "LowerArmL": 4},
      "elementBlendMode": {"UpperArmR": "AddAverage", "LowerArmR": "AddAverage", "UpperArmL": "AddAverage", "LowerArmL": "AddAverage"}},
@@ -90,6 +92,8 @@ AI_TASKS = [
      "followDistance": 4, "holdDistance": 2},
     # 0.0.112: wild groups from a zone with patrol points walk them (ZonePatrol.cs); above wander, below everything else.
     {"code": "lotrnpcs:zonepatrol", "priority": 1.5, "movespeed": 0.02, "animation": "walk"},
+    # 1.0.35: idle wild NPCs sit or stand around a firepit within 16 blocks (Camp.cs).
+    {"code": "lotrnpcs:camp", "priority": 1.2, "movespeed": 0.015, "animation": "walk"},
     {"code": "wander", "priority": 1.0, "movespeed": 0.012, "animation": "walk", "wanderChance": 0.02},
     {"code": "lookaround", "priority": 0.5},
 ]
@@ -1965,7 +1969,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.34",
+        "version": "1.0.35",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",
