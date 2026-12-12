@@ -89,8 +89,8 @@ namespace LotrNpcs
         public override bool IsTargetableEntity(Entity e, float range)
         {
             // Only an enemy it can see (no targeting through walls), checked after the cheap rules.
-            if (factions != null && Recruit.OwnerUidOf(entity) is string owner) return e.Alive && CanSense(e, range) && factions.RecruitWantsToAttack(entity, owner, e) && !BeyondLeash(e) && CanSee(e) && NotCrowded(e) && ArcherFirst(e);
-            return faction == null || factions == null ? base.IsTargetableEntity(e, range) : e.Alive && CanSense(e, range) && factions.WantsToAttack(faction, e) && CanSee(e) && NotCrowded(e) && ArcherFirst(e);
+            if (factions != null && Recruit.OwnerUidOf(entity) is string owner) return e.Alive && CanSense(e, range) && factions.RecruitWantsToAttack(entity, owner, e) && !BeyondLeash(e) && SeenInSearch(e) && NotCrowded(e) && ArcherFirst(e);
+            return faction == null || factions == null ? base.IsTargetableEntity(e, range) : e.Alive && CanSense(e, range) && factions.WantsToAttack(faction, e) && SeenInSearch(e) && NotCrowded(e) && ArcherFirst(e);
         }
 
         // Riders hunt archers: a mounted NPC passes over a free enemy that isn't an archer, remembering the nearest,
@@ -115,6 +115,22 @@ namespace LotrNpcs
         long lastSeenMs;
         float sinceSight;
         bool CanSee(Entity e) => Sight.CanSee(entity, e, this);
+
+        /// <summary>1.0.36 (owner's feature list, cheaper sight checks): the target search asks whether it sees each
+        /// candidate about once a second, 2 to 4 ray traces each. The answer for a candidate is kept SightMemoryMs,
+        /// so a crowd or an enemy behind a wall isn't traced again on every search. Only the search uses it; the
+        /// half-second check on the enemy it fights (ContinueExecute) always looks again.</summary>
+        public const int SightMemoryMs = 2000, SightMemoryMax = 64;
+        readonly Dictionary<long, (bool seen, long until)> sightMemory = new Dictionary<long, (bool, long)>();
+        bool SeenInSearch(Entity e)
+        {
+            long now = entity.World.ElapsedMilliseconds;
+            if (sightMemory.TryGetValue(e.EntityId, out var known) && now < known.until) return known.seen;
+            if (sightMemory.Count >= SightMemoryMax) sightMemory.Clear();
+            bool seen = CanSee(e);
+            sightMemory[e.EntityId] = (seen, now + SightMemoryMs);
+            return seen;
+        }
 
         // A target that already has its share of attackers is passed over in the search, but the nearest such one is
         // remembered; if the search finds nothing else, ShouldExecute takes it, so extra NPCs join in when there is

@@ -1054,3 +1054,8 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 194.2 About two in three sit on the floor, the rest stand; after 30 to 90 s they get up and wander, and come back later
 - [ ] 194.3 An enemy or a hostile player coming near gets them up and fighting at once (no sitting pose left on a fighter)
 - [ ] 194.4 Recruits, riders and lineup NPCs never camp; zone patrols keep patrolling
+
+## 195. Cheaper sight checks (1.0.36)
+- [ ] 195.1 NPCs still find enemies as fast as before in open ground, and still don't target through walls
+- [ ] 195.2 An enemy stepping out from behind a wall is noticed within about 2 s; one that ducks out of sight mid-fight is lost after LoseSightMs (5 s) as before
+- [ ] 195.3 `/recruits bench 200` on real terrain: server ticks no worse than on 1.0.35 (note both numbers)
