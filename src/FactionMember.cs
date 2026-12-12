@@ -34,8 +34,6 @@ namespace LotrNpcs
         float sinceScan;
         double pushX, pushZ, scanSpacing, enemySpacing, brake, headX, headZ;
         bool lookAhead, scanFighting;
-        // Neighbours within BattleSpacing.ContactScan at the last scan, kept out of this NPC's body every tick.
-        readonly List<Entity> contacts = new List<Entity>(8);
         // The turn toward the NPC it fights, at most FaceRadPerSec, while standing within FaceRange of it.
         public const double FaceRange = 4, FaceRadPerSec = 6;
         long scanTarget;
@@ -169,7 +167,6 @@ namespace LotrNpcs
                 sinceScan = 0;
                 Scan(now, fighting, walking);
             }
-            KeepApart();
             if ((pushX == 0 && pushZ == 0 && brake == 0) || !entity.OnGround) return;
             double k = BattleSpacing.PushImpulse(dt);
             entity.Pos.Motion.X += pushX * k;
@@ -184,25 +181,6 @@ namespace LotrNpcs
                     entity.Pos.Motion.X -= headX * cut;
                     entity.Pos.Motion.Z -= headZ * cut;
                 }
-            }
-        }
-
-        // Hard bodies: each tick the NPC steps out of any overlap with a neighbour from its last scan, by half the
-        // overlap (the neighbour does the same on its own tick), never into a wall or off a ledge. Riders and mounts
-        // are left out (a rider sits inside its mount); players keep the game's own push.
-        void KeepApart()
-        {
-            if (contacts.Count == 0 || (entity as EntityAgent)?.MountedOn != null) return;
-            double x = entity.Pos.X, z = entity.Pos.Z;
-            foreach (Entity e in contacts)
-            {
-                if (!e.Alive || (e as EntityAgent)?.MountedOn != null || Math.Abs(e.Pos.InternalY - entity.Pos.InternalY) > 1.5) continue;
-                if (BattleSpacing.ContactShift(x - e.Pos.X, z - e.Pos.Z, entity.EntityId, out double sx, out double sz)) { x += sx; z += sz; }
-            }
-            if ((x != entity.Pos.X || z != entity.Pos.Z) && CanStepTo(entity.World.BlockAccessor, x, entity.Pos.InternalY, z))
-            {
-                entity.Pos.X = x;
-                entity.Pos.Z = z;
             }
         }
 
@@ -269,7 +247,6 @@ namespace LotrNpcs
         void Scan(long now, bool fighting, bool walking)
         {
             pushX = pushZ = 0; brake = 0;
-            contacts.Clear();
             nearestEnemy = null; nearestEnemyD2 = double.MaxValue; scanFighting = fighting;
             BattleSpacing spacing = factions.Spacing;
             // Enemies, the one it fights included, may come as close as the duel minimum; only its own side keeps
@@ -287,7 +264,7 @@ namespace LotrNpcs
             partitions ??= entity.Api.ModLoader.GetModSystem<EntityPartitioning>();
             if (partitions == null) return;
             onNeighbor ??= OnNeighbor;
-            double radius = Math.Max(walking ? Math.Max(scanSpacing + 0.5, BattleSpacing.LookAhead) : scanSpacing + 0.5, BattleSpacing.ContactScan);
+            double radius = walking ? Math.Max(scanSpacing + 0.5, BattleSpacing.LookAhead) : scanSpacing + 0.5;
             if (fighting) radius = Math.Max(radius, BattleSpacing.FaceScan);
             partitions.WalkEntities(entity.Pos.X, entity.Pos.InternalY, entity.Pos.Z, radius, onNeighbor, null, EnumEntitySearchType.Creatures);
             double length = Math.Sqrt(pushX * pushX + pushZ * pushZ);
@@ -306,7 +283,6 @@ namespace LotrNpcs
             bool target = e.EntityId == scanTarget;
             // Cheap distance check first: most neighbours of a 5-block look-ahead scan are neither close nor ahead.
             double d2 = dx * dx + dz * dz;
-            if (d2 < BattleSpacing.ContactScan * BattleSpacing.ContactScan && contacts.Count < 8) contacts.Add(e);
             // The nearest enemy, for Face.
             if (scanFighting && d2 < nearestEnemyD2 && (target || !factions.SameSide(entity, e))) { nearestEnemy = e; nearestEnemyD2 = d2; }
             bool near = d2 < scanSpacing * scanSpacing;

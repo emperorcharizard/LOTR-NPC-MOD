@@ -1092,7 +1092,7 @@ def entity(code, name, extra_attributes, skin_client, skin_server, health=25, ar
             "shape": {"base": NPC_BODY},
             "texture": {"base": FA_BASE_TEXTURE},
             "behaviors": [
-                {"code": "repulseagents"},
+                {"code": "lotrnpcs:repulseagents"},  # 1.0.34: hard bodies through the game's repulse hook (Repulse.cs)
                 nametag(name),
                 # Right-click talk menu and recruit info (Hireable.cs).
                 {"code": "lotrnpcs:hireable"},
@@ -1105,7 +1105,7 @@ def entity(code, name, extra_attributes, skin_client, skin_server, health=25, ar
         },
         "server": {
             "behaviors": [
-                {"code": "repulseagents"},
+                {"code": "lotrnpcs:repulseagents"},
                 nametag(name),
                 {"code": "controlledphysics"},
             ] + ([{"code": "lotrnpcs:rankarmor", "tier": armor_tier}] if armor_tier else []) + [
@@ -1965,7 +1965,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.33",
+        "version": "1.0.34",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

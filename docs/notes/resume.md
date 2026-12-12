@@ -3,6 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-12: 1.0.34 on main and in Mods (game closed). Owner approved features 1, 4, 5, 6, 7, 8 of the list in lotrnpcs-0113.md 1.0.34; 4 and 7 were already built. Done: 1 repulse hook (src/Repulse.cs, checklist 193, not checked in game). Next: 5 camp life, 6 cheaper sight checks, 8 arcing archer shots. 192 (weapon sizes) still unchecked. Ask before `--publish`.
+
 # Update 2026-12-09: 1.0.33 on main and in Mods (game closed, not launched): weapons and shields of a kind sized alike (table in gen_testnpcs.py RESIZED), elf longsword hold with natural elbows. Checklist 192.
 
 # Update 2026-12-09: 1.0.32 on main and in Mods (game closed, not launched: owner said "do not test in game yet"). Elves hold the longsword upright (film stills); Gondor captain helmet renamed for gond 0.6.0; the 5 held-back mod updates installed (old zips in Mods-old). Checklist 191 for the next launch.

@@ -1042,3 +1042,9 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 192.1 In `/recruits weaponlineup`, one-handed swords look about the same length across factions (Haradrim curved sword, Misty Mountains sword and Easterling scimitar no longer short); spears all about 2.5 blocks
 - [ ] 192.2 Shields of a kind look alike in size (Black Numenorean, kite, Mordor, Misty Mountains about 1.25; Boromir's round shield no longer tiny); none floats off the arm or sinks into it
 - [ ] 192.3 The elves' left elbow bends naturally in the longsword hold (no backwards bend)
+
+## 193. Hard bodies through the game's repulse hook (1.0.34)
+- [ ] 193.1 Two armies spawned each on one spot fight in a blob without NPCs standing inside each other (same as 130's solid bodies)
+- [ ] 193.2 Recruits in a formation walk and stand in shape without jostling each other; no NPC jitters in place
+- [ ] 193.3 The player and animals still push and get pushed by NPCs as before; riders and their mounts aren't shoved off by foot soldiers
+- [ ] 193.4 No new [Error] lines naming lotrnpcs or repulse in server-main.log or client-main.log

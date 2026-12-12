@@ -26,6 +26,7 @@ namespace LotrNpcs
             api.RegisterEntityBehaviorClass("lotrnpcs:edgeguard", typeof(EntityBehaviorEdgeGuard));
             api.RegisterEntityBehaviorClass("lotrnpcs:rankarmor", typeof(EntityBehaviorRankArmor));
             api.RegisterEntityBehaviorClass("lotrnpcs:factionmember", typeof(EntityBehaviorFactionMember));
+            api.RegisterEntityBehaviorClass("lotrnpcs:repulseagents", typeof(EntityBehaviorNpcRepulse));
             // What a dead NPC's harvestable body holds, from the config (BodyLoot.cs).
             api.RegisterEntityBehaviorClass("lotrnpcs:bodyloot", typeof(EntityBehaviorBodyLoot));
             // Cosmetic weapons in the hand, with their own swings (Weapons.cs).
