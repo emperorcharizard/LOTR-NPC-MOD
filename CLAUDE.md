@@ -24,6 +24,7 @@ Scripts in `tools/game/`:
 Command replies appear in `%APPDATA%\VintagestoryData\Logs\client-chat.log`. Battle CSVs go to the same Logs folder (`/recruits battlelog on|off`, needs `"DebugCommands": true` in `ModConfig/lotrnpcs-factions.json`).
 
 ## Rules from the owner
+- Never launch, restart, focus or drive the game (scripts or computer use) unless the owner says in the session that the PC is free: they game on it (2026-12-12, "I need it to not do that while im gaming"). Build, commit and list the checks instead.
 - Never send Escape to the game: computer use treats it as the stop key and the turn ends. Close menus with R, number keys (8 = Goodbye) or by clicking buttons.
 - The owner pre-authorizes routine work: code edits, builds, commits and pushes to main, in-game test setup (spawning and killing test NPCs, config values, restarts). Do it and report. Ask before publishing a GitHub release, deleting worlds or saves, installing third-party mods, or anything involving accounts or money.
 - Testing commands and debug behaviour go behind `DebugCommands` (`ModCommands.DebugOnly` in src/Recruit.cs), off by default.
