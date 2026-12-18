@@ -22,6 +22,12 @@ The owner's `%APPDATA%\VintagestoryData\ModConfig` files as of 2026-11-13:
 - `lotrnpcs-spawning.json`, `lotrnpcs-client.json`: the mod's other configs.
 - `Synergy.json`: `EntityActivationRangeEnabled` is true (the normal setting). Set it to false only for a battle test, and back afterwards.
 
+## Starting on a new account (2026-12-18)
+- **Source of truth:** this repo. The claude.ai project "Vintage story NPC mod" still holds the old handoff (claude/HANDOFF.md, claude/THREADS.md, lotrnpcs-handoff.zip), which stops at 0.0.97: ignore it.
+- **First message to a new session:** "Continue the LOTR NPC mod. Read CLAUDE.md and docs/notes/resume.md in the repo." Paste the same line into the project's instructions so every chat starts there.
+- **Building:** a claude.ai cloud machine may be unable to download the .NET SDK (seen on the newest account). Then install the .NET 10 SDK on the Windows PC from Microsoft's site and link `Documents\GitHub\LOTR-NPC-MOD` to the chat in the Claude desktop app (+ menu, Add folder), so builds run on the PC against the real game files. Computer use also works but is slow; don't use it for building.
+- **GitHub:** link GitHub at claude.ai Settings > Connectors, then attach `emperorcharizard/LOTR-NPC-MOD` with push access.
+
 ## Permissions the next account needs
 Claude Code doesn't let Claude write its own permission files, so the owner sets these:
 
