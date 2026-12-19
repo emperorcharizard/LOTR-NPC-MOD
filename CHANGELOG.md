@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.49 (2026-12-19)
+- With the Rhun armor mod: our mod patches the four Rhun helmet shapes to remove the leftover editor elements (a see-through reference body and empty arm markers) that made the game log "did not define a step parent element ... Will not be visible" each time an Easterling or Variag in a Rhun helmet was drawn. The helmets themselves attach to the head as before.
+- Hobbits no longer get white-grey (wheat) hair or brows; the other hair colours are unchanged.
+
 ## 1.0.48 (2026-12-19)
 - Followers standing beside the near end of a narrow bridge (diagonally next to it) step round the corner and cross, instead of standing there. They still never walk off a drop deeper than 4 blocks.
 - Followers in a formation other than Loose (Line and the rest) spread their first blows over the enemies, one each where they can, instead of most of them hitting the same enemy. One hit by an enemy still fights back, and MaxAttackersPerTarget still applies.

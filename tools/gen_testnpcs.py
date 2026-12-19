@@ -1385,6 +1385,8 @@ PORTRAITS = {}
 # lotrnpcs:presetskinmodel; the looks menu offers only these).
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "races.json"), encoding="utf-8") as f:
     RACES = json.load(f)
+# 1.0.49 (owner): no white-grey "wheat" hair on hobbits.
+assert "wheat" not in RACES["hobbit"]["parts"]["haircolor"] + RACES["hobbit"]["parts"]["brows"], "races.json: hobbit wheat hair"
 
 for code, name, race_code, skin_texture, gear in TEST_NPCS:
     # 1.0.7: a list of races gives the type several models, one picked at random per NPC (a race listed twice is
@@ -1986,7 +1988,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.48",
+        "version": "1.0.49",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

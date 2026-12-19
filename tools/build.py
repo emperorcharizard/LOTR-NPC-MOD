@@ -84,6 +84,43 @@ def check_sound_refs(assets):
     print(f"sounds: {count} references checked")
 
 
+def check_rhun_stepparents(patches):
+    """1.0.49: every Rhun armor piece our NPCs wear (tools/data/armor.json), once our patches/rhun-stepparent.json is
+    applied, must hang every top-level element on a step parent that exists in LRC's body (no "Will not be visible").
+    Reads the Rhun mod from the game's Mods folder; without it (CI) only the patch file's targets are checked."""
+    import glob
+    import re
+    from angmar_stepparent_patch import lenient
+    armor = open(os.path.join(ROOT, "tools", "data", "armor.json"), encoding="utf-8-sig").read()
+    constructs = {(m.group(1), m.group(2)) for m in re.finditer(r'"rhun:armor-(head|body|legs)-[a-z]+-([a-z]+)-', armor)}
+    ops = json.load(open(os.path.join(patches, "rhun-stepparent.json"), encoding="utf-8"))
+    shape_of = lambda part, c: f"assets/rhun/shapes/entity/humanoid/seraph/rhun/armor/{part}/{c}/{c}.json"
+    for op in ops:
+        assert op["file"].removeprefix("rhun:") in {shape_of(*pc).removeprefix("assets/rhun/") for pc in constructs}, op["file"]
+    zips = glob.glob(os.path.join(os.environ.get("APPDATA", ""), "VintagestoryData", "Mods", "rhun*.zip"))
+    if not zips:
+        print(f"rhun: mod not installed, {len(ops)} patch targets checked against {len(constructs)} pieces")
+        return
+    def names(els):
+        for e in els or []:
+            yield e["name"].lower()
+            yield from names(e.get("children"))
+    body = set(names(lenient(open(os.path.join(LRC, "assets", "lrc", "shapes", "entity", "humanoid", "seraph-faceless.json"),
+                                  encoding="utf-8-sig").read())["elements"]))
+    with zipfile.ZipFile(sorted(zips)[-1]) as z:
+        for part, c in sorted(constructs):
+            path = shape_of(part, c)
+            shape = lenient(z.read(path).decode("utf-8-sig"))
+            for op in ops:
+                if op["file"] == "rhun:" + path.removeprefix("assets/rhun/"):
+                    assert op["op"] == "remove" and re.fullmatch(r"/elements/\d+", op["path"]), op
+                    del shape["elements"][int(op["path"].split("/")[-1])]
+            for e in shape["elements"]:
+                if (e.get("stepParentName") or "").lower() not in body:
+                    sys.exit(f"rhun {part} {c}: element {e['name']} has step parent {e.get('stepParentName')!r}, not in LRC's body")
+    print(f"rhun: {len(constructs)} armor pieces hang on LRC's body ({len(ops)} patches)")
+
+
 def packed(path):
     """JSON goes into the zip as generated (indented), so people reading or patching the mod's files can find their
     way; zip compression makes the indentation nearly free."""
@@ -113,6 +150,7 @@ def main():
     # The orc models and the patch adding our weapon animations to LRC's bodies; checks tools/data/races.json.
     run([sys.executable, os.path.join(ROOT, "tools", "lrc_models.py"), os.path.join(LRC, "assets", "lrc"), os.path.join(GEN, "assets", "lotrnpcs")])
     check_lrc_refs(os.path.join(GEN, "assets", "lotrnpcs"))
+    check_rhun_stepparents(os.path.join(GEN, "assets", "lotrnpcs", "patches"))
     entities = os.path.join(GEN, "assets", "lotrnpcs", "entities")
 
     fac = os.path.join(ROOT, "tools", "tests", "factions")

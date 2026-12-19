@@ -1152,3 +1152,14 @@ Install `lotrnpcs_1.0.48-test.zip` (already in Mods; remove any other lotrnpcs z
 - [ ] 205.3 (202.5 re-run) Line, 4 followers (a recruit and 3 warriors, no captain) v 3 Gondor recruits (`/entity spawn lotrnpcs:test-gondor-recruit 3`, about 15 blocks in front of the band, on open flat ground). Expect in the battle log: each of the 3 enemies takes a first blow from one of yours (the 4th follower's first blow on any of them, so one enemy has two); 1.0.46: three first blows on one enemy, none on another. A follower hit by an enemy fights that enemy back (its next blows go to whoever hit it).
 - [ ] 205.4 Loose still spreads (202.4 re-run): Loose, 4 followers v 4 Gondor recruits: 4 different enemies take the first blows.
 - [ ] 205.5 No new [Error] lines naming lotrnpcs in client-main.log and server-main.log
+
+## 206. Rhun helmets on the LRC body, hobbit hair (1.0.49)
+Install `lotrnpcs_1.0.49-test.zip` (remove the 1.0.48 zip; not installed by Claude, the game was running); restart fully. DebugCommands on. Daylight, flat ground. Stand about 4 blocks away, square in front of the NPC, camera at head height (crouch or stand a block lower if needed). Screenshots to docs/handover/screenshots/ named `1049-<check>-<who>.png`. Kill test NPCs with explicit types and a range afterwards.
+- [ ] 206.1 Easterling recruit, Rhun medium helmet (`rhunhelmetmedium`): `/entity spawn lotrnpcs:test-easterling-recruit 5`. Expect a mail helmet with a nose guard covering the top of the head, no hair through it. Screenshot from the front.
+- [ ] 206.2 Easterling warrior, Rhun heavy helmet (`rhunhelmetheavy`, horns and veil): `/entity spawn lotrnpcs:test-easterling-warrior 5`. Front and one side view.
+- [ ] 206.3 Easterling captain, Rhun heavier helmet (`rhunhelmetheavier`, horns, jaw guard, veil): `/entity spawn lotrnpcs:test-easterling-captain 5`. Front and one side view.
+- [ ] 206.4 Variag warrior, Variag helmet (`variaghelmetmedium`, helmet and coif): `/entity spawn lotrnpcs:test-variag-warrior 5`. Front view (202.8 re-run).
+- [ ] 206.5 If any of 206.1-206.4 shows bare-headed: open the NPC's looks/gear (or `/entity` inspect) to confirm it wears the helmet item, screenshot it, and copy the client-main.log lines naming that helmet. (Offline the helmet piece attaches to LRC's Head in all four; the 1.0.48 warnings were about leftover editor elements, not the helmet.)
+- [ ] 206.6 Hobbits' hair: `/entity spawn lotrnpcs:test-hobbit 5` twice (10 hobbits). Expect brown, russet or black hair only, no white-grey (wheat) hair or brows. One group screenshot.
+- [ ] 206.7 client-main.log: after the spawns above, no "did not define a step parent element" warning naming rhun (`findstr /c:"did not define" client-main.log`), and no new "requires step parent element" lines naming rhun.
+- [ ] 206.8 No new [Error] lines naming lotrnpcs or rhun in client-main.log and server-main.log.

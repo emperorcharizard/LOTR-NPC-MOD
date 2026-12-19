@@ -179,8 +179,8 @@
         "afro", "messy", "messy2", "short", "layered", "classic", "combed", "mediumlength-bangs"
       ],
 
-      "haircolor": ["liver", "cordovan", "rosewood", "russet", "wheat", "eerieblack"],
-      "brows": ["liver", "cordovan", "rosewood", "russet", "wheat", "eerieblack"]
+      "haircolor": ["liver", "cordovan", "rosewood", "russet", "eerieblack"],
+      "brows": ["liver", "cordovan", "rosewood", "russet", "eerieblack"]
     }
   },
 

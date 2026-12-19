@@ -1,0 +1,57 @@
+[
+  {
+    "op": "remove",
+    "path": "/elements/1",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetheavier/rhunhelmetheavier.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/1",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetheavy/rhunhelmetheavy.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/5",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetmedium/rhunhelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/4",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetmedium/rhunhelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/3",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetmedium/rhunhelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/2",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetmedium/rhunhelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/1",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/rhunhelmetmedium/rhunhelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  },
+
+  {
+    "op": "remove",
+    "path": "/elements/0",
+    "file": "rhun:shapes/entity/humanoid/seraph/rhun/armor/head/variaghelmetmedium/variaghelmetmedium.json",
+    "dependsOn": [{"modid": "rhun"}]
+  }
+]
