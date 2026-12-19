@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.38 (2026-12-18)
+- Archers with a wall between them and their enemy now shoot. An archer that had never walked since it appeared couldn't turn (the game sets an NPC's turn speed only when it first walks), so it drew, never faced its target and never loosed. It now turns at the game's usual speed. Lobs over walls (1.0.37) work as intended.
+
 ## 1.0.33 (2026-12-09)
 Owner: weapons of a kind should be sized alike.
 - **One-handed swords:** all about 1.45 blocks. The Haradrim curved sword, Misty Mountains sword and Easterling scimitar are bigger (they were 1.28); the Morgul blade is a little shorter (1.55, was 1.68).

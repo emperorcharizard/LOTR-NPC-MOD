@@ -1061,6 +1061,7 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 195.3 `/recruits bench 200` on real terrain: server ticks no worse than on 1.0.35 (note both numbers)
 
 ## 196. Arcing archer shots (1.0.37)
-- [ ] 196.1 An archer with a low wall or a hill between it and an enemy 8+ blocks away lobs arrows over it (steep, high arc) and hits now and then; it no longer just stands idle
+- [ ] 196.1 An archer with a low wall or a hill between it and an enemy 8+ blocks away lobs arrows over it (steep, high arc) and hits now and then; it no longer just stands idle. 1.0.38 re-run (failed on 1.0.37, 2026-12-18): 2 v 2 archers 20-22 blocks apart (within 24), a wall 13 long and 3 high between, spawned fresh with no walking first; each archer with a target turns to it and looses within about 2 s (battle log: shots, not FactionShoot idle rows)
 - [ ] 196.2 Open-ground shots still fly the flat low arc as before; close targets (under 8 blocks) behind cover are not lobbed at
 - [ ] 196.3 No arrows lobbed into a ceiling indoors or under trees (the curve is traced before shooting)
+- [ ] 196.4 (1.0.38) An archer spawned facing away from an enemy in open ground at 16-20 blocks (inside the stand-off, so it never walks) turns and shoots; the open-ground bench still gives about the same shot counts as 1.0.37 (277/276)

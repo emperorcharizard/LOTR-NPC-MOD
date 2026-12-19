@@ -1869,6 +1869,39 @@ public static class Program {
             }
             Check(lobsOk, "1.0.37: the lob solves a steep arc through the same target, rising well above both ends");
             Check(!Archery.SolveArc(from, new Vec3d(500, 65, 0), 28, 0.75 * Vintagestory.API.Config.GlobalConstants.GravityPerSecond, out _), "...and says when a target is out of reach");
+            // 1.0.38 (check 196.1, in game 2026-12-18): two archers 21 blocks apart with a wall 13 long and 3 high between.
+            {
+                double g = 0.75 * Vintagestory.API.Config.GlobalConstants.GravityPerSecond;
+                // Wall: x 10 to 11, ground at y 64 so its top is 67, z -6.5 to 6.5.
+                System.Func<Vec3d, Vec3d, bool> wallClear = (a, b) =>
+                {
+                    for (int i = 0; i <= 400; i++)
+                    {
+                        double t = i / 400.0, x = a.X + (b.X - a.X) * t, y = a.Y + (b.Y - a.Y) * t, z = a.Z + (b.Z - a.Z) * t;
+                        if (x >= 10 && x <= 11 && y >= 64 && y <= 67 && z >= -6.5 && z <= 6.5) return false;
+                    }
+                    return true;
+                };
+                var eye = new Vec3d(0.4, 65.3, 0.5); var chest = new Vec3d(21, 65.1, 0.5);
+                Check(!wallClear(eye, chest) && Archery.SolveArc(eye, chest, 28, g, out Vec3d lobV, high: true)
+                    && Archery.ArcClear(eye, chest, lobV, g, AiTaskFactionShoot.LobSegments, wallClear),
+                    "1.0.38: over a wall 3 high the straight line is blocked and the lob's curve is clear (the shot is possible)");
+                // The goblin stood in FactionShoot and never loosed: it had never walked, so the traverser's turn speed
+                // was 0 and it never faced its target. Facing away (180 degrees), it must face within 20 degrees
+                // before the draw ends (1100 ms, 20 ms ticks).
+                bool Faces(float rate)
+                {
+                    float yaw = (float)Math.PI, desired = 0;
+                    for (int ms = 0; ms <= 1100; ms += 20)
+                    {
+                        float dist = GameMath.AngleRadDistance(yaw, desired), turn = rate * 0.02f * Vintagestory.API.Config.GlobalConstants.OverallSpeedMultiplier;
+                        yaw = (yaw + GameMath.Clamp(dist, -turn, turn)) % GameMath.TWOPI;
+                    }
+                    return Math.Abs(GameMath.AngleRadDistance(yaw, desired)) < 20 * GameMath.DEG2RAD;
+                }
+                Check(!Faces(0) && Faces(Archery.TurnRadPerSec(0)) && Archery.TurnRadPerSec(5) == 5,
+                    "1.0.38: an archer that never walked (turn speed 0) still turns to its target before the draw ends");
+            }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");
             var shotFrom = new Vec3d(0, 66, 0); var shotTo = new Vec3d(10, 66, 0);

@@ -74,21 +74,32 @@ namespace LotrNpcs
         /// <summary>Nothing solid along the flight from start to target at this launch velocity (as SolveArc gives it,
         /// blocks per tick), traced as segments straight lines along the curve.</summary>
         public static bool ArcClear(IWorldAccessor world, IWorldIntersectionSupplier blocks, Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments)
+            => ArcClear(start, target, velocity, gravityPerSecond2, segments, (a, b) => Sight.Clear(world, blocks, a, b));
+
+        /// <summary>ArcClear with the straight-line check given (the tests pass a wall).</summary>
+        public static bool ArcClear(Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments, System.Func<Vec3d, Vec3d, bool> clear)
         {
             double g = gravityPerSecond2 / 60.0, dx = target.X - start.X, dz = target.Z - start.Z;
             double hv = Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
-            if (hv < 1e-9) return Sight.Clear(world, blocks, start, target);
+            if (hv < 1e-9) return clear(start, target);
             double flight = Math.Sqrt(dx * dx + dz * dz) / hv;
             Vec3d prev = start;
             for (int i = 1; i <= segments; i++)
             {
                 double t = flight * i / segments;
                 Vec3d p = i == segments ? target : new Vec3d(start.X + velocity.X * t, start.Y + velocity.Y * t - 0.5 * g * t * t, start.Z + velocity.Z * t);
-                if (!Sight.Clear(world, blocks, prev, p)) return false;
+                if (!clear(prev, p)) return false;
                 prev = p;
             }
             return true;
         }
+
+        /// <summary>1.0.38 (check 196.1): the shoot task's turn speed. It borrows the path traverser's, but vanilla sets
+        /// that only when the NPC starts walking (WaypointsTraverser.BeginGo), so an archer that saw its target behind a
+        /// wall before it ever walked (wander is off in a fight) had 0, never faced the target and never loosed.
+        /// Then vanilla's default (250 to 450 degrees, mid-way, times its 0.87266463 scale) is used.</summary>
+        public const float DefaultTurnRadPerSec = 350 * 0.87266463f;
+        public static float TurnRadPerSec(float traverser) => traverser > 0 ? traverser : DefaultTurnRadPerSec;
 
         /// <summary>Turns a velocity by random small angles (degrees), keeping its speed.</summary>
         public static Vec3d Scatter(Vec3d v, double yawDeg, double pitchDeg)
@@ -287,7 +298,7 @@ namespace LotrNpcs
             long now = entity.World.ElapsedMilliseconds;
             member?.MarkFighting(now);
             shotAtMs = 0;
-            curTurnRadPerSec = entity.GetBehavior<EntityBehaviorTaskAI>().PathTraverser.curTurnRadPerSec;
+            curTurnRadPerSec = Archery.TurnRadPerSec(entity.GetBehavior<EntityBehaviorTaskAI>().PathTraverser.curTurnRadPerSec);
             if (retreating)
             {
                 Vec3d spot = RetreatSpot(targetEntity);
