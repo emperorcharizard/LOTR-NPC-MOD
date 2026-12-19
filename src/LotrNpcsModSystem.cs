@@ -453,7 +453,7 @@ namespace LotrNpcs
         // An enemy NPC that already has its share of attackers is left to them (battle spacing), and so is one others
         // fight while this NPC has its own pick (1.0.45).
         bool Crowded(Entity e) => factions.Spacing.Crowded(entity.EntityId, e.EntityId, e is EntityPlayer, entity.World.ElapsedMilliseconds)
-            || (!(e is EntityPlayer) && factions.Spacing.LeaveToOthers(entity.EntityId, e.EntityId, entity.World.ElapsedMilliseconds));
+            || (!(e is EntityPlayer) && factions.Lines.LeaveToOthers(factions.Spacing, entity, e.EntityId, entity.World.ElapsedMilliseconds));
 
         /// <summary>Whether this NPC's hits on target skip its hurt window (config NpcHitsIgnoreHurtWindow; never on
         /// players).</summary>

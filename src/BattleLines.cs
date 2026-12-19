@@ -182,6 +182,16 @@ namespace LotrNpcs
             return n;
         }
 
+        /// <summary>1.0.50: BattleSpacing.LeaveToOthers with the line's pairing. Line members waiting in their slots hold
+        /// no claim, so at contact a hurt teammate's call (OnTeamHurt) and the melee task's nearest-in-reach pick sent the
+        /// whole front onto the first enemy that struck (check 205.3). A member's live line target is now its pick.</summary>
+        public bool LeaveToOthers(BattleSpacing spacing, Entity npc, long target, long now)
+        {
+            long mine = lineOf.ContainsKey(npc.EntityId) ? TargetOf(npc.EntityId) : 0;
+            if (mine != 0 && npc.World != null && npc.World.GetEntityById(mine)?.Alive != true) mine = 0; // no world: test entities
+            return spacing.LeaveToOthers(npc.EntityId, target, now, mine, OthersOn(npc, target), lineOf.ContainsKey(target) ? TargetOf(target) : 0);
+        }
+
         int On(BattleLine line, long target, long except = 0)
         {
             int n = 0;

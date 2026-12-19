@@ -3548,6 +3548,39 @@ public static class Program {
             bool strikeBack = ls.OthersOn(band[3], gondor[0].EntityId) > 0 && Free(band[3], gondor[0], true) && !sp.LeaveToOthers(band[3].EntityId, gondor[0].EntityId, t);
             Check(oldSearch.Count(x => x == gondor[0].EntityId) >= 3 && oldRally.All(x => x == gondor[0].EntityId) && EachGetsOne(newSearch) && EachGetsOne(newRally) && strikeBack,
                 "1.0.48 (202.5): Line, 4 followers v 3 Gondor recruits: 1.0.47's search put " + oldSearch.Count(x => x == gondor[0].EntityId) + " and its rally all 4 on the nearest enemy; 1.0.48 counts line members waiting in their slots, so the search and the rally give each enemy one of ours first (within MaxAttackersPerTarget); striking back is unchanged");
+
+            // 205.3 (LOTR Test on 1.0.48): the same band spreads while forming, then at contact all go to one. Waiting in
+            // their slots the members hold no claim, so 1.0.45's LeaveToOthers never held them: (a) the melee task struck
+            // the nearest enemy in reach, (b) a hurt teammate's call (OnTeamHurt -> seekEntity) sent all after its
+            // attacker. 1.0.50 counts the line's pairing in LeaveToOthers.
+            long[] formed = Search(true);
+            bool Strikes(Entity f, Entity g, bool newRule) => !sp.Crowded(f.EntityId, g.EntityId, false, t)
+                && !(newRule ? ls.LeaveToOthers(sp, f, g.EntityId, t) : sp.LeaveToOthers(f.EntityId, g.EntityId, t));
+            long[] Blows(bool newRule) => band.Select(f => Nearest(f).First(g => Strikes(f, g, newRule)).EntityId).ToArray();
+            long[] MeleeAtContact(bool newRule) { sp = new BattleSpacing(); return Blows(newRule); }
+            long[] TeamHurt(bool newRule)
+            {
+                sp = new BattleSpacing();
+                Entity h = gondor[2], victim = band.First(f => ls.TargetOf(f.EntityId) == h.EntityId);
+                sp.Swing(h.EntityId, victim.EntityId, 0, t);
+                // Every member hears the call; one that takes it chases the attacker, the rest their own line pick.
+                var chase = band.Select(f => Strikes(f, h, newRule) ? h.EntityId : ls.TargetOf(f.EntityId)).ToArray();
+                return chase; // each strikes what it chased: the one it stands at
+            }
+            long[] oldMelee = MeleeAtContact(false), newMelee = MeleeAtContact(true), oldHurt = TeamHurt(false), newHurt = TeamHurt(true);
+            // Strike-back wins over the pairing: hit by an enemy it isn't paired with (claimed by the blow, or that
+            // enemy's line target without a claim), a member turns on it; a teammate paired elsewhere doesn't.
+            sp = new BattleSpacing();
+            Entity hitter = gondor[1], struck = band.First(f => ls.TargetOf(f.EntityId) != hitter.EntityId), pairedMate = band.First(f => f != struck && ls.TargetOf(f.EntityId) != hitter.EntityId);
+            sp.Swing(hitter.EntityId, struck.EntityId, 0, t);
+            bool backByClaim = Strikes(struck, hitter, true) && !Strikes(pairedMate, hitter, true);
+            sp = new BattleSpacing();
+            ls.Join(hitter, struck, t);
+            bool backByLine = Strikes(struck, hitter, true) && !Strikes(pairedMate, hitter, true);
+            ls.Forget(hitter.EntityId);
+            Check(EachGetsOne(formed) && oldMelee.All(x => x == gondor[0].EntityId) && oldHurt.All(x => x == gondor[2].EntityId)
+                && newMelee.SequenceEqual(formed) && newHurt.SequenceEqual(formed) && EachGetsOne(newHurt) && backByClaim && backByLine,
+                "1.0.50 (205.3): Line, 4 v 3, spread while forming; at contact 1.0.49's melee pick put all 4 first blows on the nearest enemy and a hurt teammate's call all 4 on its attacker; 1.0.50 keeps each on its line pick (each enemy gets one), and a member hit by another enemy still strikes back");
         }
 
         Console.WriteLine(fails == 0 ? "ALL PASSED" : fails + " FAILED");

@@ -154,10 +154,15 @@ namespace LotrNpcs
         /// on another target (its own pick), someone else is on this one, and this one isn't after it. The melee task
         /// struck whichever enemy was nearest in reach and a hurt teammate's call sent every recruit to the attacker,
         /// so a group's first blows all fell on one enemy (check 85.2).</summary>
-        public bool LeaveToOthers(long attacker, long target, long now)
+        /// 1.0.50: the battle line's pairing counts too (BattleLineSystem.LeaveToOthers passes it): lineMine is the
+        /// attacker's line target (its pick when it holds no claim), lineOthers the other line members after this target,
+        /// lineTargetOfTarget the target's own line target (after the attacker: strike-back).
+        public bool LeaveToOthers(long attacker, long target, long now, long lineMine = 0, int lineOthers = 0, long lineTargetOfTarget = 0)
         {
             long mine = TargetOf(attacker, now);
-            return mine != 0 && mine != target && OthersOn(attacker, target, now) > 0 && TargetOf(target, now) != attacker;
+            if (mine == 0) mine = lineMine;
+            return mine != 0 && mine != target && OthersOn(attacker, target, now) + lineOthers > 0
+                && TargetOf(target, now) != attacker && lineTargetOfTarget != attacker;
         }
 
         /// <summary>Claims a target (or renews the claim), dropping the attacker's claim on any other target.</summary>

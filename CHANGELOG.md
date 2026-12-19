@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.50 (2026-12-19)
+- Followers in a Line (and the other formations but Loose) keep their spread at contact: each one's first blow goes to the enemy it was paired with while forming, instead of the whole front turning onto the first enemy that struck one of them or onto the nearest enemy in reach. One hit by a different enemy still fights that enemy back, and one whose enemy died or has MaxAttackersPerTarget attackers still finds another.
+- Archers are unchanged.
+
 ## 1.0.49 (2026-12-19)
 - With the Rhun armor mod: our mod patches the four Rhun helmet shapes to remove the leftover editor elements (a see-through reference body and empty arm markers) that made the game log "did not define a step parent element ... Will not be visible" each time an Easterling or Variag in a Rhun helmet was drawn. The helmets themselves attach to the head as before.
 - Hobbits no longer get white-grey (wheat) hair or brows; the other hair colours are unchanged.
