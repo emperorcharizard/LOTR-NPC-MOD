@@ -303,7 +303,7 @@ namespace LotrNpcs
             // blow (Riders.MissesPass): such a blow would only fall at a horse galloping away. It looks again
             // shortly. A rider standing, riding into it or charging through it is swung at.
             if ((entity as EntityAgent)?.MountedOn == null && targetEntity is EntityAgent rider && rider.MountedOn?.Entity is Entity horse
-                && Riders.MissesPass(rider.Pos.X - entity.Pos.X, rider.Pos.Z - entity.Pos.Z, horse.Pos.Motion.X, horse.Pos.Motion.Z, damagePlayerAtMs, minDist + Riders.RiderHalfWidth))
+                && Riders.MissesPass(rider.Pos.X - entity.Pos.X, rider.Pos.Z - entity.Pos.Z, horse.Pos.Motion.X, horse.Pos.Motion.Z, damagePlayerAtMs, minDist + entity.SelectionBox.XSize / 2 + Riders.RiderHalfWidth))
             {
                 lastCheckOrAttackMs = entity.World.ElapsedMilliseconds - attackDurationMs + TurnRetryMs * 2;
                 targetEntity = null;
@@ -466,13 +466,32 @@ namespace LotrNpcs
             Entity t = targetEntity;
             long now = entity.World.ElapsedMilliseconds;
             Cuboidd box = t.SelectionBox.ToDouble().Translate(t.Pos.X, t.Pos.Y, t.Pos.Z);
-            Vec3d reachPos = entity.Pos.XYZ.Add(0, entity.SelectionBox.Y2 / 2, 0).Ahead(entity.SelectionBox.XSize / 2, 0, entity.Pos.Yaw);
+            Vec3d reachPos = ReachPoint(entity.Pos.XYZ, entity.SelectionBox.Y2, entity.SelectionBox.XSize, entity.Pos.Yaw);
             Entity mover = (t as EntityAgent)?.MountedOn?.Entity ?? t;
             double spd = Math.Sqrt(mover.Pos.Motion.X * mover.Pos.Motion.X + mover.Pos.Motion.Z * mover.Pos.Motion.Z) * 60;
             double off = GameMath.AngleRadDistance(entity.Pos.Yaw, (float)Math.Atan2(t.Pos.X - entity.Pos.X, t.Pos.Z - entity.Pos.Z)) * GameMath.RAD2DEG;
             return string.Format(System.Globalization.CultureInfo.InvariantCulture, "ms={0} swing={1} d={2:0.00}/{3:0.00} v={4:0.00}/{5:0.00} spd={6:0.0} yaw={7:0} mounted={8}",
                 now - startedMs, swingStartedMs > 0 ? now - swingStartedMs : -1, box.ShortestDistanceFrom(reachPos), minDist,
                 Math.Abs(box.ShortestVerticalDistanceFrom(reachPos.Y)), minVerDist, spd, off, mover != t ? 1 : 0);
+        }
+
+        /// <summary>1.0.42: where a blow reaches from, mid-height on the front of the body (vanilla used Vec3d.Ahead,
+        /// which put it half a body behind).</summary>
+        public static Vec3d ReachPoint(Vec3d feet, float boxHeight, float boxWidth, float yaw) => Sight.Forward(feet.AddCopy(0, boxHeight / 2, 0), boxWidth / 2, yaw);
+
+        /// <summary>Vanilla's contact rule: the target's box under minDist from the reach point and under minVerDist
+        /// above or below it.</summary>
+        public static bool InReach(Cuboidd targetBox, Vec3d reach, float minDist, float minVerDist)
+            => targetBox.ShortestDistanceFrom(reach) < minDist && Math.Abs(targetBox.ShortestVerticalDistanceFrom(reach.Y)) < minVerDist;
+
+        // Vanilla's distance check measured from the backward point; ours goes first, then base with no limit does
+        // only vanilla's line-of-sight traces.
+        protected override bool hasDirectContact(Entity target, float minDist, float minVerDist)
+        {
+            if (target == null || target.Pos.Dimension != entity.Pos.Dimension) return false;
+            Cuboidd box = target.SelectionBox.ToDouble().Translate(target.Pos.X, target.Pos.Y, target.Pos.Z);
+            if (!InReach(box, ReachPoint(entity.Pos.XYZ, entity.SelectionBox.Y2, entity.SelectionBox.XSize, entity.Pos.Yaw), minDist, minVerDist)) return false;
+            return base.hasDirectContact(target, float.MaxValue, float.MaxValue);
         }
 
         protected override void attackTarget()

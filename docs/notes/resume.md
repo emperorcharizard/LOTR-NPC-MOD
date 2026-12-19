@@ -3,6 +3,8 @@ name: resume
 description: Where the lotrnpcs work stands and what's next; read first, update before stopping
 ---
 
+# Update 2026-12-19: 1.0.42 on main and in Mods (game not running, not launched; 1.0.41 zip removed; no release). Melee reach measured from the front of the body: vanilla hasDirectContact used Vec3d.Ahead, which points backward, so blows reached from half a body behind; now Sight.Forward + an override (AiTaskChestMeleeAttack.ReachPoint/InReach). Reach +0.6 block toward the target, not retuned. Details in lotrnpcs-0113.md 1.0.42. Next: checklist 199 (bench on 1.0.41 and 1.0.42, 9 v 9, rider fights), then 198, 197 and the 1.0.39 re-runs, when the owner says the PC is free. Ask before `--publish`.
+
 # Update 2026-12-19: 1.0.41 on main and in Mods (game not running, not launched; no release). Riders never camp (a wild rider is seated 1.5 s after spawning and camp started in that window; Riders.IsRiding), archers hold fire with no clear shot (Shoot spawned the arrow 0.4 behind the eye while the check judged from 0.4 in front, then fell back to a flat shot; Archery.ShotStart/PickShot), hire.ps1 `-talkSlot` (default 9). Details in lotrnpcs-0113.md 1.0.41. Next: checklist 198 (re-runs of 194.4 and 196.3), then 197 and the 1.0.39 re-runs, when the owner says the PC is free. Ask before `--publish`.
 
 # Update 2026-12-18: GitHub test release v1.0.40 published (owner approved: "Yes do the release"): https://github.com/emperorcharizard/LOTR-NPC-MOD/releases/tag/v1.0.40, tag on 245c866, asset lotrnpcs_1.0.40-test.zip (1,803,493 bytes), marked Latest like v1.0.8. Offline tests (factions, spawnzones) all passed before publishing. Mods folder not touched. Next is unchanged: checklist 197 and the 1.0.39 re-runs when the owner says the PC is free.

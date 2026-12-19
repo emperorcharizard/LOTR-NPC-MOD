@@ -2039,6 +2039,32 @@ public static class Program {
                 Check(straight && !straightHigh && lobbedOver && lobHigh && !tooClose,
                     "1.0.41: open ground shoots straight; over the wall 4 high with no roof it lobs; a blocked target under 8 blocks gets no shot");
             }
+            {
+                // 1.0.42 melee reach point: humanoid box 0.6 wide, 1.85 high; minDist 2, minVerDist 1 (vanilla defaults).
+                bool front = true;
+                foreach (float yaw in new[] { 0f, 1f, (float)(Math.PI / 2), (float)Math.PI, (float)(-Math.PI / 2), 4f })
+                {
+                    var feet = new Vec3d(10, 65, -4);
+                    var p = AiTaskChestMeleeAttack.ReachPoint(feet, 1.85f, 0.6f, yaw);
+                    var old = feet.AddCopy(0, 0.925, 0).Ahead(0.3, 0f, yaw);
+                    double along = (p.X - feet.X) * Math.Sin(yaw) + (p.Z - feet.Z) * Math.Cos(yaw), oldAlong = (old.X - feet.X) * Math.Sin(yaw) + (old.Z - feet.Z) * Math.Cos(yaw);
+                    front &= Math.Abs(along - 0.3) < 1e-6 && Math.Abs(oldAlong + 0.3) < 1e-6 && Math.Abs(p.Y - 65.925) < 1e-6;
+                }
+                Check(front, "1.0.42: the melee reach point is half a body (0.3) in front of the attacker at six yaws; Vec3d.Ahead put it 0.3 behind");
+                Cuboidd ReachBox(double z, double y = 65) => new Cuboidd(-0.3, y, z - 0.3, 0.3, y + 1.85, z + 0.3);
+                var reach = AiTaskChestMeleeAttack.ReachPoint(new Vec3d(0, 65, 0), 1.85f, 0.6f, 0f);
+                var oldReach = new Vec3d(0, 65.925, 0).Ahead(0.3, 0f, 0f);
+                bool R(Cuboidd b, Vec3d at, float d = 2, float v = 1) => AiTaskChestMeleeAttack.InReach(b, at, d, v);
+                Check(R(ReachBox(2.55), reach) && !R(ReachBox(2.65), reach),
+                    "1.0.42: a target straight ahead is hit just inside minDist from the front of the body (centres 2.55 apart) and not just outside (2.65)");
+                Check(!R(ReachBox(-2.3), reach) && R(ReachBox(-2.3), oldReach) && R(ReachBox(2.3), reach) && !R(ReachBox(2.3), oldReach),
+                    "1.0.42: a target 2.3 behind is out of reach (1.0.41 reached it) and one 2.3 in front is in reach (1.0.41 missed it): reach moved 0.6 forward");
+                // Rider: seat 1 block up (minVerDist 1 + 1), minDist 2 + MountedExtraReach, foot target on the ground.
+                var seat = AiTaskChestMeleeAttack.ReachPoint(new Vec3d(0, 66, 0), 1.85f, 0.6f, 0f);
+                float rd = 2 + Riders.MountedExtraReach, rv = 2;
+                Check(R(ReachBox(3.05), seat, rd, rv) && !R(ReachBox(3.15), seat, rd, rv) && R(ReachBox(Riders.CloseInDistance), seat, rd, rv) && !R(ReachBox(-2.8), seat, rd, rv),
+                    "1.0.42: from the saddle a foot target 3.05 ahead is hit, 3.15 is not, one at CloseInDistance is, one 2.8 behind is not");
+            }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");
             var shotFrom = new Vec3d(0, 66, 0); var shotTo = new Vec3d(10, 66, 0);

@@ -39,6 +39,10 @@ namespace LotrNpcs
             return new Vec3d(p.X + dx / len * step, p.Y, p.Z + dz / len * step);
         }
 
+        /// <summary>1.0.42: the point dist blocks in front of p, level, for an entity facing yaw (an entity faces
+        /// (sin yaw, cos yaw)). The game's Vec3d.Ahead subtracts, so it gives the point behind.</summary>
+        public static Vec3d Forward(Vec3d p, double dist, double yaw) => new Vec3d(p.X + Math.Sin(yaw) * dist, p.Y, p.Z + Math.Cos(yaw) * dist);
+
         /// <summary>Can the looker see the target's chest or eyes? A target well below may also be seen from PeekAhead
         /// blocks toward it (the NPC walks there; the edge guard keeps it from stepping over).</summary>
         public static bool CanSee(Entity looker, Entity target, IWorldIntersectionSupplier blocks)

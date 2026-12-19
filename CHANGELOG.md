@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.42 (2026-12-19)
+- Melee blows reach from the front of the body. They were measured from half a body behind the NPC (the game's "ahead" point goes backward), so soldiers had to close in nose to nose and some blows missed an enemy right in front of them. Every melee NPC, riders too, now reaches about 0.6 block farther toward what it faces; swing speed and blow timing are unchanged.
+
 ## 1.0.41 (2026-12-19)
 - Riders never sit at campfires. A wild rider is put on its mount a moment after it appears, and in that moment it could start camping and then ride to the fire and stand there for up to a minute and a half.
 - Archers with no clear shot hold fire. The arrow used to leave from just behind the archer while the shot was checked from just in front, so at the edge of a roof an archer saw a lob, found it blocked when it came to shoot, and fired flat into the wall instead. The arrow now leaves from where the shot is checked, and an archer only looses when the straight line or the lob is clear from where it stands.
