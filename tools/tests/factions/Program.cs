@@ -1902,6 +1902,77 @@ public static class Program {
                 Check(!Faces(0) && Faces(Archery.TurnRadPerSec(0)) && Archery.TurnRadPerSec(5) == 5,
                     "1.0.38: an archer that never walked (turn speed 0) still turns to its target before the draw ends");
             }
+            // 1.0.39 (check 196.1 on 1.0.38, in game 2026-12-18): lobs over the wall all fell 1-6 blocks past it, short of
+            // archers 10-11 blocks beyond. The arcs ignored air drag. GameFlight steps an arrow exactly as the game's
+            // EntityBehaviorPassivePhysics does (npcarrow.json: airDragFactor 0.25, gravityFactor 0.75): per 1/30 s
+            // physics tick, 10 steps while it flies faster than 0.1 (else 1); each step scales the motion by
+            // AirDragValue^(33 dt), takes gravity * dt off Motion.Y, then moves by motion * 60 dt. It returns the closest
+            // it came to the target and whether it ever passed through the wall.
+            {
+                double g = 0.75 * Vintagestory.API.Config.GlobalConstants.GravityPerSecond, drag = Archery.DragPerTick(0.25);
+                double airDrag = 1 - (1 - Vintagestory.API.Config.GlobalConstants.AirDragAlways) * 0.25;
+                bool InWall(double x, double y, double z) => x >= 10 && x <= 11 && y >= 64 && y <= 67 && z >= -6.5 && z <= 6.5;
+                (double closest, bool throughWall) GameFlight(Vec3d start, Vec3d v, Vec3d target)
+                {
+                    double px = start.X, py = start.Y, pz = start.Z, vx = v.X, vy = v.Y, vz = v.Z, best = double.MaxValue;
+                    bool wall = false;
+                    for (int tick = 0; tick < 30 * 8 && py > 40; tick++)
+                    {
+                        int steps = Math.Sqrt(vx * vx + vy * vy + vz * vz) > 0.1 ? 10 : 1;
+                        double dt = 1 / 30.0 / steps;
+                        for (int i = 0; i < steps; i++)
+                        {
+                            double scale = Math.Pow(airDrag, dt * 33);
+                            vx *= scale; vy *= scale; vz *= scale;
+                            vy -= g * dt;
+                            px += vx * 60 * dt; py += vy * 60 * dt; pz += vz * 60 * dt;
+                            wall |= InWall(px, py, pz);
+                            best = Math.Min(best, Math.Sqrt((px - target.X) * (px - target.X) + (py - target.Y) * (py - target.Y) + (pz - target.Z) * (pz - target.Z)));
+                        }
+                    }
+                    return (best, wall);
+                }
+                System.Func<Vec3d, Vec3d, bool> wallClear = (a, b) =>
+                {
+                    for (int i = 0; i <= 400; i++)
+                    {
+                        double t = i / 400.0;
+                        if (InWall(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t)) return false;
+                    }
+                    return true;
+                };
+                var eye = new Vec3d(0.4, 65.3, 0.5); var chest = new Vec3d(21, 65.1, 0.5);
+                Archery.SolveArc(eye, chest, 28, g, out Vec3d oldLob, high: true);
+                var oldFlight = GameFlight(eye, oldLob, chest);
+                bool lobbed = Archery.SolveArc(eye, chest, 28, g, out Vec3d lob, true, drag) && Archery.ArcClear(eye, chest, lob, g, AiTaskFactionShoot.LobSegments, wallClear, drag);
+                var flight = lobbed ? GameFlight(eye, lob, chest) : (closest: double.MaxValue, throughWall: true);
+                Check(oldFlight.closest > 3 && lobbed && flight.closest < 1 && !flight.throughWall,
+                    "1.0.39: a lob from 21 blocks over a wall 3 high lands within 1 block of the target in the game's flight (drag-free aim: off by "
+                    + oldFlight.closest.ToString("0.0") + ", now " + flight.closest.ToString("0.00") + ")");
+                bool lowOk = true;
+                foreach (var target in new[] { new Vec3d(10, 65.1, 3), new Vec3d(18, 65.1, 0), new Vec3d(24, 65.1, 0), new Vec3d(19, 63, -4), new Vec3d(-15, 67.5, 8) })
+                {
+                    if (!Archery.SolveArc(eye, target, 28, g, out Vec3d v, false, drag)) { lowOk = false; continue; }
+                    double miss = GameFlight(eye, v, target).closest;
+                    if (miss > 0.3) { lowOk = false; Console.WriteLine("  low arc with drag misses by " + miss); }
+                }
+                bool dragLobsOk = true;
+                foreach (var target in new[] { new Vec3d(9, 65.1, 2), new Vec3d(16, 65.1, 0), new Vec3d(24, 65.1, 0), new Vec3d(20, 62, -4) })
+                {
+                    if (!Archery.SolveArc(eye, target, 28, g, out Vec3d v, true, drag)) { dragLobsOk = false; continue; }
+                    double miss = GameFlight(eye, v, target).closest;
+                    if (miss > 1) { dragLobsOk = false; Console.WriteLine("  lob with drag misses by " + miss); }
+                }
+                Check(lowOk && dragLobsOk && !Archery.SolveArc(eye, new Vec3d(500, 65, 0), 28, g, out _, false, drag),
+                    "1.0.39: low arcs (within 0.3) and lobs (within 1) from 9 to 24 blocks, up and down hill, hit in the game's flight; out of reach is still out of reach");
+                var arrowPhysics = arrowFile["server"]["behaviors"].First(b => (string)b["code"] == "passivephysics");
+                Check((double)shoot["airDragFactor"] == (double)arrowPhysics["airDragFactor"] && (double)shoot["gravityFactor"] == (double)arrowPhysics["gravityFactor"],
+                    "1.0.39: the archer aims with the arrow's own drag and gravity (npcarrow.json)");
+                // First shot: no initial cooldown (vanilla would start the task on 2-2.8 s), so it is the draw, during
+                // which the archer turns (the 1.0.38 check above: even from facing away).
+                Check((int)shoot["initialMinCoolDown"] == 0 && (int)shoot["initialMaxCoolDown"] == 0 && (int)shoot["drawMs"] <= 1200,
+                    "1.0.39: an archer looses its first arrow about 1.1 s after it has a target (no initial cooldown, draw 1.1 s)");
+            }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");
             var shotFrom = new Vec3d(0, 66, 0); var shotTo = new Vec3d(10, 66, 0);
@@ -2921,6 +2992,18 @@ public static class Program {
                 && lines.Length == 9 && lines[0].StartsWith("ms,event,attacker") && lines[1].StartsWith("500,melee,9101,mordor,recruit,9102,gondor,recruit,3,landed") && lines[4].Contains(",kill,") && lines[5].StartsWith("6600,death,9103,gondor,archer,9101,mordor")
                 && lines[6].StartsWith("6000,idle,9102,gondor,recruit,,,,-1,none") && lines[8].StartsWith("8000,idle,9102") && gondor.IdleBy["none"] == 3 && ltext.Contains("NPC-seconds (none 100%)"),
                 "0.0.109 battle log: counts nothing while off; per faction melee and arrows landed or lost to the hurt window, damage, kills, deaths, turn waits, and seconds a fighting NPC went 5 s without attacking (" + ltext.Replace("\n", " | ") + ")");
+            // 1.0.39: misses are arrow rows too (result missed, landing distance in the damage column).
+            var mlog = new BattleLog();
+            mlog.Start(dir, 1000);
+            mlog.Missed(arch, lorc, 3.4f, 1500);
+            mlog.Attack(arch, lorc, true, 2, BattleLog.Result.Landed, false, 2500);
+            string mtext = mlog.Describe(3000);
+            mlog.Stop();
+            string[] mlines = File.ReadAllLines(mlog.FilePath);
+            var mg = mlog.ByFaction["gondor"];
+            Check(mg.Arrows == 2 && mg.ArrowsMissed == 1 && mg.ArrowsLanded == 1 && mtext.Contains("arrows 1/2 landed (1 missed)")
+                && mlines.Length == 3 && mlines[1].StartsWith("500,arrow,9103,gondor,archer,9101,mordor,recruit,3.4,missed"),
+                "1.0.39 battle log: an arrow that hits nobody is counted and written as a missed arrow row (" + mtext.Replace("\n", " | ") + ")");
             try { Directory.Delete(dir, true); } catch (Exception) { }
         }
 

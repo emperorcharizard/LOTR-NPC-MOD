@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.39 (2026-12-18)
+- Archers' lobs over walls now come down on their target. The aim ignored the air slowing the arrow, which over a lob's long flight made every arrow fall about 5 blocks short. Flat shots are a little more accurate too.
+- Archers loose their first arrow about a second after they have a target (they used to wait 2-3 s first).
+- An archer between shots stays in the fight instead of wandering off, so archers on either side of a wall keep shooting.
+- Battle log (testing): arrows that miss are logged too, with how far from the target they landed.
+
 ## 1.0.38 (2026-12-18)
 - Archers with a wall between them and their enemy now shoot. An archer that had never walked since it appeared couldn't turn (the game sets an NPC's turn speed only when it first walks), so it drew, never faced its target and never loosed. It now turns at the game's usual speed. Lobs over walls (1.0.37) work as intended.
 

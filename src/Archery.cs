@@ -53,8 +53,9 @@ namespace LotrNpcs
         /// without OpenTK. False when the target is out of reach at that speed. high: the steep lob instead (1.0.37),
         /// for shooting over a wall or a hill.
         /// </summary>
-        public static bool SolveArc(Vec3d start, Vec3d target, double speedPerSecond, double gravityPerSecond2, out Vec3d velocity, bool high = false)
+        public static bool SolveArc(Vec3d start, Vec3d target, double speedPerSecond, double gravityPerSecond2, out Vec3d velocity, bool high = false, double dragPerTick = 0)
         {
+            if (dragPerTick > 1e-9) return SolveArcWithDrag(start, target, speedPerSecond, gravityPerSecond2, out velocity, high, dragPerTick);
             velocity = new Vec3d();
             // Per "minute" units as vanilla: speed / 60 per tick, gravity / 60 per tick.
             double speed = speedPerSecond / 60.0;
@@ -71,23 +72,84 @@ namespace LotrNpcs
             return true;
         }
 
+        /// <summary>1.0.39 (check 196.1, lobs fell 5 blocks short): the arrow's air drag per tick (1/60 s) as the game
+        /// applies it. EntityBehaviorPassivePhysics scales the motion by AirDragValue^(33 dt) every step (dt in seconds,
+        /// ten steps per 1/30 s physics tick while it flies fast), AirDragValue = 1 - (1 - AirDragAlways) * airDragFactor;
+        /// gravity takes GravityPerSecond * gravityFactor * dt off Motion.Y each step. The arcs used to ignore the drag,
+        /// which a lob's long flight (2 to 4 s) can't.</summary>
+        public static double DragPerTick(double airDragFactor) => -33.0 / 60.0 * Math.Log(1 - (1 - GlobalConstants.AirDragAlways) * airDragFactor);
+
+        /// <summary>Ticks until a flight with this horizontal speed (blocks per tick) covers horizontal blocks; infinity
+        /// when the drag stops it short.</summary>
+        public static double FlightTicks(double horizontal, double horizontalSpeed, double dragPerTick)
+        {
+            if (dragPerTick < 1e-9) return horizontal / horizontalSpeed;
+            double left = 1 - horizontal * dragPerTick / horizontalSpeed;
+            return left <= 0 ? double.PositiveInfinity : -Math.Log(left) / dragPerTick;
+        }
+
+        /// <summary>Where a flight launched at velocity (blocks per tick) is after ticks, under gravity and drag (the
+        /// closed form of the game's steps).</summary>
+        public static Vec3d FlightPoint(Vec3d start, Vec3d velocity, double gravityPerSecond2, double dragPerTick, double ticks)
+        {
+            double g = gravityPerSecond2 / 60.0;
+            if (dragPerTick < 1e-9) return new Vec3d(start.X + velocity.X * ticks, start.Y + velocity.Y * ticks - 0.5 * g * ticks * ticks, start.Z + velocity.Z * ticks);
+            double f = (1 - Math.Exp(-dragPerTick * ticks)) / dragPerTick;
+            return new Vec3d(start.X + velocity.X * f, start.Y + (velocity.Y + g / dragPerTick) * f - g * ticks / dragPerTick, start.Z + velocity.Z * f);
+        }
+
+        // SolveArc under drag: the height at the target's distance first rises with the pitch, then falls (and the
+        // steepest shots never get there), so find the pitch that reaches highest, then bisect for the low or the high one.
+        static bool SolveArcWithDrag(Vec3d start, Vec3d target, double speedPerSecond, double gravityPerSecond2, out Vec3d velocity, bool high, double drag)
+        {
+            velocity = new Vec3d();
+            double speed = speedPerSecond / 60.0;
+            double dx = target.X - start.X, dy = target.Y - start.Y, dz = target.Z - start.Z;
+            double horizontal = Math.Sqrt(dx * dx + dz * dz);
+            if (horizontal < 1e-6) { velocity.Set(0, Math.Sign(dy) * speed, 0); return true; }
+            double Above(double pitch)
+            {
+                double t = FlightTicks(horizontal, speed * Math.Cos(pitch), drag);
+                return double.IsInfinity(t) ? double.NegativeInfinity : FlightPoint(start, new Vec3d(0, speed * Math.Sin(pitch), 0), gravityPerSecond2, drag, t).Y - target.Y;
+            }
+            const double Steepest = 1.56;
+            double top = 0, best = double.NegativeInfinity;
+            for (double p = -Steepest; p <= Steepest; p += 0.02)
+            {
+                double h = Above(p);
+                if (h > best) { best = h; top = p; }
+            }
+            if (best < 0) return false;
+            // Bisect between the top (at or above the target) and the low or steep end (below it).
+            double lo = high ? top : -Steepest, hi = high ? Steepest : top;
+            if (!high && Above(lo) >= 0) hi = lo;
+            for (int i = 0; i < 50; i++)
+            {
+                double mid = (lo + hi) / 2;
+                if ((Above(mid) >= 0) == high) lo = mid; else hi = mid;
+            }
+            double angle = (lo + hi) / 2, h2 = speed * Math.Cos(angle);
+            velocity.Set(dx / horizontal * h2, speed * Math.Sin(angle), dz / horizontal * h2);
+            return true;
+        }
+
         /// <summary>Nothing solid along the flight from start to target at this launch velocity (as SolveArc gives it,
         /// blocks per tick), traced as segments straight lines along the curve.</summary>
-        public static bool ArcClear(IWorldAccessor world, IWorldIntersectionSupplier blocks, Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments)
-            => ArcClear(start, target, velocity, gravityPerSecond2, segments, (a, b) => Sight.Clear(world, blocks, a, b));
+        public static bool ArcClear(IWorldAccessor world, IWorldIntersectionSupplier blocks, Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments, double dragPerTick = 0)
+            => ArcClear(start, target, velocity, gravityPerSecond2, segments, (a, b) => Sight.Clear(world, blocks, a, b), dragPerTick);
 
         /// <summary>ArcClear with the straight-line check given (the tests pass a wall).</summary>
-        public static bool ArcClear(Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments, System.Func<Vec3d, Vec3d, bool> clear)
+        public static bool ArcClear(Vec3d start, Vec3d target, Vec3d velocity, double gravityPerSecond2, int segments, System.Func<Vec3d, Vec3d, bool> clear, double dragPerTick = 0)
         {
-            double g = gravityPerSecond2 / 60.0, dx = target.X - start.X, dz = target.Z - start.Z;
+            double dx = target.X - start.X, dz = target.Z - start.Z;
             double hv = Math.Sqrt(velocity.X * velocity.X + velocity.Z * velocity.Z);
             if (hv < 1e-9) return clear(start, target);
-            double flight = Math.Sqrt(dx * dx + dz * dz) / hv;
+            double flight = FlightTicks(Math.Sqrt(dx * dx + dz * dz), hv, dragPerTick);
+            if (double.IsInfinity(flight)) return false;
             Vec3d prev = start;
             for (int i = 1; i <= segments; i++)
             {
-                double t = flight * i / segments;
-                Vec3d p = i == segments ? target : new Vec3d(start.X + velocity.X * t, start.Y + velocity.Y * t - 0.5 * g * t * t, start.Z + velocity.Z * t);
+                Vec3d p = i == segments ? target : FlightPoint(start, velocity, gravityPerSecond2, dragPerTick, flight * i / segments);
                 if (!clear(prev, p)) return false;
                 prev = p;
             }
@@ -150,7 +212,7 @@ namespace LotrNpcs
         readonly float range, verticalRange, minRange, damage, dispersionDeg;
         readonly int damageTier, drawMs, releaseMs, searchWaitMs;
         readonly EnumDamageType damageType;
-        readonly double arrowSpeed, gravityFactor;
+        readonly double arrowSpeed, gravityFactor, drag;
         readonly AssetLocation projectileCode, shootSound;
         readonly string releaseAnimation;
         long lastSearchMs;
@@ -188,6 +250,8 @@ namespace LotrNpcs
             searchWaitMs = taskConfig["searchWaitMs"].AsInt(750);
             arrowSpeed = taskConfig["arrowSpeed"].AsDouble(28);
             gravityFactor = taskConfig["gravityFactor"].AsDouble(0.75);
+            // As the arrow's passivephysics (npcarrow.json): the aim flies the curve the game will fly.
+            drag = Archery.DragPerTick(taskConfig["airDragFactor"].AsDouble(0.25));
             dispersionDeg = taskConfig["dispersionDeg"].AsFloat(2.5f);
             projectileCode = new AssetLocation(taskConfig["projectileCode"].AsString("lotrnpcs:npcarrow"));
             string soundCode = taskConfig["shootSound"].AsString("game:sounds/bow-release");
@@ -246,7 +310,7 @@ namespace LotrNpcs
             double dx = to.X - from.X, dz = to.Z - from.Z;
             if (dx * dx + dz * dz < LobMinDistance * LobMinDistance) return false;
             double gravity = gravityFactor * GlobalConstants.GravityPerSecond;
-            return Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d v, high: true) && Archery.ArcClear(entity.World, this, from, to, v, gravity, LobSegments);
+            return Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d v, true, drag) && Archery.ArcClear(entity.World, this, from, to, v, gravity, LobSegments, drag);
         }
 
         /// <summary>In range with a clear shot (an archer that can shoot back at its attacker doesn't
@@ -353,6 +417,11 @@ namespace LotrNpcs
                 return;
             }
             base.FinishExecute(cancelled);
+            // 1.0.39 (check 196.1): still fighting until the next shot can start. The cooldown (2 to 2.8 s) plus a
+            // failed search (searchWaitMs) outlast FightingMs (3 s), and an archer that stopped fighting for a moment
+            // was free to wander off, out of range of an enemy behind a wall it can't walk back to.
+            long nextSearch = cooldownUntilMs + searchWaitMs;
+            if (member != null && !member.Fighting(nextSearch)) member.MarkFighting(nextSearch - EntityBehaviorFactionMember.FightingMs);
             if (releaseAnimation != null) entity.AnimManager?.StopAnimation(releaseAnimation);
             weapon?.Raise();
         }
@@ -375,20 +444,21 @@ namespace LotrNpcs
             bool high = !Sight.Clear(entity.World, this, from, to) && LobClear(from, to);
             // Lead a moving target by its motion over the flight time, as vanilla does (a lob flies longer).
             double flight = from.DistanceTo(to) / arrowSpeed * 60;
-            if (high && Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d lob, high: true))
+            if (Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d first, high, drag))
             {
-                double dx = to.X - from.X, dz = to.Z - from.Z, hv = Math.Sqrt(lob.X * lob.X + lob.Z * lob.Z);
-                if (hv > 1e-9) flight = Math.Sqrt(dx * dx + dz * dz) / hv;
+                double dx = to.X - from.X, dz = to.Z - from.Z, hv = Math.Sqrt(first.X * first.X + first.Z * first.Z);
+                if (hv > 1e-9) flight = Math.Min(flight * 10, Archery.FlightTicks(Math.Sqrt(dx * dx + dz * dz), hv, drag));
             }
             to.Add(target.Pos.Motion.X * flight, 0, target.Pos.Motion.Z * flight);
             double speed = arrowSpeed;
             Vec3d velocity = null;
-            for (int i = 0; i < 10 && !Archery.SolveArc(from, to, speed, gravity, out velocity, high); i++) speed *= 1.1;
+            for (int i = 0; i < 10 && !Archery.SolveArc(from, to, speed, gravity, out velocity, high, drag); i++) speed *= 1.1;
             if (velocity == null || velocity.Length() < 1e-6) return;
             double spread = dispersionDeg;
             velocity = Archery.Scatter(velocity, (entity.World.Rand.NextDouble() * 2 - 1) * spread, (entity.World.Rand.NextDouble() * 2 - 1) * spread);
 
             projectile.FiredBy = entity;
+            if (arrow is EntityNpcArrow npcArrow) npcArrow.AimedAt = target;
             factions?.Log.Attacked(entity, entity.World.ElapsedMilliseconds);
             // The faction's archer damage, varied by DamageSpread, read at each shot (the tier stays).
             FactionConfig config = factions?.Config;
@@ -422,12 +492,25 @@ namespace LotrNpcs
     public class EntityNpcArrow : EntityProjectile
     {
         FactionSystem factions;
+        /// <summary>Who the archer aimed at, for the battle log's misses (server only, not saved).</summary>
+        public Entity AimedAt;
+        bool logged;
 
         public override void Initialize(EntityProperties properties, ICoreAPI api, long InChunkIndex3d)
         {
             base.Initialize(properties, api, InChunkIndex3d);
             factions = api.ModLoader.GetModSystem<FactionSystem>();
             Collectible = false;
+        }
+
+        // 1.0.39: an arrow that comes to rest without hitting anyone is a miss in the battle log, with how far from
+        // the chest it was aimed at it landed.
+        public override void OnGameTick(float dt)
+        {
+            base.OnGameTick(dt);
+            if (logged || !Stuck || EntityHit || AimedAt == null || FiredBy == null || Api?.Side != EnumAppSide.Server) return;
+            logged = true;
+            if (factions?.Log.On == true) factions.Log.Missed(FiredBy, AimedAt, (float)Pos.XYZ.DistanceTo(Archery.Chest(AimedAt)), World.ElapsedMilliseconds);
         }
 
         protected override bool CanHitTarget(Entity target)
@@ -449,6 +532,7 @@ namespace LotrNpcs
             bool alive = target?.Alive == true;
             bool window = target?.IsActivityRunning("invulnerable") == true && !IgnoreInvFrames;
             bool received = Hit(target);
+            logged = true;
             if (factions?.Log.On == true && FiredBy != null && target != null)
                 factions.Log.Attack(FiredBy, target, true, Damage, BattleLog.Classify(received, alive, window), alive && !target.Alive, target.World.ElapsedMilliseconds);
             return received;

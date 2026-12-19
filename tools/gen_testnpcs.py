@@ -1056,7 +1056,10 @@ def nametag(name):
 # stop 16 blocks from a target they can see instead of walking up to it, and step back from enemies within 2 blocks (0.0.74, user, 2026-11-04: "step back when they are within 2 blocks"; was 4).
 ARCHER_TASK = {"code": "lotrnpcs:shootattack", "priority": 2.6, "slot": 0, "range": 24, "verticalRange": 20, "minRange": 2,
                "damage": 3, "damageTier": 8, "damageType": "PiercingAttack", "drawMs": DRAW_MS, "releaseMs": 450,
-               "mincooldown": 2000, "maxcooldown": 2800, "arrowSpeed": 28, "gravityFactor": 0.75, "dispersionDeg": 2.5,
+               "mincooldown": 2000, "maxcooldown": 2800, "arrowSpeed": 28, "gravityFactor": 0.75, "airDragFactor": 0.25, "dispersionDeg": 2.5,
+               # 1.0.39 (check 196): the first shot needn't wait out a between-shots cooldown (vanilla starts every task
+               # on mincooldown-maxcooldown unless told otherwise), so an archer looses about 1.1 s after it has a target.
+               "initialMinCoolDown": 0, "initialMaxCoolDown": 0,
                "projectileCode": "lotrnpcs:npcarrow", "shootSound": "game:sounds/bow-release",
                "animation": "lotrnpcs-bow-draw", "releaseAnimation": "lotrnpcs-bow-release"}
 ARCHER_STAND_OFF = 16
@@ -1969,7 +1972,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.38",
+        "version": "1.0.39",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

@@ -14,7 +14,8 @@ namespace LotrNpcs
     /// Battle log, a testing tool. Off by default; an admin turns it on with /recruits battlelog on (needs
     /// DebugCommands). While on, every melee hit and arrow from a faction NPC, every faction NPC death, and the time
     /// fighting NPCs spend without attacking are counted per faction, and each event is written as a line of a CSV
-    /// file in the game's Logs folder. /recruits battlelog shows the totals. Nothing is kept between restarts.
+    /// file in the game's Logs folder. Arrows that hit nobody are "arrow" rows too, result "missed", with how far from
+    /// the target's chest they landed in the damage column (1.0.39), so arrow rows count the shots. /recruits battlelog shows the totals. Nothing is kept between restarts.
     /// </summary>
     public class BattleLog
     {
@@ -25,7 +26,7 @@ namespace LotrNpcs
         {
             public readonly HashSet<long> Npcs = new HashSet<long>();
             public int Swings, SwingsLanded, SwingsLostWindow, SwingsLostOther, SwingsNoContact, SwingsNoBlow;
-            public int Arrows, ArrowsLanded, ArrowsLostWindow, ArrowsLostOther;
+            public int Arrows, ArrowsLanded, ArrowsLostWindow, ArrowsLostOther, ArrowsMissed;
             public double DamageDealt;
             public int Kills, Deaths, TurnWaits, ChargeHits, BackHits;
             public double IdleSeconds;
@@ -115,6 +116,17 @@ namespace LotrNpcs
             if (result == Result.Landed) t.DamageDealt += damage;
             if (killed) t.Kills++;
             Write(now, arrow ? "arrow" : "melee", attacker, target, damage, result == Result.Landed ? (killed ? "kill" : "landed") : result == Result.LostWindow ? "lostwindow" : result == Result.NoContact ? "nocontact" + (detail == null ? "" : " " + detail) : result == Result.NoBlow ? "noblow" + (detail == null ? "" : " " + detail) : "lost");
+        }
+
+        /// <summary>An arrow came to rest without hitting anyone, landed blocks from the chest it was aimed at.</summary>
+        public void Missed(Entity attacker, Entity target, float landed, long now)
+        {
+            if (!On || attacker == null) return;
+            Totals t = Of(FactionSystem.FactionOf(attacker));
+            t.Npcs.Add(attacker.EntityId);
+            t.Arrows++;
+            t.ArrowsMissed++;
+            Write(now, "arrow", attacker, target, landed, "missed");
         }
 
         /// <summary>An NPC started a swing or loosed an arrow (the idle count restarts).</summary>
@@ -235,6 +247,7 @@ namespace LotrNpcs
                 {
                     sb.Append("; arrows ").Append(t.ArrowsLanded).Append('/').Append(t.Arrows).Append(" landed");
                     if (t.ArrowsLostWindow > 0) sb.Append(" (").Append(t.ArrowsLostWindow).Append(" lost to hurt window)");
+                    if (t.ArrowsMissed > 0) sb.Append(" (").Append(t.ArrowsMissed).Append(" missed)");
                 }
                 sb.Append("; damage ").Append(t.DamageDealt.ToString("0", CultureInfo.InvariantCulture))
                     .Append("; kills ").Append(t.Kills).Append(", deaths ").Append(t.Deaths)
