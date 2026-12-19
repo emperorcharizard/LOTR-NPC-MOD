@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.46 (2026-12-19)
+- NPCs that traded blows and then lost sight of each other (a wall between them) give up about 5 seconds after they last saw or were hit by the other. Before, being hit kept them chasing for 30 seconds, and every blow traded where they met renewed it, so two enemies either side of a wall walked up and down it.
+- Two enemies that meet after chasing round a wall stop and fight there instead of walking on past each other.
+- Archers are unchanged.
+
 ## 1.0.45 (2026-12-19)
 - Guards in the Circle formation each face outward from the centre (before, all faced the way you looked when giving the order). Line, Column, Wedge and Square still face the way you looked.
 - Followers cross narrow bridges over deep drops instead of stopping at the edge beside the bridge. They still never walk off a drop deeper than 4 blocks; a formation place over a drop sends them to you instead.

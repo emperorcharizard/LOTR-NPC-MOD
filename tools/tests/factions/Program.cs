@@ -2111,6 +2111,75 @@ public static class Program {
                     && AiTaskChestMeleeAttack.InReach(MeetBox(0), AiTaskChestMeleeAttack.ReachPoint(new Vec3d(0, 65, 2), 1.85f, 0.6f, (float)Math.PI), 2, 1),
                     "1.0.44: two enemies facing each other 2 blocks apart in the open are each in the other's melee reach");
             }
+            {
+                // 1.0.46 (check 201.3 on 1.0.44, 2026-12-19): LOTR Test's grounded wall: block x 4215, z 1480 to 1520 (41 long),
+                // superflat ground top y 2, so the wall stands from y 3 and NPC feet are at y 3; 4 high. Eye 1.7 up, chest
+                // 0.62 of 1.85, as Sight.CanSee traces them (eye to chest, eye to head).
+                bool Wall(double x, double y, double z) => x >= 4215 && x < 4216 && y >= 3 && y < 7 && z >= 1480 && z < 1521;
+                bool Ray(Vec3d a, Vec3d b)
+                {
+                    for (int i = 0; i <= 800; i++) { double f = i / 800.0; if (Wall(a.X + (b.X - a.X) * f, a.Y + (b.Y - a.Y) * f, a.Z + (b.Z - a.Z) * f)) return false; }
+                    return true;
+                }
+                bool Sees(double ax, double az, double bx, double bz) { var eye = new Vec3d(ax, 4.7, az); return Ray(eye, new Vec3d(bx, 3 + 1.85 * 0.62, bz)) || Ray(eye, new Vec3d(bx, 4.7, bz)); }
+                Check(!Sees(4214.5, 1509.5, 4216.5, 1509.5) && Sees(4214.5, 1521.5, 4216.5, 1521.5) && Sees(4216.5, 1520.5, 4216.5, 1521.5),
+                    "1.0.46: across the grounded wall the pair can't see each other; at its north end (z 1521) they do");
+
+                // Run 2 as recorded: 4 blows traded (last at t 0, then the recruit moved across the wall), unseen until they met
+                // at the north end at 10.0 s (a blow) and again at 22.6 s (2 blows), each meeting seen for 2 s. Chase checked
+                // every half second, restarted (strike-back, rally, call for help) every second.
+                long[] hits = { 0, 10000, 22600, 23000 };
+                bool SeenAt(long t) => (t >= 9500 && t <= 11500) || (t >= 22000 && t <= 24000);
+                long Chase(bool fixedRules)
+                {
+                    long lastSeen = 0, lastHit = 0, stoppedAt = -1;
+                    bool chasing = true;
+                    for (long t = 0; t <= 40000; t += 500)
+                    {
+                        foreach (long h in hits) if (h <= t) lastHit = h;
+                        bool seen = SeenAt(t);
+                        if (seen) lastSeen = t;
+                        bool recently = t - lastHit < 30000;
+                        if (chasing)
+                        {
+                            bool drop = fixedRules ? AiTaskFactionSeek.LostToSight(t, AiTaskFactionSeek.ContactMs(lastSeen, true, lastHit))
+                                : AiTaskFactionSeek.LostToSight(t, lastSeen) && !recently;
+                            if (drop) { chasing = false; stoppedAt = t; if (fixedRules) return stoppedAt; }
+                        }
+                        else if (t % 1000 == 0 && recently)
+                        {
+                            // Vanilla strike-back takes the attacker with no sight check; 1.0.46 refuses one lost to sight.
+                            bool refused = fixedRules && AiTaskFactionSeek.LostToSight(t, AiTaskFactionSeek.ContactMs(lastSeen, true, lastHit)) && !seen;
+                            if (!refused) { chasing = true; lastSeen = AiTaskFactionSeek.SightClockOnStart(true, seen, lastSeen, t); }
+                        }
+                    }
+                    return stoppedAt;
+                }
+                long oldStop = Chase(false), newStop = Chase(true);
+                Check(oldStop < 0 && newStop > 0 && newStop <= 6000,
+                    "1.0.46: after trading blows, separated by the wall, the chase stops " + newStop + " ms after last contact (before the 10 s meeting); 1.0.45 kept it all 40 s (the 30 s strike-back grudge, renewed by each blow at the wall's end)");
+                // Hit by the target counts as contact for 5 s, not 30.
+                Check(AiTaskFactionSeek.ContactMs(1000, true, 3000) == 3000 && AiTaskFactionSeek.ContactMs(3000, true, 1000) == 3000 && AiTaskFactionSeek.ContactMs(1000, false, 3000) == 1000
+                    && !AiTaskFactionSeek.LostToSight(8000, AiTaskFactionSeek.ContactMs(0, true, 3000)) && AiTaskFactionSeek.LostToSight(8001, AiTaskFactionSeek.ContactMs(0, true, 3000)),
+                    "1.0.46: a hit from the target counts as contact; the chase ends 5 s after the later of last sight and last hit");
+
+                // Why they swapped sides: across the wall the place round the target (1.3 out, toward the NPC) is inside the
+                // wall, so the chase had no place and walked at the target the vanilla way, which stops only once the target
+                // stands still; both were walking, so both walked on past. Met at the end, the place is clear.
+                double r = (BattleSpacing.DefaultDuelMin + BattleSpacing.DefaultDuelMax) / 2;
+                BattleSpacing.SpotAt(4216.5, 1509.5, Math.Atan2(4214.5 - 4216.5, 0), r, out double wx, out double wz);
+                BattleSpacing.SpotAt(4216.5, 1521.5, Math.Atan2(4214.5 - 4216.5, 0), r, out double ex, out double ez);
+                Check(Wall(wx, 3.5, wz) && !Wall(ex, 3.5, ez)
+                    && AiTaskFactionSeek.PlacesOnSight(false, true, true) && !AiTaskFactionSeek.PlacesOnSight(true, true, true) && !AiTaskFactionSeek.PlacesOnSight(false, false, true) && !AiTaskFactionSeek.PlacesOnSight(false, true, false),
+                    "1.0.46: across the wall the place is in the wall (no place, vanilla walk); seen at the end the place is clear and the chase takes it, stopping in reach to fight (archers and players: no)");
+
+                // 201.4: spawned 5 blocks either side of the wall, 2 blocks short of its end (z 1519): every straight line
+                // between them crosses the wall, so neither sees the other. A pair 2 blocks past the end (z 1523), or one
+                // short and one well past (z 1519 and 1525: the line crosses x 4215 at z 1522), sees each other.
+                Check(!Sees(4210.5, 1519, 4220.5, 1519) && !Sees(4220.5, 1519, 4210.5, 1519) && !Sees(4210.5, 1520.9, 4220.5, 1520.9)
+                    && Sees(4210.5, 1523, 4220.5, 1523) && Sees(4210.5, 1519, 4220.5, 1525) && Sees(4220.5, 1525, 4210.5, 1519),
+                    "1.0.46 (201.4): 5 either side and 2 short of the end no straight line of sight; 2 past the end, or diagonal with the line passing the end, they see each other");
+            }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");
             var shotFrom = new Vec3d(0, 66, 0); var shotTo = new Vec3d(10, 66, 0);

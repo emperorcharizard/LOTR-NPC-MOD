@@ -125,8 +125,23 @@ namespace LotrNpcs
         public static long SightClockOnStart(bool sameTarget, bool seenNow, long lastSeenMs, long now) => !sameTarget || seenNow ? now : lastSeenMs;
         /// <summary>Out of sight for longer than LoseSightMs.</summary>
         public static bool LostToSight(long now, long lastSeenMs) => now - lastSeenMs > LoseSightMs;
+        /// <summary>1.0.46: the last contact with the target: last seen, or last hit by it. Until 1.0.45 a hit from the
+        /// target kept the chase going for vanilla's 30 s (RecentlyAttacked) out of sight, and every blow traded where
+        /// the pair met at the wall's end started another 30 s (check 201.3).</summary>
+        public static long ContactMs(long lastSeenMs, bool hitByTarget, long hitMs) => hitByTarget && hitMs > lastSeenMs ? hitMs : lastSeenMs;
+        long Contact(Entity target) => ContactMs(lastSeenMs, target != null && attackedByEntity == target, attackedByEntityMs);
         // The target this NPC gave up for lost sight and hasn't seen since: nothing restarts the chase until it is seen.
-        bool LostTarget(Entity e, long now) => standOff <= 0 && e != null && e.EntityId == seenTargetId && LostToSight(now, lastSeenMs) && !CanSee(e);
+        bool LostTarget(Entity e, long now) => standOff <= 0 && e != null && e.EntityId == seenTargetId && LostToSight(now, Contact(e)) && !CanSee(e);
+
+        /// <summary>1.0.46: vanilla's strike-back (ShouldExecute takes whoever hit it in the last 30 s, with no sight
+        /// check) doesn't take an attacker given up for lost sight until it is seen again.</summary>
+        protected override bool ShouldRetaliateForRange(float range) =>
+            base.ShouldRetaliateForRange(range) && !LostTarget(attackedByEntity, entity.World.ElapsedMilliseconds);
+
+        /// <summary>1.0.46: a chase that started with no place round the target (the place was inside a wall, so it
+        /// walked at the target the vanilla way and only stopped once the target stood still) takes a place once it
+        /// sees the target, so the pair that meets stops in reach and fights instead of walking on past.</summary>
+        public static bool PlacesOnSight(bool surrounding, bool seen, bool surrounds) => !surrounding && seen && surrounds;
 
         /// <summary>1.0.44: an enemy seen within this many blocks is walked to by a fresh path once it has moved
         /// ReAimMoved from where the path was aimed. Vanilla re-aims every 0.75 s only after the enemy moved 3 blocks,
@@ -382,7 +397,9 @@ namespace LotrNpcs
                     sinceSight = 0;
                     bool seen = CanSee(targetEntity);
                     if (seen) lastSeenMs = now;
-                    else if (LostToSight(now, lastSeenMs) && !(attackedByEntity == targetEntity && RecentlyAttacked)) return false;
+                    // Archers keep the 1.0.45 rule (a hit keeps the chase 30 s): archer changes wait for the owner.
+                    else if (standOff > 0 ? LostToSight(now, lastSeenMs) && !(attackedByEntity == targetEntity && RecentlyAttacked) : LostToSight(now, Contact(targetEntity))) return false;
+                    if (PlacesOnSight(surrounding, seen, Surrounds(targetEntity)) && Place(targetEntity, now)) { surrounding = true; sinceSpot = 0; }
                     // Met in the open: a fresh path straight to it (not for archers, riders or line slots).
                     if (standOff <= 0 && !(surrounding && slotSpot) && (entity as EntityAgent)?.MountedOn == null
                         && ReAims(seen, Flat(entity.Pos.X - targetEntity.Pos.X, entity.Pos.Z - targetEntity.Pos.Z), Flat(targetPos.X - targetEntity.Pos.X, targetPos.Z - targetEntity.Pos.Z)))
