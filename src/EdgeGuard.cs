@@ -79,6 +79,27 @@ namespace LotrNpcs
         }
         public const double MaxLineCheck = 32;
 
+        /// <summary>A safe unit direction from (x, z) toward the waypoint (wx, wz), or false (stop). Straight at it
+        /// (1.0.45); 1.0.48: else along one axis toward it, the longer first. The game's pathfinder (AStar.traversable)
+        /// checks a diagonal step only for walls, not drops, so from beside a 1-wide bridge's end it plans one diagonal
+        /// step onto the bridge across the pit's corner; from about a third of the spots in that block the straight line crosses
+        /// the pit and the follower stood there for good (check 202.3). The axis step rounds the corner on solid
+        /// ground. Every direction returned passes StepUnsafe, so the never-fall check is unchanged.</summary>
+        public static bool SafeTurn(System.Func<int, int, int, Cell> cell, double x, int y, double z, double wx, double wz, int maxDrop, out double ux, out double uz)
+        {
+            double dx = wx - x, dz = wz - z, d = Math.Sqrt(dx * dx + dz * dz);
+            ux = uz = 0;
+            if (d <= 0.1) return false;
+            if (!StepUnsafe(cell, x, y, z, dx / d, dz / d, maxDrop)) { ux = dx / d; uz = dz / d; return true; }
+            bool xFirst = Math.Abs(dx) >= Math.Abs(dz);
+            for (int i = 0; i < 2; i++, xFirst = !xFirst)
+            {
+                double ax = xFirst ? Math.Sign(dx) : 0, az = xFirst ? 0 : Math.Sign(dz);
+                if ((ax != 0 || az != 0) && !StepUnsafe(cell, x, y, z, ax, az, maxDrop)) { ux = ax; uz = az; return true; }
+            }
+            return false;
+        }
+
         /// <summary>The block cells of an entity's world, for Unsafe and LineSafe.</summary>
         public static System.Func<int, int, int, Cell> Cells(Entity e)
         {
@@ -119,16 +140,13 @@ namespace LotrNpcs
 
             // 1.0.45: the game turns an NPC gradually and walks it the way it faces, so turning onto a narrow bridge
             // from beside it cut the corner over the drop and the guard stopped it there for good (check 88.1). Walk
-            // straight at the path's next waypoint instead when that step is safe.
+            // toward the path's next waypoint instead when a step that way is safe (SafeTurn).
             PathTraverserBase path = entity.GetBehavior<EntityBehaviorTaskAI>()?.PathTraverser;
-            if (path != null && path.Active && WaypointField?.GetValue(path) is Vec3d wp)
+            if (path != null && path.Active && WaypointField?.GetValue(path) is Vec3d wp
+                && SafeTurn(cellFn, px, by, pz, wp.X, wp.Z, maxDrop, out double sx, out double sz))
             {
-                double dx = wp.X - px, dz = wp.Z - pz, d = Math.Sqrt(dx * dx + dz * dz);
-                if (d > 0.1 && !StepUnsafe(cellFn, px, by, pz, dx / d, dz / d, maxDrop))
-                {
-                    agent.Controls.WalkVector.Set(dx / d * len, walk.Y, dz / d * len);
-                    return;
-                }
+                agent.Controls.WalkVector.Set(sx * len, walk.Y, sz * len);
+                return;
             }
 
             path?.Stop();

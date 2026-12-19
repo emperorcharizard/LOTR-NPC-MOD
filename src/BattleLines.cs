@@ -170,6 +170,36 @@ namespace LotrNpcs
         /// <summary>The enemy this member last chased, or 0.</summary>
         public long TargetOf(long id) => targetOf.TryGetValue(id, out long t) ? t : 0;
 
+        /// <summary>1.0.48: how many other members of this NPC's line are after the target. Members waiting in their
+        /// slots hold no spacing claim (Place releases it), so the seek's pairing saw every enemy as free and a Line's
+        /// first blows all fell on the nearest one (check 202.5); AiTaskFactionSeek counts these too. Counts every line of the NPC's
+        /// side, as it searches before it joins one.</summary>
+        public int OthersOn(Entity npc, long target)
+        {
+            string side = SideOf(npc);
+            int n = 0;
+            if (side != null) foreach (BattleLine l in lines) if (l.Side == side) n += On(l, target, npc.EntityId);
+            return n;
+        }
+
+        int On(BattleLine line, long target, long except = 0)
+        {
+            int n = 0;
+            foreach (long m in line.Members) if (m != except && TargetOf(m) == target) n++;
+            return n;
+        }
+
+        /// <summary>1.0.48: the enemy a rallied ally takes: the one the fewest line members are after, the nearest to
+        /// the ally on a tie (index, or -1 for none). Was the target of the member nearest the ally, the founder's for
+        /// every ally of a band rallied at once (check 202.5).</summary>
+        public static int RallyPick(IReadOnlyList<int> taken, IReadOnlyList<double> distSq)
+        {
+            int best = -1;
+            for (int i = 0; i < taken.Count; i++)
+                if (best < 0 || taken[i] < taken[best] || (taken[i] == taken[best] && distSq[i] < distSq[best])) best = i;
+            return best;
+        }
+
         /// <summary>Do wild NPCs form lines (config WildBattleLines, false by default; the tests turn it
         /// on).</summary>
         public static bool WildLines = true;
@@ -373,14 +403,14 @@ namespace LotrNpcs
             int enemies = targets;
             if (founder != null && factions != null)
             {
-                int around = 0;
+                nearFoes.Clear();
                 foreach (Entity e in world.GetEntitiesAround(new Vintagestory.API.MathTools.Vec3d(line.Ex, line.Py, line.Ez), (float)EnemyScanRadius, 4,
                              e => e.Alive && !(e is EntityPlayer) && FactionSystem.FactionOf(e) != null && SideOf(e) != line.Side && factions.IsEnemyOf(founder, e)))
-                    around++;
-                enemies = Math.Max(enemies, around);
+                    nearFoes.Add(e);
+                enemies = Math.Max(enemies, nearFoes.Count);
             }
             line.Enemies = enemies;
-            if (founder != null) Rally(world, line, founder, now);
+            if (founder != null && factions != null) Rally(world, line, founder, now);
 
             // Center and facing.
             double mx = 0, mz = 0, my = 0;
@@ -492,9 +522,11 @@ namespace LotrNpcs
             && (ally.World == null || ally.GetBehavior<EntityBehaviorFactionMember>()?.Fighting(now) != true); // no world: test entities, no behaviours
 
         // An army spread wider than its seekingRange (24) would fight with only the NPCs near an enemy. Idle allies
-        // near the line join it, each taking the target of the member nearest to it, and the next update rallies
+        // near the line join it, each taking the enemy the fewest members are after (1.0.48), and the next update rallies
         // those near them in turn.
-        readonly List<Entity> rallied = new List<Entity>();
+        readonly List<Entity> rallied = new List<Entity>(), nearFoes = new List<Entity>(), foes = new List<Entity>(), picks = new List<Entity>();
+        readonly List<int> taken = new List<int>();
+        readonly List<double> distSq = new List<double>();
         void Rally(IWorldAccessor world, BattleLine line, Entity founder, long now)
         {
             string formation = Recruit.FormationOf(founder);
@@ -503,20 +535,24 @@ namespace LotrNpcs
             foreach (Entity e in world.GetEntitiesAround(new Vintagestory.API.MathTools.Vec3d(line.Px, line.Py, line.Pz), (float)reach, 4,
                          e => CanRally(e, line.Side, formation, now)))
                 rallied.Add(e);
+            // The enemies the line is after and those standing round them (nearFoes, from UpdateLine's scan).
+            foes.Clear();
+            foreach (long id in line.Members) if (world.GetEntityById(TargetOf(id)) is Entity t && t.Alive && !foes.Contains(t)) foes.Add(t);
+            foreach (Entity e in nearFoes) if (!foes.Contains(e)) foes.Add(e);
             foreach (Entity ally in rallied)
             {
-                Entity target = null;
-                double best = JoinRadius * JoinRadius;
-                foreach (long id in line.Members)
+                taken.Clear(); distSq.Clear(); picks.Clear();
+                foreach (Entity t in foes)
                 {
-                    Entity m = world.GetEntityById(id), t = world.GetEntityById(TargetOf(id));
-                    if (m == null || t == null || !t.Alive) continue;
-                    double dx = m.Pos.X - ally.Pos.X, dz = m.Pos.Z - ally.Pos.Z, d = dx * dx + dz * dz;
-                    if (d <= best) { best = d; target = t; }
+                    if (!WouldRally(ally, t)) continue;
+                    picks.Add(t);
+                    taken.Add(Math.Max(On(line, t.EntityId), factions.Spacing.AttackersOn(t.EntityId, now)));
+                    distSq.Add(t.Pos.SquareDistanceTo(ally.Pos));
                 }
-                if (target == null || !WouldRally(ally, target)) continue;
-                Add(line, ally.EntityId, target.EntityId, now);
-                ally.Notify("joinLine", target);
+                int k = RallyPick(taken, distSq);
+                if (k < 0) continue;
+                Add(line, ally.EntityId, picks[k].EntityId, now);
+                ally.Notify("joinLine", picks[k]);
             }
         }
 

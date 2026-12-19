@@ -187,7 +187,9 @@ namespace LotrNpcs
             }
             if (e is EntityPlayer || factions == null) return true;
             long now = entity.World.ElapsedMilliseconds;
-            if (factions.Spacing.OthersOn(entity.EntityId, e.EntityId, now) == 0 || factions.Spacing.TargetOf(e.EntityId, now) == entity.EntityId) return true;
+            // 1.0.48: line members waiting in their slots count too (they hold no claim; check 202.5).
+            if (factions.Spacing.OthersOn(entity.EntityId, e.EntityId, now) + factions.Lines.OthersOn(entity, e.EntityId) == 0
+                || factions.Spacing.TargetOf(e.EntityId, now) == entity.EntityId) return true;
             double dp = e.Pos.SquareDistanceTo(entity.Pos);
             if (factions.Spacing.HasRoom(entity.EntityId, e.EntityId, now))
             {

@@ -3432,6 +3432,124 @@ public static class Program {
                 "1.0.45: four followers against four enemies strike four different enemies first (1.0.44: all four on the nearest); one still strikes an enemy that is after it, one with no pick of its own joins, and MaxAttackersPerTarget still caps it");
         }
 
+        // 1.0.48 (LOTR Test on 1.0.46, checks 202.3 and 202.5).
+        {
+            // 202.3: the 88.1 build. Platform x 4240-4260, z 1530-1558, top y 12 (feet y 13); pit x 4245-4255,
+            // z 1537-1551, floor y 2; bridge x 4250 at y 12. The followers stood at block 4249,13,1536, diagonal to the
+            // bridge's first block (4250, 1537): the game's AStar plans that diagonal step (its diagonal check is for
+            // walls only), so the waypoint after 4249,1536 is the bridge's first block.
+            EntityBehaviorEdgeGuard.Cell Build(int x, int y, int z)
+            {
+                bool platform = x >= 4240 && x <= 4260 && z >= 1530 && z <= 1558;
+                bool pit = x >= 4245 && x <= 4255 && z >= 1537 && z <= 1551;
+                if (!platform || (pit && x != 4250)) return y <= 2 ? EntityBehaviorEdgeGuard.Cell.Solid : EntityBehaviorEdgeGuard.Cell.Air;
+                return y <= 12 ? EntityBehaviorEdgeGuard.Cell.Solid : EntityBehaviorEdgeGuard.Cell.Air;
+            }
+            int md = EntityBehaviorEdgeGuard.MaxSafeDrop;
+            // Walk a follower from (x, z) along waypoints, 0.05 blocks a tick, facing each waypoint (the best case for
+            // the turn), a waypoint reached within 0.6 (WaypointReach). The guard: the walk if its step is safe, else
+            // `turn` (1.0.47: straight at the waypoint only; 1.0.48: SafeTurn), else stop. Returns ticks to the far
+            // end of the bridge, -1 for a stall, -2 for a step into an unsafe column.
+            Vec2d[] wps = { new Vec2d(4250.5, 1537.5), new Vec2d(4250.5, 1544.5), new Vec2d(4250.5, 1552.5) };
+            int Walk(double x, double z, bool newRule)
+            {
+                int w = 0;
+                for (int tick = 0; tick < 2000; tick++)
+                {
+                    while (w < wps.Length && Math.Sqrt((wps[w].X - x) * (wps[w].X - x) + (wps[w].Y - z) * (wps[w].Y - z)) < 0.6) w++;
+                    if (w == wps.Length) return tick;
+                    double dx = wps[w].X - x, dz = wps[w].Y - z, d = Math.Sqrt(dx * dx + dz * dz), ux = dx / d, uz = dz / d;
+                    if (EntityBehaviorEdgeGuard.StepUnsafe(Build, x, 13, z, ux, uz, md))
+                    {
+                        if (newRule) { if (!EntityBehaviorEdgeGuard.SafeTurn(Build, x, 13, z, wps[w].X, wps[w].Y, md, out ux, out uz)) return -1; }
+                        else return -1; // 1.0.47: the walk was already straight at the waypoint
+                    }
+                    x += ux * 0.05; z += uz * 0.05;
+                    // Falls only when no column under its 0.6-wide body is safe ground (the game keeps an entity up while
+                    // its collision box overlaps a block); its middle may pass over the pit's corner.
+                    bool held = false;
+                    foreach (double ox in new[] { -0.29, 0.29 }) foreach (double oz in new[] { -0.29, 0.29 })
+                        if (!EntityBehaviorEdgeGuard.Unsafe(Build, (int)Math.Floor(x + ox), 13, (int)Math.Floor(z + oz), md)) held = true;
+                    if (!held) return -2;
+                }
+                return -1;
+            }
+            var starts = new List<(double, double)>();
+            for (double sx = 4249.05; sx < 4250; sx += 0.1) for (double sz = 1536.05; sz < 1537; sz += 0.1) starts.Add((sx, sz));
+            int oldStalls = starts.Count(p0 => Walk(p0.Item1, p0.Item2, false) == -1), oldFalls = starts.Count(p0 => Walk(p0.Item1, p0.Item2, false) == -2);
+            var newRuns = starts.Select(p0 => Walk(p0.Item1, p0.Item2, true)).ToList();
+            bool stalledSpot = Walk(4249.3, 1536.8, false) == -1 && Walk(4249.3, 1536.8, true) > 0;
+            // SafeTurn never returns an unsafe step, also off the bridge's sides and the pit's edge.
+            bool neverUnsafe = true;
+            for (double sx = 4247.05; sx < 4254; sx += 0.25)
+                for (double sz = 1534.05; sz < 1545; sz += 0.25)
+                {
+                    if (EntityBehaviorEdgeGuard.Unsafe(Build, (int)Math.Floor(sx), 13, (int)Math.Floor(sz), md)) continue;
+                    foreach (var wp in new[] { (4250.5, 1537.5), (4246.5, 1540.5), (4253.5, 1538.5), (4250.5, 1530.5) })
+                        if (EntityBehaviorEdgeGuard.SafeTurn(Build, sx, 13, sz, wp.Item1, wp.Item2, md, out double tx, out double tz)
+                            && EntityBehaviorEdgeGuard.StepUnsafe(Build, sx, 13, sz, tx, tz, md)) neverUnsafe = false;
+                }
+            Check(oldStalls > 0 && oldFalls == 0 && stalledSpot && newRuns.All(n => n > 0) && neverUnsafe,
+                "1.0.48 (202.3): from block 4249,1536 beside the bridge's near end, with the path's diagonal step onto the bridge, the 1.0.47 guard stalls the follower from " + oldStalls + " of " + starts.Count
+                + " spots (4249.3,1536.8 among them); 1.0.48 rounds the corner on the platform and crosses from all of them, never into a deep drop, and no direction it picks is an unsafe step");
+
+            // 202.5: Line, 4 followers (a recruit and 3 warriors) v 3 Gondor recruits, the first enemy nearest to all.
+            BattleLineSystem.WildLines = true;
+            var ls = new BattleLineSystem(fs);
+            var sp = new BattleSpacing();
+            long t = 90000;
+            string lu = "uid-line-202";
+            var band = new[] { "test-mordororc-recruit", "test-mordororc-warrior", "test-mordororc-warrior", "test-mordororc-warrior" }.Select((c, i) =>
+            {
+                var e = Hired(c, lu); Recruit.SetOrder(e, Recruit.Follow); e.WatchedAttributes.SetString(Recruit.FormationAttr, Formation.Line);
+                e.Pos.SetPos(0, 0, i * 1.5); return e;
+            }).ToArray();
+            var gondor = new[] { (10.0, 2.25), (12.0, 0.0), (12.0, 4.5) }.Select(p0 => { var e = Wild("test-gondor-recruit"); e.Pos.SetPos(p0.Item1, 0, p0.Item2); return e; }).ToArray();
+            Entity[] Nearest(Entity f) => gondor.OrderBy(g => g.Pos.SquareDistanceTo(f.Pos)).ToArray<Entity>();
+            // Each follower searches in turn: NotCrowded's pairing (a free enemy first, else the nearest). Waiting in
+            // their slots they hold no spacing claim (Place releases it).
+            bool Free(Entity f, Entity g, bool newRule) => sp.OthersOn(f.EntityId, g.EntityId, t) + (newRule ? ls.OthersOn(f, g.EntityId) : 0) == 0
+                || sp.TargetOf(g.EntityId, t) == f.EntityId;
+            long[] Search(bool newRule)
+            {
+                foreach (var f in band) ls.Forget(f.EntityId);
+                return band.Select(f =>
+                {
+                    Entity pick = Nearest(f).FirstOrDefault(g => Free(f, g, newRule)) ?? Nearest(f)[0];
+                    ls.Join(f, pick, t);
+                    return pick.EntityId;
+                }).ToArray();
+            }
+            long[] oldSearch = Search(false), newSearch = Search(true);
+            // The founder searches, the other three are rallied at once: 1.0.47 gave each the target of the member
+            // nearest to it; 1.0.48 the enemy the fewest members are after (RallyPick), nearest on a tie.
+            long[] Rallied(bool newRule)
+            {
+                foreach (var f in band) ls.Forget(f.EntityId);
+                ls.Join(band[0], Nearest(band[0])[0], t);
+                BattleLine line = ls.LineOf(band[0].EntityId);
+                foreach (var ally in band.Skip(1))
+                {
+                    Entity pick;
+                    if (newRule)
+                    {
+                        var taken = gondor.Select(g => line.Members.Count(m => ls.TargetOf(m) == g.EntityId)).ToList();
+                        pick = gondor[BattleLineSystem.RallyPick(taken, gondor.Select(g => (double)g.Pos.SquareDistanceTo(ally.Pos)).ToList())];
+                    }
+                    else pick = gondor.First(g => g.EntityId == ls.TargetOf(line.Members.OrderBy(m => band.First(b => b.EntityId == m).Pos.SquareDistanceTo(ally.Pos)).First()));
+                    ls.Join(ally, pick, t);
+                }
+                return band.Select(f => ls.TargetOf(f.EntityId)).ToArray();
+            }
+            long[] oldRally = Rallied(false), newRally = Rallied(true);
+            bool EachGetsOne(long[] picks) => gondor.All(g => picks.Contains(g.EntityId)) && picks.GroupBy(x => x).All(gr => gr.Count() <= sp.MaxAttackers);
+            // A follower that an enemy is after still takes it (strike-back), however many are on it.
+            sp.Claim(gondor[0].EntityId, band[3].EntityId, 0, t);
+            bool strikeBack = ls.OthersOn(band[3], gondor[0].EntityId) > 0 && Free(band[3], gondor[0], true) && !sp.LeaveToOthers(band[3].EntityId, gondor[0].EntityId, t);
+            Check(oldSearch.Count(x => x == gondor[0].EntityId) >= 3 && oldRally.All(x => x == gondor[0].EntityId) && EachGetsOne(newSearch) && EachGetsOne(newRally) && strikeBack,
+                "1.0.48 (202.5): Line, 4 followers v 3 Gondor recruits: 1.0.47's search put " + oldSearch.Count(x => x == gondor[0].EntityId) + " and its rally all 4 on the nearest enemy; 1.0.48 counts line members waiting in their slots, so the search and the rally give each enemy one of ours first (within MaxAttackersPerTarget); striking back is unchanged");
+        }
+
         Console.WriteLine(fails == 0 ? "ALL PASSED" : fails + " FAILED");
         return fails;
     }

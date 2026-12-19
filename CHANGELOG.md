@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.48 (2026-12-19)
+- Followers standing beside the near end of a narrow bridge (diagonally next to it) step round the corner and cross, instead of standing there. They still never walk off a drop deeper than 4 blocks.
+- Followers in a formation other than Loose (Line and the rest) spread their first blows over the enemies, one each where they can, instead of most of them hitting the same enemy. One hit by an enemy still fights back, and MaxAttackersPerTarget still applies.
+- Archers are unchanged.
+
 ## 1.0.47 (2026-12-19)
 Hold fixes from LOTR Art's review of 1.0.42 (owner approved):
 - The elven shield stands upright along the left forearm, point down, instead of lying on its side with the point sticking out behind the hip.
