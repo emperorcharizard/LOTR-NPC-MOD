@@ -128,6 +128,12 @@ namespace LotrNpcs
         public int CallForHelpRange = 16;
         // How far a wild NPC that starts a fight calls idle wild NPCs of its faction.
         public int JoinFightRange = 32;
+        // 1.0.40: wild NPCs on foot stand this long between wander walks (a random half to one and a half times it).
+        public const double DefaultWanderPauseSeconds = 20;
+        public double WanderPauseSeconds = DefaultWanderPauseSeconds;
+        /// <summary>The pause after a wander walk in ms, for a random r in [0, 1); 0 = the game's own (about 1.5 s).</summary>
+        public static long WanderPauseMs(double seconds, double r) =>
+            double.IsNaN(seconds) || seconds <= 0 ? 0 : (long)(Math.Min(seconds, 600) * (0.5 + r) * 1000);
 
         // ---- Recruits ----
         // Baseline roster and following, used by factions without their own.
@@ -397,7 +403,8 @@ namespace LotrNpcs
             "MonsterCodes: creatures every faction attacks on sight (* = wildcard).",
             "GrudgeSeconds: how long NPCs keep fighting someone who hurt them or an ally.",
             "CallForHelpRange: how many blocks away allies come to help.",
-            "JoinFightRange (32 by default): how far a wild NPC that starts a fight calls idle wild NPCs of its faction to join. 0 = off.",
+            "JoinFightRange (32 by default): how far a wild NPC that starts a fight calls idle wild NPCs of its faction to join. 0 = off. Also how far a wild NPC may stray from where most of its spawn group is before it walks back to them (0 = never).",
+            "WanderPauseSeconds (default 20, up to 600, 0 = the game's own short pause): wild NPCs on foot stand a random half to one and a half times this between wander walks.",
             "--- Recruits ---",
             "MaxCaptains (default 1): captains a player may have, of any faction. 0 = no limit. Riders don't count.",
             "RecruitExtraFollowers (default 1, 0 to 10): extra following places for plain recruits only, on top of MaxFollowers.",

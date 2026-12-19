@@ -44,6 +44,7 @@ namespace LotrNpcs
             // Wild groups walk their zone's patrol points (ZonePatrol.cs).
             AiTaskRegistry.Register<AiTaskZonePatrol>("lotrnpcs:zonepatrol");
             AiTaskRegistry.Register<AiTaskCamp>("lotrnpcs:camp");
+            AiTaskRegistry.Register<AiTaskRegroup>("lotrnpcs:regroup");
             // Spawn items drawn as head-and-shoulders portraits.
             api.RegisterCollectibleBehaviorClass("lotrnpcs:npcportrait", typeof(CollectibleBehaviorNpcPortrait));
             ChestHitDamage.FindCombatOverhaul();

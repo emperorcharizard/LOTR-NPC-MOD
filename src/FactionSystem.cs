@@ -38,6 +38,8 @@ namespace LotrNpcs
         public readonly BattleSpacing Spacing = new BattleSpacing();
         /// <summary>The battle log (BattleLog.cs), off until an admin turns it on.</summary>
         public readonly BattleLog Log = new BattleLog();
+        /// <summary>Loaded members of each wild spawn group (Regroup.cs).</summary>
+        public readonly HerdIndex Herds = new HerdIndex();
         BattleLineSystem lines;
         /// <summary>Battle lines (BattleLines.cs).</summary>
         public BattleLineSystem Lines => lines ??= new BattleLineSystem(this);

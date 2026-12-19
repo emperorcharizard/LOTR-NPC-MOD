@@ -93,6 +93,8 @@ AI_TASKS = [
     # 0.0.112: wild groups from a zone with patrol points walk them (ZonePatrol.cs); above wander, below everything else.
     {"code": "lotrnpcs:zonepatrol", "priority": 1.5, "movespeed": 0.02, "animation": "walk"},
     # 1.0.35: idle wild NPCs sit or stand around a firepit within 16 blocks (Camp.cs).
+    # 1.0.40: a wild NPC beyond JoinFightRange of where most of its spawn group is walks back to them (Regroup.cs).
+    {"code": "lotrnpcs:regroup", "priority": 1.3, "movespeed": 0.02, "animation": "walk"},
     {"code": "lotrnpcs:camp", "priority": 1.2, "movespeed": 0.015, "animation": "walk"},
     {"code": "wander", "priority": 1.0, "movespeed": 0.012, "animation": "walk", "wanderChance": 0.02},
     {"code": "lookaround", "priority": 0.5},
@@ -1972,7 +1974,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.39",
+        "version": "1.0.40",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

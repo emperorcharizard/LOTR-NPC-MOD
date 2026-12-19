@@ -1140,6 +1140,31 @@ public static class Program {
             && !AiTaskCamp.IsFire("chest-east") && !AiTaskCamp.IsFire(null)
             && Math.Abs(rx0 - 10.5) < 1e-9 && Math.Abs(rz0 - (20.5 + AiTaskCamp.RingRadius)) < 1e-9 && Math.Abs(rx4 - 10.5) < 1e-9 && Math.Abs(rz4 - (20.5 - AiTaskCamp.RingRadius)) < 1e-9,
             "1.0.35: built firepits and other mods' campfires count as fires (a firepit being laid doesn't); campers take one of 8 spots 2.2 blocks round it, by id");
+        // 1.0.40 regroup and wander pause.
+        {
+            HerdMember M(long id, double x, double z, bool counts = true) => new HerdMember(id, x, z, counts);
+            var g = new[] { M(1, 0, 0), M(2, 4, 0), M(3, 0, 4), M(4, 50, 0) };
+            bool far = AiTaskRegroup.Centre(4, g, 32, out double fx, out double fz, out bool farStrays);
+            bool nearOk = AiTaskRegroup.Centre(2, g, 32, out _, out _, out bool nearStrays);
+            Check(far && farStrays && Math.Abs(fx - 4 / 3.0) < 1e-9 && Math.Abs(fz - 4 / 3.0) < 1e-9 && nearOk && !nearStrays,
+                "1.0.40: a wild NPC 50 blocks from its group (range 32) walks to the middle of the three still together; one among them stays put");
+            Check(!AiTaskRegroup.Centre(4, new[] { M(1, 0, 0, false), M(2, 4, 0, false), M(4, 50, 0) }, 32, out _, out _, out _)
+                && !AiTaskRegroup.Centre(4, new[] { M(4, 50, 0) }, 32, out _, out _, out _)
+                && !AiTaskRegroup.Centre(4, new[] { M(1, 0, 0), M(4, 50, 0, false) }, 32, out _, out _, out _),
+                "1.0.40: a lone survivor (the rest dead or hired) or a member that doesn't count itself never regroups");
+            bool a = AiTaskRegroup.Centre(1, new[] { M(1, 0, 0), M(2, 50, 0) }, 32, out _, out _, out bool aStrays);
+            bool b = AiTaskRegroup.Centre(2, new[] { M(1, 0, 0), M(2, 50, 0) }, 32, out double bx, out _, out bool bStrays);
+            var split = new[] { M(1, 0, 0), M(2, 3, 0), M(3, 60, 0), M(4, 63, 0) };
+            AiTaskRegroup.Centre(1, split, 32, out _, out _, out bool s1); AiTaskRegroup.Centre(3, split, 32, out double s3x, out _, out bool s3);
+            Check(a && !aStrays && b && bStrays && bx == 0 && !s1 && s3 && Math.Abs(s3x - 1.5) < 1e-9,
+                "1.0.40: two strays don't both walk: the lower id holds and the other comes (a 2-2 split: the half with the lowest id holds)");
+            Check(AiTaskRegroup.Eligible(false, false, false) && !AiTaskRegroup.Eligible(true, false, false) && !AiTaskRegroup.Eligible(false, true, false) && !AiTaskRegroup.Eligible(false, false, true),
+                "1.0.40: recruits, riders and NPCs in a fight never regroup");
+            Check(new FactionConfig().WanderPauseSeconds == 20 && FactionConfig.WanderPauseMs(20, 0) == 10000 && FactionConfig.WanderPauseMs(20, 0.999) > 29900
+                && FactionConfig.WanderPauseMs(0, 0.5) == 0 && FactionConfig.WanderPauseMs(-1, 0.5) == 0 && FactionConfig.WanderPauseMs(double.NaN, 0.5) == 0
+                && FactionConfig.WanderPauseMs(99999, 0.5) == 600000 && FactionConfig.InstructionText.Any(l => l.Contains("WanderPauseSeconds (default 20")),
+                "1.0.40: wild NPCs pause 10 to 30 s between wander walks by default (WanderPauseSeconds 20, at most 600, 0 = the game's own)");
+        }
         // 0.0.127 gear detail: only tiny leaves go; parents, attachment points, step parent targets and roots stay.
         ShapeElement gdBox(string name, double sx, double sy, double sz, string stepParent = null, params ShapeElement[] children) =>
             new ShapeElement { Name = name, From = new double[] { 0, 0, 0 }, To = new double[] { sx, sy, sz }, StepParentName = stepParent, Children = children.Length > 0 ? children : null };

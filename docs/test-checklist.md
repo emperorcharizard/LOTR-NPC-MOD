@@ -1066,3 +1066,15 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 196.3 No arrows lobbed into a ceiling indoors or under trees (the curve is traced before shooting)
 - [ ] 196.4 (1.0.38) An archer spawned facing away from an enemy in open ground at 16-20 blocks (inside the stand-off, so it never walks) turns and shoots; the open-ground bench still gives about the same shot counts as 1.0.37 (277/276)
 - [ ] 196.5 (1.0.39, re-run of 196.1 on 1.0.38: lobs fell 1-6 blocks past the wall, 0 hits, shooting stopped at about 25 s) The same wall 2 v 2 (archers about 11 blocks either side of a wall 3 high, battle log on). Expect (battle log turned on before spawning; a row is written when the arrow lands or hits, so add the flight): each archer's first arrow row about 5 s after spawning (1.1 s draw plus a lob's 3.5-4 s flight); "missed" arrow rows landing a median of about 1.5 blocks from the target (most under 2.5, none 4+ short); about 1 hit in 8-10 lobs; arrow rows from every archer for the whole run (60 s or more), not stopping at 25 s; no idle rows while the enemy stays within 24 blocks. Open-ground 1v1 at 18 blocks: first arrow row within about 2 s (draw plus 0.6 s flight), about 40% of arrow rows landed. Bench: /recruits battlelog now counts misses, so "arrows X/Y landed" is no longer X/X; compare X (hits) with 1.0.37's 277/276
+
+## 197. Wild NPCs pause longer and keep near their spawn group (1.0.40)
+Spawn groups with `/recruits zone spawnnow` inside a zone (NPCs from `/entity spawn` have no group and never regroup). Default config: WanderPauseSeconds 20, JoinFightRange 32. Keep within about 40 blocks of them (Synergy freezes AI past 48).
+- [ ] 197.1 A fresh group stands 10-30 s before anyone walks; after each wander walk an NPC stands another 10-30 s (time 10 walks: none shorter than 10 s, average about 20 s). Before, about 1-2 s
+- [ ] 197.2 Over 5 minutes with no enemies, the group stays together: no member ends up more than about 32 blocks from the rest for longer than one walk; no one is pulled back while within 32
+- [ ] 197.3 Move one member about 50 blocks from the others (lure it, or `/tp` it): within about 6 s it walks back (speed like a patrol, a little quicker than wandering) to within about 4-6 blocks of where the others stand, then pauses and wanders as usual
+- [ ] 197.4 Kill all but one of a group: the survivor wanders (with the long pause) and never walks off toward a dead member's spot
+- [ ] 197.5 A member hired by the player follows the player and is never pulled back to its old group; the others don't walk toward it. A wild rider keeps its short pauses and its 12-block leash; it is not pulled to the group
+- [ ] 197.6 Start a fight 30+ blocks from the group: fighters are not pulled back mid-fight; about 30 s after it ends, survivors more than 32 blocks from their group walk back
+- [ ] 197.7 Set WanderPauseSeconds 0 and `/recruits faction reload` (or restart): pauses go back to about 1.5 s. Save, quit and reload the world with a group spread out: they still regroup (herd id is saved)
+- [ ] 197.8 No new [Error] lines naming lotrnpcs, regroup or wander in server-main.log
+

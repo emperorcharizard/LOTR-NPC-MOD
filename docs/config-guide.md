@@ -133,7 +133,8 @@ Promotion needs both the XP and the coins in `PromotePrices`. The owner promotes
 | `MonsterCodes` | drifters, bowtorn, shivers, bells, locusts | Creatures every faction attacks on sight. `*` is a wildcard, e.g. `game:drifter-*`. |
 | `GrudgeSeconds` | 30 | How long NPCs keep fighting someone who hurt them or an ally. |
 | `CallForHelpRange` | 16 blocks | How far allies come to help. |
-| `JoinFightRange` | 32 blocks (0 = off) | How far a wild NPC that starts a fight calls idle wild NPCs of its faction; they call in turn, so a spread-out army joins. |
+| `JoinFightRange` | 32 blocks (0 = off) | How far a wild NPC that starts a fight calls idle wild NPCs of its faction; they call in turn, so a spread-out army joins. Also how far a wild NPC may stray from where most of its spawn group is before it walks back to them. |
+| `WanderPauseSeconds` | 20 (up to 600, 0 = the game's own) | Wild NPCs on foot stand a random half to one and a half times this between wander walks. |
 | `NpcVsNpcDamageMultiplier` | 0.5 (0 to 10) | Every hit this mod's NPCs land on anything that isn't a player is this times its damage (melee, arrows, charge hits after their x2.5). Hits on players, and players' hits, don't change. |
 | `BackHitMultiplier`, `BackArcDegrees` | 1.5, 120 | A hit on one of this mod's NPCs from within a cone this wide behind it does this times the damage. Fighting NPCs keep turned toward the nearest enemy and step backwards instead of turning their back. |
 | `RetreatSeconds` | 10 (1 to 60) | After the Retreat order, followers run back to their owner and start no fights for this long. |

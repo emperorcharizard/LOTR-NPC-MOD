@@ -39,6 +39,10 @@ namespace LotrNpcs
         long scanTarget;
         // When this NPC next grumbles (Grumbles.cs); 0 until its first tick.
         long nextGrumbleMs;
+        // 1.0.40: no wander walk before this (FactionConfig.WanderPauseSeconds after the last one), and the spawn
+        // group this NPC is filed under in factions.Herds.
+        long wanderAllowedMs;
+        long herd;
         EntityPartitioning partitions;
         ActionConsumable<Entity> onNeighbor;
 
@@ -79,7 +83,15 @@ namespace LotrNpcs
             base.AfterInitialized(onFirstSpawn);
             if (entity.Api.Side != EnumAppSide.Server) return;
             AiTaskManager tasks = entity.GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
-            if (tasks != null) tasks.OnShouldExecuteTask += AllowTask;
+            if (tasks != null)
+            {
+                tasks.OnShouldExecuteTask += AllowTask;
+                tasks.OnTaskStopped += TaskStopped;
+            }
+            // New and loaded NPCs also stand a while first, each its own time, so a group doesn't set off together.
+            PauseWander();
+            herd = (entity as EntityAgent)?.HerdId ?? 0;
+            factions?.Herds.Add(entity, herd);
             Looks.RefreshTypeName(entity);
             // Guard and shock classes and the tormented elves were taken out: NPCs of them still in a world turn into
             // their plain rank, or go, shortly after loading.
@@ -91,7 +103,14 @@ namespace LotrNpcs
         // task would turn NPCs away from their enemy.
         bool AllowTask(IAiTask task) =>
             !WeaponLineupSystem.InLineup(entity)
-            && !((task is AiTaskWander || task is AiTaskLookAround) && Fighting(entity.World.ElapsedMilliseconds));
+            && !((task is AiTaskWander || task is AiTaskLookAround) && Fighting(entity.World.ElapsedMilliseconds))
+            && !(task is AiTaskWander && entity.World.ElapsedMilliseconds < wanderAllowedMs);
+
+        void TaskStopped(IAiTask task) { if (task is AiTaskWander) PauseWander(); }
+
+        // Riders keep the game's short pause: their leash keeps them near (gen_testnpcs.py RIDER_WANDER_LEASH).
+        void PauseWander() => wanderAllowedMs = (entity as EntityAgent)?.MountedOn != null ? 0
+            : entity.World.ElapsedMilliseconds + FactionConfig.WanderPauseMs(factions?.Config.WanderPauseSeconds ?? 0, entity.World.Rand.NextDouble());
 
         /// <summary>The "maxhealth" the entity type's health behavior gives, or 0.</summary>
         public static float TypeMaxHealth(EntityProperties properties) => NpcTypeInfo.Of(properties)?.MaxHealth ?? 0;
@@ -324,6 +343,7 @@ namespace LotrNpcs
 
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
+            factions?.Herds.Remove(entity, herd);
             factions?.Spacing.Forget(entity.EntityId);
             factions?.Lines.Forget(entity.EntityId);
             base.OnEntityDespawn(despawn);

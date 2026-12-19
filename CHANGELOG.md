@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.40 (2026-12-18)
+- Wild NPCs on foot stand about 10 to 30 seconds between wander walks (they used to set off again after about a second). New setting `WanderPauseSeconds` in ModConfig/lotrnpcs-factions.json (default 20; 0 = the game's own short pause).
+- A wild NPC that wanders more than JoinFightRange (32 blocks) from where most of its spawn group is walks back to them, then wanders as before. No leash: they still roam, as a group. Recruits, riders and NPCs in a fight are not pulled back.
+
 ## 1.0.39 (2026-12-18)
 - Archers' lobs over walls now come down on their target. The aim ignored the air slowing the arrow, which over a lob's long flight made every arrow fall about 5 blocks short. Flat shots are a little more accurate too.
 - Archers loose their first arrow about a second after they have a target (they used to wait 2-3 s first).
