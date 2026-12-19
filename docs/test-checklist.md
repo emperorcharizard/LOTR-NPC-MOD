@@ -1053,7 +1053,7 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 - [ ] 194.1 Place a firepit (built, lit or not) near a group of wild NPCs: within about 10 s idle ones walk to it and take places round it about 2 blocks out, facing the fire
 - [ ] 194.2 About two in three sit on the floor, the rest stand; after 30 to 90 s they get up and wander, and come back later
 - [ ] 194.3 An enemy or a hostile player coming near gets them up and fighting at once (no sitting pose left on a fighter)
-- [ ] 194.4 Recruits, riders and lineup NPCs never camp; zone patrols keep patrolling
+- [ ] 194.4 Recruits, riders and lineup NPCs never camp; zone patrols keep patrolling. Failed on 1.0.40 (2026-12-18): a wild Angmar rider on a dire wolf spawned 6 blocks from a firepit camped 64 of 96 s. Fixed in 1.0.41: re-run as 198.1
 
 ## 195. Cheaper sight checks (1.0.36)
 - [ ] 195.1 NPCs still find enemies as fast as before in open ground, and still don't target through walls
@@ -1063,7 +1063,7 @@ Five shared sets cut from CC0 recordings by `tools/make_sounds.py`, four hurt an
 ## 196. Arcing archer shots (1.0.37)
 - [ ] 196.1 An archer with a low wall or a hill between it and an enemy 8+ blocks away lobs arrows over it (steep, high arc) and hits now and then; it no longer just stands idle. 1.0.38 re-run (failed on 1.0.37, 2026-12-18): 2 v 2 archers 20-22 blocks apart (within 24), a wall 13 long and 3 high between, spawned fresh with no walking first; each archer with a target turns to it and looses within about 2 s (battle log: shots, not FactionShoot idle rows)
 - [ ] 196.2 Open-ground shots still fly the flat low arc as before; close targets (under 8 blocks) behind cover are not lobbed at
-- [ ] 196.3 No arrows lobbed into a ceiling indoors or under trees (the curve is traced before shooting)
+- [ ] 196.3 No arrows lobbed into a ceiling indoors or under trees (the curve is traced before shooting). Failed on 1.0.40 (2026-12-18): an archer under a 3-high roof, a 4-high wall between it and a penned enemy 19 blocks off, walked to the roof edge and shot 9 arrows flat into the wall. Fixed in 1.0.41: re-run as 198.2
 - [ ] 196.4 (1.0.38) An archer spawned facing away from an enemy in open ground at 16-20 blocks (inside the stand-off, so it never walks) turns and shoots; the open-ground bench still gives about the same shot counts as 1.0.37 (277/276)
 - [ ] 196.5 (1.0.39, re-run of 196.1 on 1.0.38: lobs fell 1-6 blocks past the wall, 0 hits, shooting stopped at about 25 s) The same wall 2 v 2 (archers about 11 blocks either side of a wall 3 high, battle log on). Expect (battle log turned on before spawning; a row is written when the arrow lands or hits, so add the flight): each archer's first arrow row about 5 s after spawning (1.1 s draw plus a lob's 3.5-4 s flight); "missed" arrow rows landing a median of about 1.5 blocks from the target (most under 2.5, none 4+ short); about 1 hit in 8-10 lobs; arrow rows from every archer for the whole run (60 s or more), not stopping at 25 s; no idle rows while the enemy stays within 24 blocks. Open-ground 1v1 at 18 blocks: first arrow row within about 2 s (draw plus 0.6 s flight), about 40% of arrow rows landed. Bench: /recruits battlelog now counts misses, so "arrows X/Y landed" is no longer X/X; compare X (hits) with 1.0.37's 277/276
 
@@ -1078,3 +1078,9 @@ Spawn groups with `/recruits zone spawnnow` inside a zone (NPCs from `/entity sp
 - [ ] 197.7 Set WanderPauseSeconds 0 and `/recruits faction reload` (or restart): pauses go back to about 1.5 s. Save, quit and reload the world with a group spread out: they still regroup (herd id is saved)
 - [ ] 197.8 No new [Error] lines naming lotrnpcs, regroup or wander in server-main.log
 
+## 198. Riders never camp; archers hold fire with no clear shot (1.0.41)
+Battle log on (`/recruits battlelog on`) for 198.2 and 198.3; keep within about 40 blocks (Synergy).
+- [ ] 198.1 (194.4 re-run) Place a firepit, then spawn wild riders 4-8 blocks from it (e.g. an Angmar rider: `/entity spawn` the rider type, or `/recruits zone spawnnow` in a zone with riders) and a few wild foot NPCs of the same faction. Watch 2 minutes: the riders never ride to the fire or stand by it (with DebugCommands on, server-main.log's "[lotrnpcs] rider ... tasks" lines never show Camp); the foot NPCs still take places round the fire within about 10 s. Then save, quit, reload next to the fire: still no rider camps
+- [ ] 198.2 (196.3 re-run) The same build as on 1.0.40: an archer under a roof 3 high, a wall 4 high between it and a penned enemy about 19 blocks off. Expect: no arrow rows from that archer and no arrows stuck in the wall face, for 60 s or more, wherever it stands under the roof or at its edge. If it wanders to the roof edge and the lob over the wall is really clear from there, it may lob (steep arrows over the wall, landing near the pen), never flat shots into the wall. It does not walk out to find a shot (not added, owner 2026-12-18)
+- [ ] 198.3 Archery still works: open ground 1v1 at 18 blocks shoots as in 196.5 (first arrow row within about 2 s, about 40% landed); the wall 3 high 2 v 2 of 196.5 still lobs over the wall (first arrow row about 5 s after spawning, missed rows a median of about 1.5 blocks from the target)
+- [ ] 198.4 No new [Error] lines naming lotrnpcs, camp or shoot in server-main.log

@@ -156,6 +156,26 @@ namespace LotrNpcs
             return true;
         }
 
+        /// <summary>1.0.41 (check 196.3): where the arrow starts, ArrowAhead in front of the eye toward the target. The
+        /// clear-shot check and Shoot both use it. Up to 1.0.40 Shoot spawned the arrow with Vec3d.Ahead, which goes
+        /// backwards for an entity's yaw (it subtracts sin/cos), so the arrow left 0.4 behind the eye while the check
+        /// judged from 0.4 in front.</summary>
+        public static Vec3d ShotStart(Vec3d eye, double targetX, double targetZ) => Sight.Toward(eye, targetX, targetZ, Sight.ArrowAhead);
+
+        /// <summary>1.0.41 (check 196.3): the shot an archer may loose from 'from' at 'to': the straight line clear
+        /// (high false), or, 8+ blocks away horizontally, the lob whose whole curve (with drag) is clear (high true).
+        /// False when neither is: the archer holds fire. Up to 1.0.40 Shoot picked between the two again from its own
+        /// start point and, with both blocked there, fell back to the low shot straight into the wall.</summary>
+        public static bool PickShot(Vec3d from, Vec3d to, double speed, double gravity, double drag, System.Func<Vec3d, Vec3d, bool> clear, out bool high)
+        {
+            high = false;
+            if (clear(from, to)) return true;
+            double dx = to.X - from.X, dz = to.Z - from.Z;
+            if (dx * dx + dz * dz < AiTaskFactionShoot.LobMinDistance * AiTaskFactionShoot.LobMinDistance) return false;
+            high = SolveArc(from, to, speed, gravity, out Vec3d v, true, drag) && ArcClear(from, to, v, gravity, AiTaskFactionShoot.LobSegments, clear, drag);
+            return high;
+        }
+
         /// <summary>1.0.38 (check 196.1): the shoot task's turn speed. It borrows the path traverser's, but vanilla sets
         /// that only when the NPC starts walking (WaypointsTraverser.BeginGo), so an archer that saw its target behind a
         /// wall before it ever walked (wander is off in a fight) had 0, never faced the target and never loosed.
@@ -290,14 +310,15 @@ namespace LotrNpcs
         /// don't stop the shot: our arrows fly through the archer's friends without hurting them
         /// (LotrNpcsArrow.CanHitTarget), so holding would only cost damage. Archery.FriendInLine is kept for the
         /// tests and in case the rule comes back.</summary>
-        public bool ClearShot(Entity target)
+        public bool ClearShot(Entity target) => target.Pos.Dimension == entity.Pos.Dimension && PickShot(target, Archery.Chest(target), out _, out _);
+
+        // Judged from where the arrow starts (Archery.ShotStart), the same point Shoot spawns it at. From the eye itself,
+        // a steep line down from just behind a ledge clipped the ledge, so an archer on a cliff's edge never picked a
+        // target below.
+        bool PickShot(Entity target, Vec3d to, out Vec3d from, out bool high)
         {
-            if (target.Pos.Dimension != entity.Pos.Dimension) return false;
-            // Judged from where the arrow starts, ArrowAhead in front of the eye toward the target, as Shoot spawns
-            // it. From the eye itself, a steep line down from just behind a ledge clipped the ledge, so an archer on
-            // a cliff's edge never picked a target below.
-            Vec3d from = Sight.Toward(Archery.Eye(entity), target.Pos.X, target.Pos.Z, Sight.ArrowAhead), to = Archery.Chest(target);
-            return Sight.Clear(entity.World, this, from, to) || LobClear(from, to);
+            from = Archery.ShotStart(Archery.Eye(entity), target.Pos.X, target.Pos.Z);
+            return Archery.PickShot(from, to, arrowSpeed, gravityFactor * GlobalConstants.GravityPerSecond, drag, (a, b) => Sight.Clear(entity.World, this, a, b), out high);
         }
 
         /// <summary>1.0.37 (owner's feature list, arcing shots): when the straight line is blocked, a target at least
@@ -305,13 +326,6 @@ namespace LotrNpcs
         /// (LobSegments traces, only tried after the straight line failed).</summary>
         public const double LobMinDistance = 8;
         public const int LobSegments = 8;
-        bool LobClear(Vec3d from, Vec3d to)
-        {
-            double dx = to.X - from.X, dz = to.Z - from.Z;
-            if (dx * dx + dz * dz < LobMinDistance * LobMinDistance) return false;
-            double gravity = gravityFactor * GlobalConstants.GravityPerSecond;
-            return Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d v, true, drag) && Archery.ArcClear(entity.World, this, from, to, v, gravity, LobSegments, drag);
-        }
 
         /// <summary>In range with a clear shot (an archer that can shoot back at its attacker doesn't
         /// hide).</summary>
@@ -394,11 +408,8 @@ namespace LotrNpcs
             if (shotAtMs == 0 && elapsed >= drawMs)
             {
                 bool facing = Math.Abs(yawDist) < 20 * GameMath.DEG2RAD;
-                if (facing && InShootingRange(targetEntity) && ClearShot(targetEntity))
-                {
-                    Shoot(targetEntity);
-                    shotAtMs = now;
-                }
+                // Shoot checks the line from where it stands now and doesn't loose without a clear one (1.0.41).
+                if (facing && InShootingRange(targetEntity) && Shoot(targetEntity)) shotAtMs = now;
                 // The target ducked away or behind a block: give up after a moment and look again.
                 else if (elapsed > drawMs + 1500) return false;
             }
@@ -426,22 +437,21 @@ namespace LotrNpcs
             weapon?.Raise();
         }
 
-        void Shoot(Entity target)
+        /// <summary>Looses one arrow at the target; false (nothing loosed) when neither the straight line nor the
+        /// lob is clear from where the archer stands now.</summary>
+        bool Shoot(Entity target)
         {
             EntityProperties type = entity.World.GetEntityType(projectileCode);
             if (type == null)
             {
                 if (!warnedNoProjectile) entity.World.Logger.Warning("[lotrnpcs] Archer {0}: projectile {1} does not exist.", entity.Code, projectileCode);
                 warnedNoProjectile = true;
-                return;
+                return false;
             }
-            Entity arrow = entity.World.ClassRegistry.CreateEntity(type);
-            if (!(arrow is IProjectile projectile)) return;
-            Vec3d from = Archery.Eye(entity).Ahead(0.4, 0, entity.Pos.Yaw);
             Vec3d to = Archery.Chest(target);
             double gravity = gravityFactor * GlobalConstants.GravityPerSecond;
-            // The lob when the straight line is blocked and its curve is clear (LobClear).
-            bool high = !Sight.Clear(entity.World, this, from, to) && LobClear(from, to);
+            // The low shot when the straight line is clear, the lob when only its curve is; else hold fire.
+            if (!PickShot(target, to, out Vec3d from, out bool high)) return false;
             // Lead a moving target by its motion over the flight time, as vanilla does (a lob flies longer).
             double flight = from.DistanceTo(to) / arrowSpeed * 60;
             if (Archery.SolveArc(from, to, arrowSpeed, gravity, out Vec3d first, high, drag))
@@ -453,7 +463,11 @@ namespace LotrNpcs
             double speed = arrowSpeed;
             Vec3d velocity = null;
             for (int i = 0; i < 10 && !Archery.SolveArc(from, to, speed, gravity, out velocity, high, drag); i++) speed *= 1.1;
-            if (velocity == null || velocity.Length() < 1e-6) return;
+            if (velocity == null || velocity.Length() < 1e-6) return false;
+            // A lob grazes the wall top: its curve to the led aim point has to be clear too.
+            if (high && !Archery.ArcClear(entity.World, this, from, to, velocity, gravity, LobSegments, drag)) return false;
+            Entity arrow = entity.World.ClassRegistry.CreateEntity(type);
+            if (!(arrow is IProjectile projectile)) return false;
             double spread = dispersionDeg;
             velocity = Archery.Scatter(velocity, (entity.World.Rand.NextDouble() * 2 - 1) * spread, (entity.World.Rand.NextDouble() * 2 - 1) * spread);
 
@@ -481,6 +495,7 @@ namespace LotrNpcs
                 if (animMeta != null) entity.AnimManager?.StopAnimation(animMeta.Code);
                 if (meta != null) entity.AnimManager?.StartAnimation(meta);
             }
+            return true;
         }
     }
 

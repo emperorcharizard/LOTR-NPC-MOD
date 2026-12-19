@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.41 (2026-12-19)
+- Riders never sit at campfires. A wild rider is put on its mount a moment after it appears, and in that moment it could start camping and then ride to the fire and stand there for up to a minute and a half.
+- Archers with no clear shot hold fire. The arrow used to leave from just behind the archer while the shot was checked from just in front, so at the edge of a roof an archer saw a lob, found it blocked when it came to shoot, and fired flat into the wall instead. The arrow now leaves from where the shot is checked, and an archer only looses when the straight line or the lob is clear from where it stands.
+
 ## 1.0.40 (2026-12-18)
 - Wild NPCs on foot stand about 10 to 30 seconds between wander walks (they used to set off again after about a second). New setting `WanderPauseSeconds` in ModConfig/lotrnpcs-factions.json (default 20; 0 = the game's own short pause).
 - A wild NPC that wanders more than JoinFightRange (32 blocks) from where most of its spawn group is walks back to them, then wanders as before. No leash: they still roam, as a group. Recruits, riders and NPCs in a fight are not pulled back.

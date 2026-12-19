@@ -111,7 +111,7 @@ namespace LotrNpcs
             List<Entity> herd = factions?.Herds.Of(entity.HerdId);
             double range = factions?.Config.JoinFightRange ?? 0;
             if (herd == null || member == null || range <= 0 || WeaponLineupSystem.InLineup(entity)
-                || !Eligible(Recruit.OwnerUidOf(entity) != null, entity.MountedOn != null, member.InCombat(now))) return returning = false;
+                || !Eligible(Recruit.OwnerUidOf(entity) != null, Riders.IsRiding(entity), member.InCombat(now))) return returning = false;
             var group = new List<HerdMember>(herd.Count);
             foreach (Entity e in herd) group.Add(new HerdMember(e.EntityId, e.Pos.X, e.Pos.Z, e.Alive && Recruit.OwnerUidOf(e) == null));
             if (!Centre(entity.EntityId, group, range, out double cx, out double cz, out bool strays)) return returning = false;

@@ -109,7 +109,7 @@ namespace LotrNpcs
         void TaskStopped(IAiTask task) { if (task is AiTaskWander) PauseWander(); }
 
         // Riders keep the game's short pause: their leash keeps them near (gen_testnpcs.py RIDER_WANDER_LEASH).
-        void PauseWander() => wanderAllowedMs = (entity as EntityAgent)?.MountedOn != null ? 0
+        void PauseWander() => wanderAllowedMs = entity is EntityAgent agent && Riders.IsRiding(agent) ? 0
             : entity.World.ElapsedMilliseconds + FactionConfig.WanderPauseMs(factions?.Config.WanderPauseSeconds ?? 0, entity.World.Rand.NextDouble());
 
         /// <summary>The "maxhealth" the entity type's health behavior gives, or 0.</summary>

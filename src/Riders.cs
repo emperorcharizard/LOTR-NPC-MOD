@@ -46,6 +46,14 @@ namespace LotrNpcs
         }
 
         /// <summary>Whether this NPC type is a rider whose mount can be had here (otherwise the rank isn't offered).</summary>
+        /// <summary>1.0.41 (check 194.4): a rider counts as riding from its first tick, not only once seated. A wild
+        /// rider spawns on foot and EntityBehaviorRider seats it SettleMs (1.5 s) later, and a loaded rider is put back
+        /// on its saddle a moment after loading; a MountedOn check alone let it start foot-only tasks (camp) in that
+        /// window. Only a rider whose mount is lost (MountLostAttr) is on foot.</summary>
+        public static bool IsRiding(EntityAgent e) =>
+            Riding(e.MountedOn != null, e.GetBehavior<EntityBehaviorRider>() != null, e.WatchedAttributes.GetBool(MountLostAttr));
+        public static bool Riding(bool seated, bool riderType, bool mountLost) => seated || (riderType && !mountLost);
+
         public static bool CanHaveMount(IWorldAccessor world, EntityProperties riderType) => AvailableMounts(world, riderType).Length > 0;
 
         /// <summary>The yaw a mount turns to this step: toward want, at most maxStep radians (the game's yaw convention).</summary>

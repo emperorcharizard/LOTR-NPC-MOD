@@ -1140,6 +1140,13 @@ public static class Program {
             && !AiTaskCamp.IsFire("chest-east") && !AiTaskCamp.IsFire(null)
             && Math.Abs(rx0 - 10.5) < 1e-9 && Math.Abs(rz0 - (20.5 + AiTaskCamp.RingRadius)) < 1e-9 && Math.Abs(rx4 - 10.5) < 1e-9 && Math.Abs(rz4 - (20.5 - AiTaskCamp.RingRadius)) < 1e-9,
             "1.0.35: built firepits and other mods' campfires count as fires (a firepit being laid doesn't); campers take one of 8 spots 2.2 blocks round it, by id");
+        // 1.0.41 (check 194.4 on 1.0.40): a wild rider camped 64 s: it spawns on foot and is seated 1.5 s later, and
+        // camp only asked MountedOn.
+        Check(AiTaskCamp.MayCamp(false, Riders.Riding(false, false, false), false)
+            && !AiTaskCamp.MayCamp(false, Riders.Riding(false, true, false), false) && !AiTaskCamp.MayCamp(false, Riders.Riding(true, true, false), false)
+            && !AiTaskCamp.MayCamp(false, Riders.Riding(true, false, false), false) && AiTaskCamp.MayCamp(false, Riders.Riding(false, true, true), false)
+            && !AiTaskCamp.MayCamp(true, false, false) && !AiTaskCamp.MayCamp(false, false, true),
+            "1.0.41: riders never camp, also before they are first seated (spawn, load); foot NPCs and a rider whose mount died do; recruits and lineup NPCs don't");
         // 1.0.40 regroup and wander pause.
         {
             HerdMember M(long id, double x, double z, bool counts = true) => new HerdMember(id, x, z, counts);
@@ -1997,6 +2004,40 @@ public static class Program {
                 // which the archer turns (the 1.0.38 check above: even from facing away).
                 Check((int)shoot["initialMinCoolDown"] == 0 && (int)shoot["initialMaxCoolDown"] == 0 && (int)shoot["drawMs"] <= 1200,
                     "1.0.39: an archer looses its first arrow about 1.1 s after it has a target (no initial cooldown, draw 1.1 s)");
+                // 1.0.41 (check 196.3 on 1.0.40): an archer under a roof 3 high, a wall 4 high between it and a penned
+                // enemy 19 blocks off, shot 9 arrows flat into the wall. Floor y 64; roof y 67-68 from x -10 to 3; wall
+                // x 7-8, y 64-68, z -6.5 to 6.5; enemy chest at x 19.
+                bool InRoof(double x, double y, double z) => x >= -10 && x <= 3 && y >= 67 && y <= 68 && z >= -6 && z <= 6;
+                bool InHighWall(double x, double y, double z) => x >= 7 && x <= 8 && y >= 64 && y <= 68 && z >= -6.5 && z <= 6.5;
+                System.Func<Vec3d, Vec3d, bool> Traced(System.Func<double, double, double, bool> solid) => (a, b) =>
+                {
+                    for (int i = 0; i <= 400; i++)
+                    {
+                        double t = i / 400.0;
+                        if (solid(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t)) return false;
+                    }
+                    return true;
+                };
+                var roofAndWall = Traced((x, y, z) => InRoof(x, y, z) || InHighWall(x, y, z));
+                var pen = new Vec3d(19, 65.1, 0.5);
+                bool Pick(Vec3d eye, Vec3d target, System.Func<Vec3d, Vec3d, bool> clear, out bool high) =>
+                    Archery.PickShot(Archery.ShotStart(eye, target.X, target.Z), target, 28, g, drag, clear, out high);
+                bool underRoof = Pick(new Vec3d(0.5, 65.6, 0.5), pen, roofAndWall, out _);
+                // At the roof edge (eye 0.2 inside it) the arrow starts 0.2 outside; 1.0.40 started it 0.4 behind the eye.
+                var edgeEye = new Vec3d(2.8, 65.6, 0.5);
+                bool fromEdge = Pick(edgeEye, pen, roofAndWall, out bool edgeHigh);
+                bool oldStart = Archery.PickShot(edgeEye.Clone().Ahead(0.4, 0f, (float)Math.Atan2(pen.X - edgeEye.X, pen.Z - edgeEye.Z)), pen, 28, g, drag, roofAndWall, out _);
+                var start = Archery.ShotStart(edgeEye, pen.X, pen.Z);
+                Check(!underRoof && !roofAndWall(Archery.ShotStart(new Vec3d(0.5, 65.6, 0.5), pen.X, pen.Z), pen),
+                    "1.0.41: under a roof 3 high with a wall 4 high in the way (straight line and lob both blocked) the archer holds fire");
+                Check(Math.Abs(start.X - (edgeEye.X + Sight.ArrowAhead)) < 1e-9 && fromEdge && edgeHigh && !oldStart,
+                    "1.0.41: the arrow starts 0.4 in front of the eye, where the shot is judged (1.0.40 spawned it 0.4 behind: from there, under the roof, it found no shot and fired flat)");
+                var open = Traced((x, y, z) => false);
+                bool straight = Pick(new Vec3d(0.5, 65.6, 0.5), pen, open, out bool straightHigh);
+                bool lobbedOver = Pick(new Vec3d(0.5, 65.6, 0.5), pen, Traced(InHighWall), out bool lobHigh);
+                bool tooClose = Pick(new Vec3d(3.5, 65.6, 0.5), new Vec3d(10, 65.1, 0.5), Traced(InHighWall), out _);
+                Check(straight && !straightHigh && lobbedOver && lobHigh && !tooClose,
+                    "1.0.41: open ground shoots straight; over the wall 4 high with no roof it lobs; a blocked target under 8 blocks gets no shot");
             }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");

@@ -48,12 +48,15 @@ namespace LotrNpcs
             z = fz + Math.Cos(a) * RingRadius;
         }
 
+        /// <summary>Recruits, riders (Riders.IsRiding: also before they are first seated) and lineup NPCs never camp.</summary>
+        public static bool MayCamp(bool hired, bool riding, bool inLineup) => !hired && !riding && !inLineup;
+
         public override bool ShouldExecute()
         {
             long now = entity.World.ElapsedMilliseconds;
             if (now < nextCheckMs) return false;
             nextCheckMs = now + entity.World.Rand.Next(CheckMinMs, CheckMaxMs + 1);
-            if (Recruit.OwnerUidOf(entity) != null || entity.MountedOn != null || WeaponLineupSystem.InLineup(entity)) return false;
+            if (!MayCamp(Recruit.OwnerUidOf(entity) != null, Riders.IsRiding(entity), WeaponLineupSystem.InLineup(entity))) return false;
             EntityBehaviorFactionMember member = entity.GetBehavior<EntityBehaviorFactionMember>();
             if (member == null || member.InCombat(now)) return false;
             fire = NearestFire();
@@ -106,6 +109,7 @@ namespace LotrNpcs
         public override bool ContinueExecute(float dt)
         {
             seconds += dt;
+            if (Riders.IsRiding(entity)) return false;
             long now = entity.World.ElapsedMilliseconds;
             if (!arrived)
             {
