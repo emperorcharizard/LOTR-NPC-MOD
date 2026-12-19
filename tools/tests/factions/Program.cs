@@ -1828,14 +1828,14 @@ public static class Program {
                 "the pulled Moria bows meet the draw hand at x 2.85 (y -10.5, -13.3, -16.1) and share the bow's one texture");
             var gw = HeldWeapon(entityFiles["test-goblin-warrior"], "client");
             var goblinAnims = entityFiles["test-goblin-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
-            Check(Gap(HandPoint(Tf("mmsword"), 3.6, 0.9, 8), new double[] { 0, 0, 0 }) < 0.002 && Gap(HandPoint(Tf("mmspear"), -4, 0.75, 8), new double[] { 0, 0, 0 }) < 0.002
+            Check(Gap(HandPoint(Tf("mmsword"), 3.6, 0.9, 8), new double[] { 0, 0, 0 }) < 0.002 && Gap(HandPoint(Tf("mmspear"), -6.5, 0.75, 8), new double[] { 0, 0, 0 }) < 0.002
                 && (string)goblinAnims["lotrnpcs-mmsword-attack"]["animation"] == "falx" && (string)goblinAnims["lotrnpcs-mmspear-attack"]["animation"] == "spearhit"
-                && (string)goblinAnims["lotrnpcs-mmspear-hold"]["animation"] == "spearidle"
+                && (string)goblinAnims["lotrnpcs-mmspear-hold"]["animation"] == "elfswordhold"
                 && ((JObject)goblinAnims["lotrnpcs-mmspear-hold"]["elementWeight"]).Properties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(new[] { "ItemAnchor", "LowerArmR", "UpperArmR" })
                 && (string)gw["weapons"][1]["holdAnimation"] == "lotrnpcs-mmspear-hold" && gw["weapons"][0]["holdAnimation"] == null
                 && JToken.DeepEquals(gw, HeldWeapon(entityFiles["test-goblin-warrior"], "server")) && HeldWeapon(entityFiles["test-goblin"], "server") == null
                 && lang["item-orcweapon-mmsword"] != null && lang["item-orcweapon-mmspear"] != null && lang["item-orcweapon-mmbow"] != null,
-                "the sword is swung like the scimitar and the spear thrust, each held by its grip; between thrusts only the right arm holds the spear level; the rankless legacy goblin stays unarmed");
+                "the sword is swung like the scimitar and the spear thrust, each held by its grip; between thrusts only the right arm holds the spear upright (1.0.47, elfswordhold); the rankless legacy goblin stays unarmed");
             // 0.0.76: the owner's Blockbench weapons, each held by its grip (measured on the converted models).
             Check(new (string item, double x, double y, double z)[] { ("dwaxe", -3, 3.97, 7.37), ("dwbattleaxe", -13, 1.05, 8.05), ("dwdagger", -6, 2.5, 8.1), ("dwspear", -8.6, 0, 8), ("elfspear", 1.15, 0, 11.39), ("hdspear", 11, 1, 26.2), ("poleaxe", 9.27, 0.75, 8) }
                     .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002) && Math.Abs((double)Tf("elfspear")["scale"] - 0.667) < 0.001,
@@ -1845,6 +1845,10 @@ public static class Program {
             Check(new (string item, double x, double y, double z)[] { ("kiteshield", 8.0, 21.9, 12.8 - 1.4 + 1.0), ("eastshield", 6.25, 16.0, 7.38 - 1.4 + 1.0), ("gondorshield", 7.5, 16.68, 7.3 - 1.4 + 1.75), ("dwtowershield", 5.25, 18.0, 7.3 - 1.4 + 1.0), ("dwshield", 7.0, 17.85, 4.9 - 1.4 + 1.0) }
                     .All(g => Gap(HandPoint(OffTf(g.item), g.x, g.y, g.z), mordorGrip) < 0.002 && Math.Abs((double)OffTf(g.item)["rotation"]["z"] - ((double)OffTf("shield")["rotation"]["z"] - 90)) < 0.01),
                 "the new shields are held like the Mordor shield, turned a quarter to stand along the forearm, each by its handle slid 1.4 px out so it clears the arm (the dwarven ones 1 px back in since 0.0.96, owner: \"a little bit closer\"; 0.0.100: the kite and Easterling 1 px and the Gondorian 1.75 px in, so the hand meets the handle)");
+            // 1.0.47 (LOTR Art): the elven shield a further quarter turn (upright, point down), held at its bar's lower end.
+            Check(Gap(HandPoint(OffTf("elfshield"), 8.0, 18.5, 0.5 - 1.4 + 0.5), mordorGrip) < 0.002
+                    && Math.Abs((double)OffTf("elfshield")["rotation"]["z"] - ((double)OffTf("shield")["rotation"]["z"] - 180)) < 0.01,
+                "1.0.47: the elven shield stands upright along the forearm, point down, held at the lower end of its bar, 0.5 px in");
             // 0.0.112: the owner's new swords, spears, Easterling axe and steel hammers, each held by its grip; the Black
             // Numenorean shield (no handle) where the kite shield's grip is, 0.1 px behind its rim.
             Check(new (string item, double x, double y, double z)[] { ("gdsword", 2.5, 0, 8), ("gdsteelsword", 2.5, 0, 8), ("rhsword", 2.5, 0, 8), ("bnsteelsword", 2.5, 0, 8), ("morgulblade", 2.5, 0, 8),
@@ -2420,7 +2424,7 @@ public static class Program {
             // like the Misty Mountains orcs hold it.
             var gbAnims = entityFiles["test-gundabadorc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
             Check(new[] { "recruit", "warrior", "captain" }.All(k => Items("test-gundabadorc-" + k).SequenceEqual(new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe", "lotrnpcs:orcweapon-mmspear", "game:club-scrapmace-scrap" }))
-                && (string)gbAnims["lotrnpcs-mmspear-attack"]["animation"] == "spearhit" && (string)gbAnims["lotrnpcs-mmspear-hold"]["animation"] == "spearidle"
+                && (string)gbAnims["lotrnpcs-mmspear-attack"]["animation"] == "spearhit" && (string)gbAnims["lotrnpcs-mmspear-hold"]["animation"] == "elfswordhold"
                 && (string)HeldWeapon(entityFiles["test-gundabadorc-captain"], "server")["weapons"][2]["holdAnimation"] == "lotrnpcs-mmspear-hold",
                 "Gundabad orcs carry the orc dagger, the orc axe, the Moria spear (thrust and held as the Misty Mountains orcs do) or the game's scrap mace (0.0.101)");
             // 0.0.82 (owner's loadout list, "prefer spears" and the like): weights stay where there is more than one model.

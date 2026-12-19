@@ -186,13 +186,18 @@ WEAPONS = {
 # level at the side, and thrust with the game's spearhit (impact frame 10, as the poleaxe had until 0.0.68). Between
 # thrusts the right arm holds the game's spearidle pose (the arm at rest) so the walk's arm swing doesn't drive the butt
 # into the ground (checked offline, walk frame 10). Only the right arm is held, so the shield arm moves as before.
+# (1.0.47: held upright with elfswordhold instead, below.)
 MM_WEAPONS = {
     "mmsword": {"model": "misty_mountain_orc_sword.json", "atlas": "Moria Orc Sword Texture.png", "name": "Orc sword",
                 "grip": (3.6, 0.9), "rotation": {}, "attack": "falx", "impact": 12.5},
     # 1.0.22 (owner, 2026-12-02: the Misty Mountains spear "is small in comparison to all the others"): 1.2x, 2.7
     # blocks held (was 2.25; Haradrim 2.35, Rohirric 2.44, Numenorean 2.9). Same grip point on the model.
+    # 1.0.47 (LOTR Art, owner approved: carried level at the hip, wanted sloped or upright): held upright between
+    # thrusts with the elven longsword's elfswordhold on the right arm only (no new animation): shaft 87 degrees up
+    # before the right chest, hand at 1.16. Grip 2.5 units nearer the butt (-4 -> -6.5) so the butt stays off the
+    # ground in every walk and sprint frame (0.01 at the lowest; at -4 it went 0.09 into it). Nothing enters the body.
     "mmspear": {"model": "moria_spear.json", "atlas": "Moria Spear Texture.png", "name": "Orc spear",
-                "grip": (-4.0, 0.75), "rotation": {}, "attack": "spearhit", "impact": 10, "hold": "spearidle",
+                "grip": (-6.5, 0.75), "rotation": {}, "attack": "spearhit", "impact": 10, "hold": "elfswordhold",
                 "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor"], "scale": round(WEAPON_SCALE * 1.2, 3)},
 }
 # 0.0.76 (user, 2026-11-04): the owner's Blockbench models, converted by tools/bbmodel_to_vs.py (originals in
@@ -582,7 +587,7 @@ SHIELD_OUT = 1.4
 # visibly not touching the handle). Moved in like the others: kite and Easterling 1.0, Gondor 0.75 -> 1.75. Now every
 # shield touches the hand; their backs sink at most 0.44 px into the forearm (Mordor's 0.38, Haradrim's 0.69, hidden
 # behind the shield) and 0.31 into the upper arm (the dwarven tower shield's 0.25).
-SHIELD_IN = {"dwtowershield": 1.0, "dwshield": 1.0, "elfshield": 1.0, "boromirshield": 1.0, "gondorshield": 1.75,
+SHIELD_IN = {"dwtowershield": 1.0, "dwshield": 1.0, "elfshield": 0.5, "boromirshield": 1.0, "gondorshield": 1.75,
              "kiteshield": 1.0, "eastshield": 1.0}
 _NEW_SHIELD_ROT = dict(SHIELD["hand"]["rotation"], z=SHIELD["hand"]["rotation"]["z"] - 90)
 # 0.0.156 (owner, 2026-11-16: "whatever shield this is, has a messed up texture"): the kite shield's emblem is a mosaic of
@@ -614,8 +619,13 @@ GONDOR_SHIELD = {"source": "gondorian_shield.bbmodel", "name": "Gondorian shield
                  "hand": place_grip(SHIELD["hand"], MORDOR_GRIP, (7.5, 16.68, 7.3 - SHIELD_OUT + SHIELD_IN["gondorshield"]), _NEW_SHIELD_ROT)}
 BOROMIR_SHIELD = {"source": "boromir_shield.bbmodel", "name": "Gondorian round shield",
                   "hand": place_grip(SHIELD["hand"], MORDOR_GRIP, (6.0, 9.0, 2.5 - SHIELD_OUT + SHIELD_IN["boromirshield"]), _NEW_SHIELD_ROT)}
+# 1.0.47 (LOTR Art, owner approved: it lay on its side, long axis level, point to the back): a quarter turn further
+# (z -357.9), point down, and held at the bar's lower end (y 18.5, the bar running up the forearm) so the point stays
+# 0.12 block off the ground at rest and 0.02 at the lowest walk frame (at the bar's middle it went 0.19 below).
+# shieldfit on the elf body: SHIELD_IN 0.5, nothing into the bare body, 0.46 px into a 1 px torso / 0.5 px arm margin.
 ELF_SHIELD = {"source": "elven_shield.bbmodel", "name": "Elven shield",
-              "hand": place_grip(SHIELD["hand"], MORDOR_GRIP, (8.0, 24.5, 0.5 - SHIELD_OUT + SHIELD_IN["elfshield"]), _NEW_SHIELD_ROT)}
+              "hand": place_grip(SHIELD["hand"], MORDOR_GRIP, (8.0, 18.5, 0.5 - SHIELD_OUT + SHIELD_IN["elfshield"]),
+                                 dict(_NEW_SHIELD_ROT, z=_NEW_SHIELD_ROT["z"] - 90))}
 # 0.0.97 (owner, 2026-11-07: haradrim_light_shield.bbmodel and haradrim_heavy_shield.bbmodel, no notes): both face +Z
 # with the grip and a forearm strap behind. Each turned so it stands along the forearm with the strap toward the
 # elbow (checked offline: the forearm runs from the grip toward the strap): the light shield (upright, long axis Y,
@@ -1976,7 +1986,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.46",
+        "version": "1.0.47",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

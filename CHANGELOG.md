@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.47 (2026-12-19)
+Hold fixes from LOTR Art's review of 1.0.42 (owner approved):
+- The elven shield stands upright along the left forearm, point down, instead of lying on its side with the point sticking out behind the hip.
+- Misty Mountains and Gundabad orcs (and Mordor riders) hold the orc spear upright before the right shoulder between thrusts, instead of level at the hip. The thrust is unchanged.
+- The Haradrim curved sword and the Easterling axe are unchanged: checked offline, the sword already rests level and pointing forward like the other swords, and the axe does not pass through the body.
+
 ## 1.0.46 (2026-12-19)
 - NPCs that traded blows and then lost sight of each other (a wall between them) give up about 5 seconds after they last saw or were hit by the other. Before, being hit kept them chasing for 30 seconds, and every blow traded where they met renewed it, so two enemies either side of a wall walked up and down it.
 - Two enemies that meet after chasing round a wall stop and fight there instead of walking on past each other.
