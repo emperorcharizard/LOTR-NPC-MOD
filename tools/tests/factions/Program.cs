@@ -615,19 +615,20 @@ public static class Program {
                 string gWarlordHead = "norc:armor-head-tierfiveplate-norchelmetheavier-norchelmetheavier-none", gOwner = "gundabad:armor-head-tierfourplate-gundabadhelmetone-gundabadhelmetone-none";
                 string[] gWarrior = { "norc:armor-body-tierfourplate-norcarmorheavy-norcarmorheavy-none", "norc:armor-legs-tierfourplate-norcleggingsheavy-norcleggingsheavy-none" };
                 string[] gWarlord = { "norc:armor-body-tierfiveplate-norcarmorheavier-norcarmorheavier-none", "norc:armor-legs-tierfiveplate-norcleggingsheavier-norcleggingsheavier-none" };
-                // 1.0.7 (owner): recruits wear vanilla bear hide armor, black or brown, with the Mordor Orc Raider helmet.
-                string mRaider = "mord:armor-head-tierthreechain-servanthelmetorcmedium-servanthelmetorcmedium-none";
-                var gBear = new[] { "black", "brown" }.Select(c => new[] { mRaider, "game:armor-body-hide-bear-" + c, "game:armor-legs-hide-bear-" + c }).ToArray();
-                var want = r == "recruit" ? gBear : r == "warrior" ? new[] { gWarrior.Prepend(gHelm).ToArray(), gWarrior.Prepend(gTusk).ToArray() }
+                // 1.0.7 (owner): recruits wore vanilla bear hide with the Mordor Orc Raider helmet. 1.0.43 (LOTR Art, owner
+                // approved): the bone armor or the norc medium set, both with the norc medium helmet.
+                string nMedHelm = "norc:armor-head-tierthreechain-norchelmetmedium-norchelmetmedium-none";
+                var gRecruit = new[] { gBone.Prepend(nMedHelm).ToArray(), new[] { nMedHelm, "norc:armor-body-tierthreechain-norcarmormedium-norcarmormedium-none", "norc:armor-legs-tierthreechain-norcleggingsmedium-norcleggingsmedium-none" } };
+                var want = r == "recruit" ? gRecruit : r == "warrior" ? new[] { gWarrior.Prepend(gHelm).ToArray(), gWarrior.Prepend(gTusk).ToArray() }
                     : new[] { gWarlord.Prepend(gWarlordHead).ToArray(), gWarlord.Prepend(gTusk).ToArray(), gWarlord.Prepend(gOwner).ToArray() };
                 // 0.0.112: orcs offer only their own unit's helmets (no lower ranks').
                 string[] helms = r == "warrior" ? new[] { gHelm, gTusk } : new[] { gWarlordHead, gTusk, gOwner };
                 return sets.Count() == want.Length && want.Select((w, i) => sets[i].Select(c => (string)c).SequenceEqual(w)).All(b => b) && fallback.All(c => !c.Contains("armor-head-")) && fallback.Any()
-                    && (r == "recruit" ? g["attributes"]["lotrnpcsHelmets"].Select(c => (string)c).SequenceEqual(new[] { mRaider }) : g["attributes"]["lotrnpcsHelmets"].Select(c => (string)c).SequenceEqual(helms))
+                    && (r == "recruit" ? g["attributes"]["lotrnpcsHelmets"].Select(c => (string)c).SequenceEqual(new[] { nMedHelm }) : g["attributes"]["lotrnpcsHelmets"].Select(c => (string)c).SequenceEqual(helms))
                     && (string)g["attributes"]["lotrnpcsFaction"] == "gundabad" && (string)g["attributes"]["lotrnpcsRank"] == r
                     && (string)g["client"]["behaviors"].First(b => (string)b["code"] == "lotrnpcs:presetskinmodel")["skinModel"] == "lotrnpcs:mordororc";
             }) && lang.Properties().All(p => !((string)p.Value).Contains("(WIP)")) && SpawnZoneSystem.Factions.Contains("gundabad"),
-            "Gundabad orcs: the Mordor orc model with their own skins (0.0.63; their own model until 1.0.4), bear hide armor and the Mordor raider helmet for recruits (1.0.7; was bone armor), the norc Gundabad set for warriors (0.0.76) with the tusked helmet too, captains the warlord set with three helmets (0.0.95; no bone armor since 0.0.96), no helmet without the mod, no \"(WIP)\" (0.0.76), and zones accept them");
+            "Gundabad orcs: the Mordor orc model with their own skins (0.0.63; their own model until 1.0.4), the bone armor or norc medium set with the norc medium helmet for recruits (1.0.43; bear hide and the Mordor raider helmet 1.0.7 to 1.0.42), the norc Gundabad set for warriors (0.0.76) with the tusked helmet too, captains the warlord set with three helmets (0.0.95; no bone armor since 0.0.96), no helmet without the mod, no \"(WIP)\" (0.0.76), and zones accept them");
         // 1.0.4 (outside review, owner: "Make it a dependency"): LOTR Races and Classes is required and its models are
         // used as they are, one per race; each faction's looks are limits on its types (tools/data/races.json).
         {
@@ -1534,8 +1535,8 @@ public static class Program {
             // Choosing the helmet (0.0.58).
             string[] TypeHelmets(string code) => Npc(code).Properties.Attributes?[Looks.HelmetsAttr].AsArray<string>(null) ?? Array.Empty<string>();
             string[] mordRecruit = TypeHelmets("test-mordororc-recruit");
-            Check(mordRecruit.Length == 3 && mordRecruit.Any(c => c.Contains("servanthelmetorcmedium")) && mordRecruit.Any(c => c.Contains("angmarhelmetmedium")) && mordRecruit.Any(c => c.Contains("servanthelmetorcheavy")),
-                "0.0.82: a Mordor recruit may choose the Mordor raider and warrior helmets and the Angmar orc helmet (" + string.Join(", ", mordRecruit) + ")");
+            Check(mordRecruit.Length == 2 && mordRecruit.All(c => c.StartsWith("mord:")) && mordRecruit.Any(c => c.Contains("servanthelmetorcmedium")) && mordRecruit.Any(c => c.Contains("servanthelmetorcheavy")),
+                "0.0.82: a Mordor recruit may choose the Mordor raider and warrior helmets; 1.0.43 (LOTR Art, owner approved): Mordor helmets only, no Angmar one (" + string.Join(", ", mordRecruit) + ")");
             // 0.0.112 (owner: "make sure they have the correct helmets whitelisted", "specifically orcs"): orcs and Uruk-hai
             // offer only their own unit's helmets from the 0.0.82 list; other factions keep the lower ranks' too (0.0.76).
             string[] OwnHelmets(string code) => ((JArray)entityFiles[code]["server"]["behaviors"].First(b => (string)b["code"] == "lotrnpcs:startinggear")["sets"])
@@ -1600,16 +1601,16 @@ public static class Program {
             string moria = "norc:armor-head-tierthreechain-norchelmetmedium-norchelmetmedium-none", gunda = "norc:armor-head-tierfourplate-norchelmetheavy-norchelmetheavy-none";
             // 0.0.82 (owner's loadout list) replaces the shared helmets with each unit's own list.
             string aSal = "angmar:armor-head-tierfourplate-angmarhelmetheavy2-angmarhelmetheavy2-none", tusk = "norc:armor-head-tierfourplate-norchelmetheavytwo-norchelmetheavytwo-none";
-            bool helmetsOk = Heads("test-mordororc-recruit").SequenceEqual(new[] { aRaid, mRaid, mWar }.OrderBy(h => h)) && Heads("test-mordororc-warrior").SequenceEqual(new[] { mWar })
+            bool helmetsOk = Heads("test-mordororc-recruit").SequenceEqual(new[] { mRaid, mWar }.OrderBy(h => h)) && Heads("test-mordororc-warrior").SequenceEqual(new[] { mWar })
                 && Heads("test-angmarorc-recruit").SequenceEqual(new[] { aRaid, mRaid, mWar, tusk }.OrderBy(h => h)) && Heads("test-angmarorc-warrior").SequenceEqual(new[] { aSol, aSal }.OrderBy(h => h))
                 && Heads("test-goblin-recruit").SequenceEqual(new[] { moria, gunda, mRaid }.OrderBy(h => h)) && Heads("test-goblin-warrior").SequenceEqual(new[] { gunda, mWar, moria }.OrderBy(h => h));
-            Check(helmetsOk, "0.0.82: Mordor orcs may wear the raider, warrior or Angmar orc helmet, Black Uruks only the warrior one; Angmar orcs both Mordor helmets, the Gundabad tusked or the Angmar orc helmet, soldiers either soldier helmet; Moria orcs the Moria, Gundabad or snaga (Mordor raider) helmet, Gundabad orcs (Misty Mountains warriors) the Gundabad, black uruk or, since 0.0.115, Moria helmet");
+            Check(helmetsOk, "0.0.82: Mordor orcs may wear the raider or warrior helmet (the Angmar orc helmet until 1.0.43), Black Uruks only the warrior one; Angmar orcs both Mordor helmets, the Gundabad tusked or the Angmar orc helmet, soldiers either soldier helmet; Moria orcs the Moria, Gundabad or snaga (Mordor raider) helmet, Gundabad orcs (Misty Mountains warriors) the Gundabad, black uruk or, since 0.0.115, Moria helmet");
             Check(Sets("test-mordororc-warrior").All(st => st.Select(c => (string)c).Where(c => c.Contains("servant") && !c.Contains("helmet")).Select(c => c.EndsWith("black-none") ? "black" : c.EndsWith("red-none") ? "red" : "?").Distinct().Count() == 1)
                 && Sets("test-gondor-recruit").All(st => { var b = st.Select(c => (string)c).First(c => c.Contains(":armor-body-")); var l = st.Select(c => (string)c).First(c => c.Contains(":armor-legs-")); string col = new[] { "blue", "black", "green", "yellow" }.FirstOrDefault(x => b.Contains("arms" + x + "-")) ?? "black"; return l.Contains("medium" + col + "-"); }),
                 "every colour variant is worn as a whole set: body and legs the same colour");
             bool ownBodies = new[] { "mordororc", "angmarorc", "goblin" }.All(f => new[] { "recruit", "warrior" }.All(r => Sets($"test-{f}-{r}").All(st => st.Select(c => (string)c).Where(c => !c.Contains(":armor-head-")).All(c => c.StartsWith(f == "mordororc" ? "mord:" : f == "angmarorc" ? "angmar:" : "norc:")))));
             Check(ownBodies, "...each still wears its own faction's body and leg armor");
-            Check(Sets("test-mordororc-captain").Count == 2 && Sets("test-angmarorc-captain").Count == 2 && Sets("test-goblin-captain").Count == 2 && Sets("test-uruk-recruit").Count == 1 && Sets("test-uruk-warrior").Count == 6
+            Check(Sets("test-mordororc-captain").Count == 4 && Sets("test-angmarorc-captain").Count == 2 && Sets("test-goblin-captain").Count == 2 && Sets("test-uruk-recruit").Count == 1 && Sets("test-uruk-warrior").Count == 9
                 && Heads("test-uruk-recruit").All(h => h.StartsWith("iseng:")) && Heads("test-uruk-warrior").All(h => !h.Contains("scout") && !h.Contains("general")) && Heads("test-uruk-captain").All(h => h.Contains("general")),
                 "0.0.82: captains keep their own faction's helmets (Gundabad warlords may wear the Gundabad orc helmet too); Uruk-hai warriors any Uruk helmet but scout and general, captains only general ones");
             Check((string)Sets("test-mordororc-recruit")[0][0] == mRaid && (string)Sets("test-angmarorc-warrior")[0][0] == aSol && (string)Sets("test-goblin-recruit")[0][0] == moria, "each faction's own helmet stays first, so portraits look as before");
@@ -2219,9 +2220,9 @@ public static class Program {
             // 0.0.96 (owner, 2026-11-07: "remove the not only spears expansion dependancy, as it wont be implemented into
             // the server"): no NPC names a Spear Expansion item or animation; factions carry the owner's models and the game's
             // falx; the Haradrim still carry no falx (0.0.86); wicked dwarves like the dwarves.
-            var gameStandIns = new HashSet<string> { "game:blade-falx-iron", "game:blade-falx-steel", "game:blade-blackguard-iron", "game:blade-forlorn-iron", "game:blade-sabre-ruined", "game:blade-gladius-ruined",
-                "game:spear-generic-steel", "game:spear-generic-iron", "game:spear-generic-blackbronze", "game:spear-generic-flint", "game:spear-generic-ornatesilver", "game:spear-scrap-scrap",
-                "game:club-generic-wood", "game:club-scrapmace-scrap", "game:club-flanged-ruined", "game:axe-bearded-ruined", "game:axe-battle-ruined", "game:axe-bardiche-ruined" };
+            var gameStandIns = new HashSet<string> { "game:blade-falx-iron", "game:blade-falx-steel", "game:blade-blackguard-iron", "game:blade-forlorn-iron",
+                "game:spear-generic-steel", "game:spear-generic-iron", "game:spear-generic-blackbronze", "game:spear-generic-ornatesilver", "game:spear-scrap-scrap",
+                "game:club-generic-wood", "game:club-scrapmace-scrap" };
             string[] armedRaces = { "gondor", "rohan", "dale", "arnor", "haradrim", "dunlending", "blacknumenorean", "tormentedelf", "uruk", "elf", "angmarorc", "gundabadorc", "dwarf", "wickeddwarf", "easterling", "mordororc", "goblin" };
             Check(entityFiles.Values.All(f => !f.ToString().Contains("spearexpantion") && !f.ToString().Contains("lotrnpcs-sx"))
                 && armedRaces.All(r => new[] { "recruit", "warrior", "captain" }.All(k => Items("test-" + r + "-" + k).Length >= 1 && Items("test-" + r + "-" + k).All(i => i.StartsWith("lotrnpcs:") || gameStandIns.Contains(i))))
@@ -2229,13 +2230,13 @@ public static class Program {
                 && new (string race, string[] items)[] {
                     ("rohan", new[] { "lotrnpcs:orcweapon-rhspear", "lotrnpcs:orcweapon-rhsword", "lotrnpcs:orcweapon-rhaxe" }), ("dale", new[] { "game:spear-generic-iron", "game:blade-falx-iron" }),
                     ("arnor", new[] { "game:spear-generic-steel", "game:blade-falx-steel" }),
-                    ("dunlending", new[] { "game:club-generic-wood", "game:spear-generic-flint", "game:axe-bearded-ruined" }),
+                    ("dunlending", new[] { "game:club-generic-wood", "game:spear-generic-iron" }),
                     ("easterling", new[] { "game:spear-generic-blackbronze", "lotrnpcs:orcweapon-eastscimitar", "lotrnpcs:orcweapon-eastaxe" }),
-                    ("uruk", new[] { "game:blade-falx-iron", "game:spear-generic-iron", "game:axe-battle-ruined" }),
-                    ("tormentedelf", new[] { "game:blade-sabre-ruined", "game:blade-gladius-ruined", "game:spear-generic-ornatesilver" }),
+                    ("uruk", new[] { "game:blade-falx-iron", "game:spear-generic-iron" }),
+                    ("tormentedelf", new[] { "game:spear-generic-ornatesilver", "game:blade-falx-iron" }),
                     ("angmarorc", new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe", "game:spear-scrap-scrap", "game:club-scrapmace-scrap" }) }
                     .All(x => new[] { "recruit", "warrior", "captain" }.All(k => Items("test-" + x.race + "-" + k).SequenceEqual(x.items)))
-                && new[] { "recruit", "warrior" }.All(k => Items("test-blacknumenorean-" + k).SequenceEqual(new[] { "game:blade-blackguard-iron", "game:club-flanged-ruined", "lotrnpcs:orcweapon-bnspear" }))
+                && new[] { "recruit", "warrior" }.All(k => Items("test-blacknumenorean-" + k).SequenceEqual(new[] { "game:blade-blackguard-iron", "lotrnpcs:orcweapon-bnspear" }))
                 && Items("test-blacknumenorean-captain").SequenceEqual(new[] { "lotrnpcs:orcweapon-bnsteelsword", "lotrnpcs:orcweapon-morgulblade", "lotrnpcs:orcweapon-bnspear" })
                 && HeldWeapon(entityFiles["test-easterling-warrior"], "server")["weapons"].First(w => (string)w["item"] == "lotrnpcs:orcweapon-eastaxe")["twoHanded"]?.Value<bool>() == true
                 // 0.0.113: the Rohirric axe and the Easterling scimitar are one-handed, so a shield goes with them.
@@ -2256,8 +2257,36 @@ public static class Program {
                 && lang["item-orcweapon-hdsword"]?.ToString() == "Southron Sword" && lang["item-orcweapon-hdheavyshield"]?.ToString() == "Southron Heavy Shield",
                 "Haradrim: the owner's sword and curved sword, one-handed slashes; the light shield for recruits, the heavy one for warriors and captains, none for archers");
             // 0.0.96 (owner: "the gundabad captain should not spawn in the bone armor like it does").
+            // 1.0.43 (LOTR Art's looks review, owner approved 2026-12-19).
+            {
+                var allTypes = entityFiles.Keys.Where(c => entityFiles[c]["server"]["behaviors"].Any(b => (string)b["code"] == "lotrnpcs:heldweapon")).ToArray();
+                var meleeTypes = entityFiles.Keys.Where(c => !RetiredCode(c) && entityFiles[c]["attributes"]["lotrnpcsRank"] != null && !c.EndsWith("-archer") && !c.StartsWith("test-hobbit")).ToArray();
+                Check(allTypes.Length > 40 && allTypes.All(c => Items(c).All(i => !i.Contains("ruined") && !i.Contains("flint")))
+                    && !entityFiles.Values.Any(f => f.ToString().Contains("-ruined") || f.ToString().Contains("-flint")),
+                    "1.0.43: no NPC carries or wears a ruined or flint item");
+                Check(meleeTypes.Length > 40 && meleeTypes.All(c => Items(c).Length >= 1),
+                    "1.0.43: every melee rank of every faction still carries at least one weapon (" + string.Join(", ", meleeTypes.Where(c => Items(c).Length == 0)) + ")");
+                Check(((JArray)GearSets(entityFiles["test-mordororc-recruit"])).SelectMany(st => st.Select(c => (string)c)).Where(c => c.Contains(":armor-head-")).All(c => c.StartsWith("mord:")),
+                    "1.0.43: Mordor recruits wear Mordor helmets only");
+                Check(new[] { "recruit", "warrior", "captain" }.All(r => !TypeParts("test-gondor-" + r)["haircolor"].Contains("indigodye") && !TypeParts("test-gondor-" + r)["brows"].Contains("indigodye")),
+                    "1.0.43: no indigodye in Gondor hair or brows");
+                var gr = ((JArray)GearSets(entityFiles["test-gundabadorc-recruit"])).Select(st => st.Select(c => (string)c).ToArray()).ToArray();
+                Check(gr.Length == 2 && gr.All(st => st.All(c => c.StartsWith("norc:") || c.StartsWith("gundabad:")) && st.Any(c => c.Contains(":armor-body-")) && st.Any(c => c.Contains(":armor-legs-")))
+                    && gr.Any(st => st.Contains("gundabad:armor-body-tierthreebrig-gundabadbonearmor-gundabadbonearmor-none")) && !gr.SelectMany(st => st).Any(c => c.Contains("bear") || c.StartsWith("mord:")),
+                    "1.0.43: Gundabad recruits wear the Gundabad bone armor or the Northern Orcs medium set, no bear hide or Mordor helmet");
+                string[] Bodies(string code) => ((JArray)GearSets(entityFiles[code])).Select(st => st.Select(c => (string)c).First(c => c.Contains(":armor-body-"))).ToArray();
+                Check(Bodies("test-mordororc-recruit").All(b => b.EndsWith("black-none") || b.EndsWith("red-none")) && Bodies("test-mordororc-recruit").Any(b => b.EndsWith("red-none"))
+                    && Bodies("test-mordororc-captain").Any(b => b.EndsWith("black-none")) && Bodies("test-mordororc-captain").Any(b => b.EndsWith("red-none"))
+                    && Bodies("test-blacknumenorean-recruit").All(b => b.EndsWith("brown-none"))
+                    && Bodies("test-uruk-warrior").Count(b => b.Contains("painted")) == 2 * Bodies("test-uruk-warrior").Count(b => b.Contains("clean"))
+                    && Bodies("test-uruk-captain").Count(b => b.Contains("painted")) == 2 * Bodies("test-uruk-captain").Count(b => b.Contains("clean")),
+                    "1.0.43: Mordor recruits and captains in red or black, Black Numenorean recruits brown, Uruk warriors and captains painted two times in three");
+                var men = new[] { "gondor", "rohan", "dale", "arnor" }.Select(r => TypeParts("test-" + r + "-warrior")["baseskin"]).ToArray();
+                Check(men.All(s => s.Length >= 5 && s.Length < 9) && !men[0].Contains("humanskin1") && men[1].All(s => new[] { "humanskin1", "humanskin2", "humanskin3", "humanskin5", "humanskin28" }.Contains(s)),
+                    "1.0.43: Gondor, Rohan, Dale and Arnor each have their own share of LRC's Western Men skins");
+            }
             Check(!entityFiles["test-gundabadorc-captain"].ToString().Contains("gundabadbonearmor"),
-                "Gundabad captains never wear the bone armor (since 1.0.7 no Gundabad rank does)");
+                "Gundabad captains never wear the bone armor (recruits do again since 1.0.43)");
             // 0.0.96 (owner: "Let the gundabad orcs use the moria spear"): Gundabad's dagger, axe and the Moria spear, held
             // like the Misty Mountains orcs hold it.
             var gbAnims = entityFiles["test-gundabadorc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);

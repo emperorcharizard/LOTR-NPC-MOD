@@ -365,7 +365,8 @@ FALX = {"falx": {"item": "game:blade-falx-iron", "attack": "falx", "impact": 12.
 # 0.0.101 (owner, 2026-11-08: "with the removal of not only spears expansion, what base game equivalents can be given";
 # then "build it that way"): the game's own weapons as stand-ins until the owner's models arrive, held with the game's
 # hand transforms. Codes read from the server's Combat Overhaul fork 0.18.9 (assets/game/itemtypes/combatoverhaul),
-# which redefines the game's weapons under the same codes; "ruined" ones are rusty. Spears thrust and are held level
+# which redefines the game's weapons under the same codes. 1.0.43 (LOTR Art's looks review, owner approved 2026-12-19): no
+# "ruined" (rusty) or flint items any more. Spears thrust and are held level
 # like the owner's spears, swords slash like the falx, clubs and maces swing like the hammer, axes like the axe. The
 # bardiche (a polearm) is swung one-handed like the axe, with no shield; the game's item has no two-handed hold of ours.
 _GAME_SPEAR = {"attack": "spearhit", "impact": 10} | SPEAR_HOLD
@@ -376,20 +377,13 @@ GAME_WEAPONS = {
     "steelspear": {"item": "game:spear-generic-steel"} | _GAME_SPEAR,
     "ironspear": {"item": "game:spear-generic-iron"} | _GAME_SPEAR,
     "bbronzespear": {"item": "game:spear-generic-blackbronze"} | _GAME_SPEAR,
-    "flintspear": {"item": "game:spear-generic-flint"} | _GAME_SPEAR,
     "silverspear": {"item": "game:spear-generic-ornatesilver"} | _GAME_SPEAR,
     "scrapspear": {"item": "game:spear-scrap-scrap"} | _GAME_SPEAR,
     "steelfalx": {"item": "game:blade-falx-steel"} | _GAME_SWORD,
     "blackguard": {"item": "game:blade-blackguard-iron"} | _GAME_SWORD,
     "forlorn": {"item": "game:blade-forlorn-iron"} | _GAME_SWORD,
-    "ruinedsabre": {"item": "game:blade-sabre-ruined"} | _GAME_SWORD,
-    "ruinedgladius": {"item": "game:blade-gladius-ruined"} | _GAME_SWORD,
     "woodclub": {"item": "game:club-generic-wood"} | _GAME_CLUB,
     "scrapmace": {"item": "game:club-scrapmace-scrap"} | _GAME_CLUB,
-    "ruinedmace": {"item": "game:club-flanged-ruined"} | _GAME_CLUB,
-    "ruinedbeardedaxe": {"item": "game:axe-bearded-ruined"} | _GAME_AXE,
-    "ruinedbattleaxe": {"item": "game:axe-battle-ruined"} | _GAME_AXE,
-    "ruinedbardiche": {"item": "game:axe-bardiche-ruined", "twoHanded": True} | _GAME_AXE,
 }
 # Every orc faction but Isengard may carry the Mordor dagger and axe (0.0.76, user: "the orc dagger and the orc axe
 # should now be eligible accessories for all orc factions except isengard").
@@ -427,14 +421,17 @@ GAME_LOADOUTS = {
     "arnor": {"steelspear": PREFER, "steelfalx": 1},
     "rohan": {"rhspear": 1, "rhsword": 1, "rhaxe": 1},
     "dale": {"ironspear": 1, "falx": 1},
-    "dunlending": {"woodclub": 1, "flintspear": 1, "ruinedbeardedaxe": 1},
-    "blacknumenorean": {"blackguard": 1, "ruinedmace": 1, "bnspear": 1},
+    # 1.0.43 (LOTR Art, owner approved 2026-12-19): no ruined or flint items. Dunlendings keep the wood club and take the
+    # iron spear; Black Numenorean recruits and warriors and the Uruk-hai lose the ruined mace and battle axe (none of
+    # them was two-handed); the retired tormented elves keep their silver spear and take their race's falx.
+    "dunlending": {"woodclub": 1, "ironspear": 1},
+    "blacknumenorean": {"blackguard": 1, "bnspear": 1},
     # 0.0.113: the owner's scimitar replaces the game's Forlorn blade.
     "easterling": {"bbronzespear": 1, "eastscimitar": 1, "eastaxe": 1},
     # 1.0.30 (owner): the Variags carry the Easterlings' weapons.
     "variag": {"bbronzespear": 1, "eastscimitar": 1, "eastaxe": 1},
-    "uruk": {"falx": 1, "ironspear": 1, "ruinedbattleaxe": 1},
-    "tormentedelf": {"ruinedsabre": 1, "ruinedgladius": 1, "silverspear": 1},
+    "uruk": {"falx": 1, "ironspear": 1},
+    "tormentedelf": {"silverspear": 1, "falx": 1},
     "angmarorc": {"dagger": 1, "axe": 1, "scrapspear": 1, "scrapmace": 1},
     "gundabadorc": {"dagger": 1, "axe": 1, "mmspear": 1, "scrapmace": 1},
 }
@@ -445,7 +442,7 @@ WEAPON_PREFS = {
     "gondor": {"recruit": dict(GAME_LOADOUTS["gondor"]), "warrior": dict(GAME_LOADOUTS["gondor"]),
                "captain": {"gdcaptsword": 1, "gdsteelsword": 1}},
     # Black Numenorean captains (0.0.112): the owner's steel sword and Morgul blade, and their spear; the game's
-    # Blackguard blade and ruined mace stay with recruits and warriors.
+    # Blackguard blade stays with recruits and warriors (the ruined mace went in 1.0.43).
     "blacknumenorean": {"recruit": dict(GAME_LOADOUTS["blacknumenorean"]), "warrior": dict(GAME_LOADOUTS["blacknumenorean"]),
                         "captain": {"bnsteelsword": 1, "morgulblade": 1, "bnspear": 1}},
     # Haradrim (owner, 0.0.86: no falx): the owner's spear (0.0.94), sword and curved sword (0.0.97), evenly.
@@ -1974,7 +1971,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.42",
+        "version": "1.0.43",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

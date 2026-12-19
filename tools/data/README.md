@@ -1,7 +1,7 @@
 # Data files
 
 These are the files to edit for the NPCs' looks and armor. `python tools/build.py` reads them, checks them and writes
-the mod's assets. Both allow `//` comments.
+the mod's assets. armor.json allows `//` comments; races.json is read as plain JSON (no comments).
 
 ## armor.json
 

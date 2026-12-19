@@ -58,6 +58,8 @@
     "model": "lrc:freepeople",
     "voice": "men",
     "parts": {
+      "baseskin": ["humanskin3", "humanskin4", "humanskin5", "humanskin27", "humanskin28", "humanskin29", "humanskin30"],
+      "face": ["humanskin3", "humanskin4", "humanskin5", "humanskin27", "humanskin28", "humanskin29", "humanskin30"],
       "underwear": ["breeches"],
 
       "hairbase": [
@@ -65,8 +67,8 @@
         "short-trimmed", "longwithstrands"
       ],
 
-      "haircolor": ["eerieblack", "liver", "indigodye"],
-      "brows": ["eerieblack", "liver", "indigodye"]
+      "haircolor": ["eerieblack", "liver"],
+      "brows": ["eerieblack", "liver"]
     }
   },
 
@@ -74,6 +76,8 @@
     "model": "lrc:freepeople",
     "voice": "men",
     "parts": {
+      "baseskin": ["humanskin1", "humanskin2", "humanskin3", "humanskin5", "humanskin28"],
+      "face": ["humanskin1", "humanskin2", "humanskin3", "humanskin5", "humanskin28"],
       "underwear": ["breeches"],
       "hairbase": ["longflowing", "longwithstrands", "layered", "classic", "messy", "combed"],
       "haircolor": ["wheat", "ecru", "sanddune", "harvestgold", "russet"],
@@ -184,6 +188,8 @@
     "model": "lrc:freepeople",
     "voice": "men",
     "parts": {
+      "baseskin": ["humanskin1", "humanskin2", "humanskin3", "humanskin4", "humanskin5", "humanskin28"],
+      "face": ["humanskin1", "humanskin2", "humanskin3", "humanskin4", "humanskin5", "humanskin28"],
       "underwear": ["breeches"],
 
       "hairbase": [
@@ -200,6 +206,8 @@
     "model": "lrc:freepeople",
     "voice": "men",
     "parts": {
+      "baseskin": ["humanskin1", "humanskin3", "humanskin4", "humanskin5", "humanskin27", "humanskin28", "humanskin29"],
+      "face": ["humanskin1", "humanskin3", "humanskin4", "humanskin5", "humanskin27", "humanskin28", "humanskin29"],
       "underwear": ["breeches"],
 
       "hairbase": [

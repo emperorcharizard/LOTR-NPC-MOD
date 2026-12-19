@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.43 (2026-12-19)
+Looks fixes from LOTR Art's review of 1.0.42 (owner approved):
+- No rusty ("ruined") or flint weapons any more. Dunlendings carry the wood club or the iron spear; Black Numenorean recruits and warriors the Blackguard blade or their spear; Uruk-hai the falx or the iron spear. NPCs that held a removed weapon pick again when they load.
+- Mordor recruits wear Mordor helmets only (no Angmar helmet), in Mordor's red and black; Mordor captains in black as well as red.
+- Gundabad recruits wear the Gundabad bone armor or the Northern Orcs medium set with the Northern Orcs medium helmet (was vanilla bear hide with a Mordor helmet).
+- Black Numenorean recruits wear the brown set, so they no longer look like Mordor's black.
+- Uruk-hai warriors and captains wear the painted sets two times in three.
+- Gondor hair no longer comes in indigo dye.
+- Gondor, Rohan, Dale and Arnor each have their own share of the Western Men skins: Rohan and Dale the fairer ones, Gondor and Arnor fair to olive.
+- Not in this version (the tools that check them are missing on the build PC): the elven shield turned upright along the arm, the Haradrim curved sword resting blade-forward, and spears carried sloped or upright at rest.
+
 ## 1.0.42 (2026-12-19)
 - Melee blows reach from the front of the body. They were measured from half a body behind the NPC (the game's "ahead" point goes backward), so soldiers had to close in nose to nose and some blows missed an enemy right in front of them. Every melee NPC, riders too, now reaches about 0.6 block farther toward what it faces; swing speed and blow timing are unchanged.
 
