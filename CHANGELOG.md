@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.44 (2026-12-19)
+- Pressing a number key in the talk menu no longer types that number into the appearance menu it opens (pressing 5 renamed a recruit "Skrinakh5"). The Name box only takes typing once you click it.
+- Angmar recruits, warriors and captains may carry the Mordor orc poleaxe, a two-handed weapon, so a two-hander can be picked for them in the appearance menu.
+- NPCs give up on an enemy they can no longer see about 5 seconds after they last saw it. Before, a fight restarting (a call for help, a new search) reset that timer, so two enemies either side of a long wall walked up and down it for half a minute or more.
+- Two enemies that meet in the open, for example at the end of a wall, now walk straight at each other and fight, instead of following their old paths round the wall and passing each other.
+- Archers are unchanged.
+
 ## 1.0.43 (2026-12-19)
 Looks fixes from LOTR Art's review of 1.0.42 (owner approved):
 - No rusty ("ruined") or flint weapons any more. Dunlendings carry the wood club or the iron spear; Black Numenorean recruits and warriors the Blackguard blade or their spear; Uruk-hai the falx or the iron spear. NPCs that held a removed weapon pick again when they load.

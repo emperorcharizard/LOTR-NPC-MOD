@@ -2066,6 +2066,37 @@ public static class Program {
                 Check(R(ReachBox(3.05), seat, rd, rv) && !R(ReachBox(3.15), seat, rd, rv) && R(ReachBox(Riders.CloseInDistance), seat, rd, rv) && !R(ReachBox(-2.8), seat, rd, rv),
                     "1.0.42: from the saddle a foot target 3.05 ahead is hit, 3.15 is not, one at CloseInDistance is, one 2.8 behind is not");
             }
+            {
+                // 1.0.44 (check 195.2): a Gondor warrior and a Mordor recruit either side of a 41-long, 4-high wall paced it
+                // 23-32 s. The chase is restarted about once a second (search, rally, call for help); until 1.0.43 every
+                // start reset the sight clock. Seen once at t 0, then never: the clock now runs through the restarts.
+                long clock = 0, droppedAt = -1;
+                for (long t = 0; t <= 30000 && droppedAt < 0; t += 500)
+                {
+                    if (t > 0 && t % 1000 == 0) clock = AiTaskFactionSeek.SightClockOnStart(true, false, clock, t);
+                    if (AiTaskFactionSeek.LostToSight(t, clock)) droppedAt = t;
+                }
+                long oldClock = 0, oldDropped = -1;
+                for (long t = 0; t <= 30000 && oldDropped < 0; t += 500)
+                {
+                    if (t > 0 && t % 1000 == 0) oldClock = t;
+                    if (AiTaskFactionSeek.LostToSight(t, oldClock)) oldDropped = t;
+                }
+                Check(droppedAt >= 5000 && droppedAt <= 5500 && oldDropped < 0,
+                    "1.0.44: an enemy out of sight is given up about 5 s after it was last seen (" + droppedAt + " ms), even when the chase restarts every second; 1.0.43 never gave up in 30 s");
+                Check(AiTaskFactionSeek.SightClockOnStart(false, false, 100, 9000) == 9000 && AiTaskFactionSeek.SightClockOnStart(true, true, 100, 9000) == 9000
+                    && AiTaskFactionSeek.SightClockOnStart(true, false, 100, 9000) == 100 && !AiTaskFactionSeek.LostToSight(5100, 100) && AiTaskFactionSeek.LostToSight(5101, 100),
+                    "1.0.44: a new target starts the sight clock (rallied allies get 5 s to find the fight), the same target keeps it unless seen now; lost after 5000 ms");
+                // Met in the open at the wall's end: seen, 2 blocks apart, the enemy 1.5 from where the old path was aimed.
+                Check(AiTaskFactionSeek.ReAims(true, 2, 1.5) && !AiTaskFactionSeek.ReAims(false, 2, 1.5) && !AiTaskFactionSeek.ReAims(true, 7, 1.5) && !AiTaskFactionSeek.ReAims(true, 2, 0.5)
+                    && AiTaskFactionSeek.ReAimRange == 6 && AiTaskFactionSeek.ReAimMoved == 1,
+                    "1.0.44: an enemy seen within 6 blocks that moved over 1 block from where the path was aimed gets a fresh path (vanilla waited for 3 blocks and 0.75 s); unseen, farther or still: no");
+                // ...and once facing each other in the open, 2 blocks apart centre to centre, each is in the other's reach.
+                Cuboidd MeetBox(double z) => new Cuboidd(-0.3, 65, z - 0.3, 0.3, 66.85, z + 0.3);
+                Check(AiTaskChestMeleeAttack.InReach(MeetBox(2), AiTaskChestMeleeAttack.ReachPoint(new Vec3d(0, 65, 0), 1.85f, 0.6f, 0f), 2, 1)
+                    && AiTaskChestMeleeAttack.InReach(MeetBox(0), AiTaskChestMeleeAttack.ReachPoint(new Vec3d(0, 65, 2), 1.85f, 0.6f, (float)Math.PI), 2, 1),
+                    "1.0.44: two enemies facing each other 2 blocks apart in the open are each in the other's melee reach");
+            }
             var sc = Archery.Scatter(new Vec3d(0.3, 0.05, 0.2), 2, -2);
             Check(Math.Abs(sc.Length() - new Vec3d(0.3, 0.05, 0.2).Length()) < 1e-9, "scattering a shot keeps its speed");
             var shotFrom = new Vec3d(0, 66, 0); var shotTo = new Vec3d(10, 66, 0);
@@ -2234,7 +2265,7 @@ public static class Program {
                     ("easterling", new[] { "game:spear-generic-blackbronze", "lotrnpcs:orcweapon-eastscimitar", "lotrnpcs:orcweapon-eastaxe" }),
                     ("uruk", new[] { "game:blade-falx-iron", "game:spear-generic-iron" }),
                     ("tormentedelf", new[] { "game:spear-generic-ornatesilver", "game:blade-falx-iron" }),
-                    ("angmarorc", new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe", "game:spear-scrap-scrap", "game:club-scrapmace-scrap" }) }
+                    ("angmarorc", new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe", "game:spear-scrap-scrap", "game:club-scrapmace-scrap", "lotrnpcs:orcweapon-poleaxe" }) }
                     .All(x => new[] { "recruit", "warrior", "captain" }.All(k => Items("test-" + x.race + "-" + k).SequenceEqual(x.items)))
                 && new[] { "recruit", "warrior" }.All(k => Items("test-blacknumenorean-" + k).SequenceEqual(new[] { "game:blade-blackguard-iron", "lotrnpcs:orcweapon-bnspear" }))
                 && Items("test-blacknumenorean-captain").SequenceEqual(new[] { "lotrnpcs:orcweapon-bnsteelsword", "lotrnpcs:orcweapon-morgulblade", "lotrnpcs:orcweapon-bnspear" })
@@ -2284,6 +2315,21 @@ public static class Program {
                 var men = new[] { "gondor", "rohan", "dale", "arnor" }.Select(r => TypeParts("test-" + r + "-warrior")["baseskin"]).ToArray();
                 Check(men.All(s => s.Length >= 5 && s.Length < 9) && !men[0].Contains("humanskin1") && men[1].All(s => new[] { "humanskin1", "humanskin2", "humanskin3", "humanskin5", "humanskin28" }.Contains(s)),
                     "1.0.43: Gondor, Rohan, Dale and Arnor each have their own share of LRC's Western Men skins");
+            }
+            // 1.0.44 (owner approved 2026-12-19): Angmar had no two-handed weapon. Its recruits, warriors and captains may
+            // carry the Mordor orc poleaxe, two-handed, with the poleaxe's own hold and chop on the client. The factions
+            // that already had a two-hander still do.
+            {
+                bool TwoHander(string code, string item) => HeldWeapon(entityFiles[code], "server")["weapons"].Any(w => (string)w["item"] == item && (bool?)w["twoHanded"] == true);
+                var angAnims = entityFiles["test-angmarorc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
+                Check(new[] { "recruit", "warrior", "captain" }.All(k => TwoHander("test-angmarorc-" + k, "lotrnpcs:orcweapon-poleaxe"))
+                    && (string)angAnims["lotrnpcs-poleaxe-attack"]["animation"] == "poleaxechop" && (string)angAnims["lotrnpcs-poleaxe-hold"]["animation"] == "poleaxehold"
+                    && !Items("test-angmarorc-rider").Contains("lotrnpcs:orcweapon-poleaxe"),
+                    "1.0.44: Angmar recruits, warriors and captains may carry the Mordor orc poleaxe, two-handed with its own hold and chop; riders keep spears");
+                bool HasTwoHander(string code) => HeldWeapon(entityFiles[code], "server")["weapons"].Any(w => (bool?)w["twoHanded"] == true);
+                Check(new[] { "angmarorc", "mordororc", "dwarf", "wickeddwarf", "easterling", "elf" }.All(r => new[] { "recruit", "warrior", "captain" }.All(k => HasTwoHander("test-" + r + "-" + k)))
+                    && HasTwoHander("test-variag-warrior") && HasTwoHander("test-gondor-captain"),
+                    "1.0.44: every faction with a two-handed weapon keeps it in each melee rank (Angmar, Mordor, dwarves, wicked dwarves, Easterlings, elves, Variag warriors, Gondor captains)");
             }
             Check(!entityFiles["test-gundabadorc-captain"].ToString().Contains("gundabadbonearmor"),
                 "Gundabad captains never wear the bone armor (recruits do again since 1.0.43)");

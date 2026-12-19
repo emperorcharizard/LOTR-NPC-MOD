@@ -113,8 +113,26 @@ namespace LotrNpcs
         public const int LoseSightMs = 5000;
         const float SightSeconds = 0.5f;
         long lastSeenMs;
+        // 1.0.44: whose sight clock lastSeenMs is. A restart on the same target (rally, call for help, a new search)
+        // keeps the clock; until 1.0.43 every start reset it, so restarts kept an unseen enemy behind a wall for good.
+        long seenTargetId;
         float sinceSight;
         bool CanSee(Entity e) => Sight.CanSee(entity, e, this);
+
+        /// <summary>1.0.44: the sight clock when the seek starts on a target: a new target starts it now (rallied
+        /// allies come without seeing the enemy and get LoseSightMs to find it); the same target again keeps it, unless
+        /// it is seen now.</summary>
+        public static long SightClockOnStart(bool sameTarget, bool seenNow, long lastSeenMs, long now) => !sameTarget || seenNow ? now : lastSeenMs;
+        /// <summary>Out of sight for longer than LoseSightMs.</summary>
+        public static bool LostToSight(long now, long lastSeenMs) => now - lastSeenMs > LoseSightMs;
+        // The target this NPC gave up for lost sight and hasn't seen since: nothing restarts the chase until it is seen.
+        bool LostTarget(Entity e, long now) => standOff <= 0 && e != null && e.EntityId == seenTargetId && LostToSight(now, lastSeenMs) && !CanSee(e);
+
+        /// <summary>1.0.44: an enemy seen within this many blocks is walked to by a fresh path once it has moved
+        /// ReAimMoved from where the path was aimed. Vanilla re-aims every 0.75 s only after the enemy moved 3 blocks,
+        /// so two NPCs that met at a wall's end kept walking their old paths round it and passed each other.</summary>
+        public const double ReAimRange = 6, ReAimMoved = 1;
+        public static bool ReAims(bool seen, double distance, double movedSinceAim) => seen && distance <= ReAimRange && movedSinceAim > ReAimMoved;
 
         /// <summary>1.0.36 (owner's feature list, cheaper sight checks): the target search asks whether it sees each
         /// candidate about once a second, 2 to 4 ray traces each. The answer for a candidate is kept SightMemoryMs,
@@ -312,7 +330,10 @@ namespace LotrNpcs
             else factions?.Spacing.Release(entity.EntityId);
             CallIdleAllies(now);
             Member?.MarkFighting(now);
-            lastSeenMs = now;
+            // Archers (standOff) keep the 1.0.43 behaviour: archer changes wait for the owner.
+            bool same = standOff <= 0 && targetEntity != null && targetEntity.EntityId == seenTargetId;
+            lastSeenMs = SightClockOnStart(same, same && CanSee(targetEntity), lastSeenMs, now);
+            seenTargetId = targetEntity?.EntityId ?? 0;
             sinceSight = 0;
             base.StartExecute();
             // Walking to a battle line slot, vanilla must not re-aim the path at the enemy (it does in direct attack
@@ -359,8 +380,16 @@ namespace LotrNpcs
                 if (sinceSight >= SightSeconds)
                 {
                     sinceSight = 0;
-                    if (CanSee(targetEntity)) lastSeenMs = now;
-                    else if (now - lastSeenMs > LoseSightMs && !(attackedByEntity == targetEntity && RecentlyAttacked)) return false;
+                    bool seen = CanSee(targetEntity);
+                    if (seen) lastSeenMs = now;
+                    else if (LostToSight(now, lastSeenMs) && !(attackedByEntity == targetEntity && RecentlyAttacked)) return false;
+                    // Met in the open: a fresh path straight to it (not for archers, riders or line slots).
+                    if (standOff <= 0 && !(surrounding && slotSpot) && (entity as EntityAgent)?.MountedOn == null
+                        && ReAims(seen, Flat(entity.Pos.X - targetEntity.Pos.X, entity.Pos.Z - targetEntity.Pos.Z), Flat(targetPos.X - targetEntity.Pos.X, targetPos.Z - targetEntity.Pos.Z)))
+                    {
+                        targetPos.Set(targetEntity.Pos.X, targetEntity.Pos.InternalY, targetEntity.Pos.Z);
+                        pathTraverser.NavigateTo(targetPos, moveSpeed, MinDistanceToTarget(), () => pathTraverser.Retarget(), () => stopNow = true, null, false, 2000, 1);
+                    }
                 }
             }
             if (standOff > 0)
@@ -398,6 +427,7 @@ namespace LotrNpcs
         }
 
         static void NoOp() { }
+        static double Flat(double dx, double dz) => Math.Sqrt(dx * dx + dz * dz);
 
         // A chase that ended away from the target (it fled, died, or the path failed) gives up the place.
         public override void FinishExecute(bool cancelled)
@@ -419,6 +449,10 @@ namespace LotrNpcs
             // noticed it could shoot from where it stood, walking it into the melee. An archer that can already shoot
             // the target from here stays put; its shoot task fights.
             if ((key == "joinLine" || key == "joinFight" || key == "seekEntity") && data is Entity heard && CanShootFromHere(heard)) return false;
+            // 1.0.44: an enemy given up for lost sight isn't taken again by a rally or a call until it is seen (a
+            // charge still goes for it). Battle lines re-sent joinLine to such a member every half second.
+            if ((key == "joinLine" || key == "joinFight" || key == "seekEntity") && data is Entity lost
+                && !(factions?.Hiring != null && factions.Hiring.Charging(entity)) && LostTarget(lost, entity.World.ElapsedMilliseconds)) return false;
             // Rallied into its side's battle line (BattleLineSystem.Rally), which already counted it in, so no crowd
             // or sight check: it takes its slot like any member. A recruit still never turns on its side.
             if ((key == "joinLine" || key == "joinFight") && data is Entity rallyTarget)

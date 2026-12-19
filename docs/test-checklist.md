@@ -40,7 +40,7 @@ Everything built since 0.0.44 that nobody has seen in game yet, in one play sess
 
 ## 6. Guards and formations (0.0.44 to 0.0.51)
 
-- [ ] 6.1 Order a recruit to Guard here. It patrols within 16 blocks of the spot and fights enemies that come inside.
+- [ ] 6.1 Set the recruit's formation to Loose, then order it to Guard here. It patrols within 16 blocks of the spot and fights enemies that come inside. (In any other formation a guard stands in its place in that formation around the post instead of patrolling; text corrected in 1.0.44.)
 - [ ] 6.2 A player who isn't on your side and walks into the area gets attacked. A player you added with /recruits whitelist add does not.
 - [ ] 6.3 Log off. Guards keep guarding while you're gone.
 - [ ] 6.4 Hire more than 5. Followers stop at 5, and the rest guard where they were hired. The cap is 16.
@@ -361,7 +361,7 @@ Install `lotrnpcs_0.0.109-test.zip` (instead of any older lotrnpcs zip); restart
 
 - [x] 113.1 Rohan NPCs carry the Rohirric axe as well as the spear and sword: held by the wrap at the bottom of the handle, blade forward like the orc axe, swung like it, with a shield. It is 1.56 blocks long, the same scale as your other models; say if you want it shorter (a real one-handed axe is about 0.9 blocks).
 - [x] 113.2 Easterlings carry the Easterling scimitar instead of the game's Forlorn blade: held by the handle, the edge (the curve's outer side) leading the swing like the Haradrim curved sword, with the Easterling shield. It is 0.93 blocks long.
-- [x] 113.3 Promotion screen: get a recruit to 15 XP, talk to it and pick "Promote...". A screen opens with four cards (Warrior, Guard, Shock trooper, Archer), each with a portrait, health, damage, weapons, what it can become and the price. A card you can't afford says "Not enough coins". Promote one: the coins go, the screen closes, chat says it was promoted, and its name, looks and orders stay.
+- [x] 113.3 Promotion screen: get a recruit to 15 XP, talk to it and pick "Promote...". A screen opens with two cards, Warrior and Archer (four until the guard and shock trooper classes were retired in 1.0.4; text corrected in 1.0.44), each with a portrait, health, damage, weapons, what it can become and the price. A card you can't afford says "Not enough coins". Promote one: the coins go, the screen closes, chat says it was promoted, and its name, looks and orders stay.
 - [x] 113.4 Guard: a promoted guard has warrior health x1.25 (Men 43) and always carries its faction's shield. Since 0.0.115 its looks menu has a shield switch: turning the shield off (or picking a two-handed weapon) makes it a warrior (or shock trooper), see 115.1. Factions without a shield of their own carry a stand-in: Uruk-hai and tormented elves the game's wood-and-metal shield, Angmar and Gundabad the crude shield, wicked dwarves the dwarves' shields. Their warriors still carry none.
 - [ ] 113.5 Shock trooper: health x0.8 (Men 27), no shield; dwarves carry the battleaxe or warhammer, elves the longsword, Easterlings the axe, Mordor orcs the poleaxe; every other faction the game's ruined bardiche (a stand-in until its own two-hander comes). Check the bardiche is held and swung with both hands.
 - [x] 113.6 Guards and shock troops earn XP and become captains at 40 XP (the captain card shows "Captain places full" when it is). They never spawn wild.
@@ -404,7 +404,7 @@ Install `lotrnpcs_0.0.109-test.zip` (instead of any older lotrnpcs zip); restart
 - [x] 117.3 Fights: a rider fights an enemy from the saddle and lands hits. Watch that it doesn't stand off out of reach.
 - [x] 117.4 Kill a rider: its mount gallops away and is gone after a few seconds. Kill a rider's mount: the rider fights on foot.
 - [x] 117.5 Leave and rejoin the world: riders are still on their mounts.
-- [ ] 117.6 Orc riders on dire wolves, elves on elk, dwarves on giant boars (needs Teapot's Giant Boar), each saddled and moving.
+- [ ] 117.6 Orc riders on dire wolves, elves on caribou (game:tameddeer-caribou-male-adult, our patch on the game's tamed deer; elk until 0.0.157, text corrected in 1.0.44), dwarves on giant boars (needs Teapot's Giant Boar), each saddled and moving.
 - [x] 117.7 In a spawn zone, now and then a wild group has one rider.
 - [ ] 117.8 Without Feverstone Wilds, no Rider card is offered and no riders spawn wild.
 
@@ -1106,3 +1106,13 @@ Install `lotrnpcs_1.0.43-test.zip`; restart fully. Daylight, HUD on, flat ground
 - [ ] 200.7 Men's skins: 5 each of `test-gondor-warrior`, `test-rohan-warrior`, `test-dale-warrior`, `test-arnor-warrior` in four rows; close front shot of each row's faces. Good: Rohan and Dale fair, Gondor and Arnor fair to light olive, Gondor never the two palest. In the looks menu, Rohan offers 5 skins, Dale 6, Gondor and Arnor 7
 - [ ] 200.8 Not changed in 1.0.43 (blocked: numpy/json5 missing on the build PC), so no screenshot needed yet: elven shield upright along the arm, Haradrim curved sword resting blade-forward, spears sloped or upright at rest. The elven longsword, Gondor steel sword and Easterling shield were dropped from the list; the Easterling axe stays unless right-side clipping is found
 - [ ] 200.9 No new [Error] or missing-item warnings naming lotrnpcs, gundabad, norc or mord in client-main.log and server-main.log
+
+## 201. Talk-menu number keys, Angmar poleaxe, wall pacing (1.0.44)
+Install `lotrnpcs_1.0.44-test.zip` (remove the 1.0.43 zip); restart fully. DebugCommands on. Battle log on (`/recruits battlelog on`) for 201.3-201.5; keep within about 40 blocks (Synergy). Kill test NPCs with explicit types and a range.
+- [ ] 201.1 Hire a recruit, talk to it, press the number key of "Change your looks" (5 on a plain recruit). Expect: the looks menu opens and the Name box still shows only the old name (no "5" on the end). Click Done: the name is unchanged. Then click the Name box, type a letter: it appears. Also press 1-9 in the talk menu for other choices and in the R orders menu: no number shows up anywhere.
+- [ ] 201.2 `/entity spawn lotrnpcs:test-angmarorc-warrior 5` twice and `/entity spawn lotrnpcs:test-angmarorc-recruit 5`: some carry the Mordor orc poleaxe in both hands (held on the shoulder like Mordor's). Hire one, open its looks menu: the weapon list includes "Orc poleaxe" (there is no shield row: Angmar carries none). It swings the poleaxe chop. `/recruits weaponlineup riders`: Angmar riders still spear only.
+- [ ] 201.3 (195.2 re-run) The same build: a wall 41 long, 4 high, 1 thick. `/entity spawnat lotrnpcs:test-gondor-warrior 1 <x-5> <y> <z>` and `/entity spawnat lotrnpcs:test-mordororc-recruit 1 <x+5> <y> <z>` either side of its middle, out of sight of each other. Expect: neither walks along the wall for more than about 6 s after it last saw the other (record positions every second as on 1.0.42); they stop chasing within 6 s (a wild NPC may wander off later, 10-30 s pauses); no pacing for 20-30 s. If they never saw each other, they never move toward each other (no walking round walls).
+- [ ] 201.4 Same wall, spawn them 2 blocks from the north end, one each side, so they can see each other round the end. Expect: within about 2 s they walk round the end to each other and fight there (melee rows in the battle log within about 5 s of spawning), not pass each other.
+- [ ] 201.5 Open ground 1v1 Gondor warrior v Mordor recruit 10 blocks apart: first melee row within about 4 s, as on 1.0.42; 9 v 9 (199.2) looks no worse (no NPCs standing still beside an enemy they can see).
+- [ ] 201.6 Archers unchanged: re-run 198.3 (open ground 18 blocks about 40% landed; wall 3 high lobs).
+- [ ] 201.7 No new [Error] lines naming lotrnpcs, seek or looks in server-main.log and client-main.log.

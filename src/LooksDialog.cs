@@ -99,7 +99,9 @@ namespace LotrNpcs
             c.AddSmallButton(Lang.Get("lotrnpcs:looks-cancel"), OnCancel, ElementBounds.Fixed(0, y, 0, 0).WithFixedPadding(10, 5))
              .AddSmallButton(Lang.Get("lotrnpcs:looks-done"), OnDone, ElementBounds.Fixed(EnumDialogArea.RightFixed, 0, y, 0, 0).WithFixedPadding(10, 5))
              .EndChildElements();
-            SingleComposer = c.Compose();
+            // 1.0.44: no element takes focus on open. The talk menu opens this on a number key's KeyDown, and that key's
+            // character event comes after, to whatever has focus here: with the Name box focused it typed "5" into the name.
+            SingleComposer = c.Compose(false);
             SingleComposer.GetTextInput("name").SetValue(Looks.NameOf(npc) ?? "");
             Refresh();
         }

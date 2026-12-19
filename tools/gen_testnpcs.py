@@ -432,7 +432,9 @@ GAME_LOADOUTS = {
     "variag": {"bbronzespear": 1, "eastscimitar": 1, "eastaxe": 1},
     "uruk": {"falx": 1, "ironspear": 1},
     "tormentedelf": {"silverspear": 1, "falx": 1},
-    "angmarorc": {"dagger": 1, "axe": 1, "scrapspear": 1, "scrapmace": 1},
+    # 1.0.44 (owner approved 2026-12-19): Angmar had no two-handed weapon; the Mordor orc poleaxe (two-handed, our own
+    # poleaxehold/poleaxechop, patched onto every LRC body, so the Men warriors and captains hold it too).
+    "angmarorc": {"dagger": 1, "axe": 1, "scrapspear": 1, "scrapmace": 1, "poleaxe": 1},
     "gundabadorc": {"dagger": 1, "axe": 1, "mmspear": 1, "scrapmace": 1},
 }
 WEAPON_PREFS = {
@@ -1971,7 +1973,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.43",
+        "version": "1.0.44",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",
