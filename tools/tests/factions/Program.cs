@@ -601,6 +601,20 @@ public static class Program {
         JArray PortraitSets(JObject jo) => new JArray(((GearSets(jo) as JArray) ?? new JArray()).Concat((FallbackSets(jo) as JArray) ?? new JArray()).Select(t => t.DeepClone()));
         Check(items["behaviors"].Any(b => (string)b["name"] == "lotrnpcs:npcportrait") && entityFiles.Keys.All(c => items["attributesByType"]["*-" + c]?["lotrnpcsPortrait"]?["model"] != null
             && JToken.DeepEquals(items["attributesByType"]["*-" + c]["lotrnpcsPortrait"]["sets"], PortraitSets(entityFiles[c]))), "every spawn item has a portrait wearing its NPC's armor sets (then its fallback sets, 0.0.78)");
+        {
+            // 1.0.45: pale Black Numenorean and Variag join cards (light helmets) are darkened; the others are not.
+            double ShadeOf(string c) => (double?)items["attributesByType"]["*-" + c]?["lotrnpcsPortrait"]?["shade"] ?? -1;
+            var shadeMesh = new Vintagestory.API.Client.MeshData(2, 3);
+            shadeMesh.AddVertex(0, 0, 0, 0, 0); shadeMesh.AddVertex(1, 0, 0, 0, 0);
+            bool hasRgba = shadeMesh.Rgba != null && shadeMesh.Rgba.Length >= 8;
+            if (hasRgba) { byte[] c0 = { 200, 100, 50, 255, 10, 20, 30, 128 }; Array.Copy(c0, shadeMesh.Rgba, 8); }
+            NpcPortrait.Shade(shadeMesh, 0.7f);
+            bool shaded = hasRgba && shadeMesh.Rgba[0] == 140 && shadeMesh.Rgba[1] == 70 && shadeMesh.Rgba[2] == 35 && shadeMesh.Rgba[3] == 255 && shadeMesh.Rgba[4] == 7 && shadeMesh.Rgba[7] == 128;
+            NpcPortrait.Shade(shadeMesh, 1f);
+            Check(shaded && shadeMesh.Rgba[0] == 140 && Math.Abs(ShadeOf("test-blacknumenorean-warrior") - 0.7) < 1e-9 && Math.Abs(ShadeOf("test-variag-warrior") - 0.7) < 1e-9
+                && ShadeOf("test-gondor-warrior") == 1 && ShadeOf("test-mordororc-warrior") == 1 && entityFiles.Keys.All(c => ShadeOf(c) > 0 && ShadeOf(c) <= 1),
+                "1.0.45: Black Numenorean and Variag portraits are shaded 0.7 (colour only, alpha kept), every other portrait 1 (unchanged)");
+        }
         Check(entityFiles.Values.Where(j => j["attributes"]["lotrnpcsRank"] != null && GearSets(j) != null && (string)j["attributes"]["lotrnpcsFaction"] != "shire").All(j => GearSets(j).Any()), "every armored rank of every faction has faction armor sets, Haradrim, Easterlings and tormented elves included");
         // 0.0.62 Gundabad (work in progress): the bone set from the owner's gundabad mod for every rank, and never a helmet.
         string[] gBone = { "gundabad:armor-body-tierthreebrig-gundabadbonearmor-gundabadbonearmor-none", "gundabad:armor-legs-tierthreebrig-gundabadboneleggings-gundabadboneleggings-none" };
@@ -3283,6 +3297,66 @@ public static class Program {
                 && (string)gTypes.First(t => (string)t["code"] == "test-mordororc-recruit")["attributes"][Grumbles.VoiceAttr] == "orc"
                 && (string)gTypes.First(t => (string)t["code"] == "test-angmarorc-warrior")["attributes"][Grumbles.VoiceAttr] == "men",
                 "1.0.11: every NPC type has its race's voice, with hurt, death and grumble sounds from that set and 8 grumble lines in the lang file (Angmar warriors sound like Men)");
+        }
+
+        // 1.0.45 (LOTR Test's 1.0.42 sweep): Circle guard facing, bridge followers, first-target spread.
+        {
+            // 6.6: guards in a circle face out from its middle; every other formation faces the order's way.
+            double fx = 1, fz = 0; // ordered facing east
+            var ring = Formation.Offsets(Formation.Circle, 4);
+            bool outward = ring.All(o =>
+            {
+                Vec2d f = Formation.Facing(Formation.Circle, fx, fz, o);
+                Vec3d p = Formation.World(new Vec3d(), fx, fz, o);
+                double len = Math.Sqrt(p.X * p.X + p.Z * p.Z), flen = Math.Sqrt(f.X * f.X + f.Y * f.Y);
+                return len > 1 && Math.Abs((f.X * p.X + f.Y * p.Z) / (len * flen) - 1) < 1e-9;
+            });
+            var yaws = ring.Select(o => { Vec2d f = Formation.Facing(Formation.Circle, fx, fz, o); return Math.Round(Math.Atan2(f.X, f.Y) * 180 / Math.PI); }).Distinct().Count();
+            bool others = new[] { Formation.Line, Formation.Column, Formation.Wedge, Formation.Square, Formation.Loose }.All(fm =>
+                Formation.Offsets(fm, 5).All(o => { Vec2d f = Formation.Facing(fm, fx, fz, o); return f.X == fx && f.Y == fz; }));
+            Check(outward && yaws == 4 && others,
+                "1.0.45: each of 4 guards in a circle faces straight out from its middle (four different ways, ordered facing east); line, column, wedge and square face the order's way");
+
+            // 88.1: an 11 x 15 pit 10 deep in a platform (top y 9, feet y 10), a 1-wide bridge over it at x 5.
+            EntityBehaviorEdgeGuard.Cell Pit(int x, int y, int z)
+            {
+                bool pit = x >= 0 && x <= 10 && z >= 0 && z <= 14;
+                if (!pit) return y <= 9 ? EntityBehaviorEdgeGuard.Cell.Solid : EntityBehaviorEdgeGuard.Cell.Air;
+                if (x == 5 && y == 9) return EntityBehaviorEdgeGuard.Cell.Solid;
+                return y <= -1 ? EntityBehaviorEdgeGuard.Cell.Solid : EntityBehaviorEdgeGuard.Cell.Air;
+            }
+            int md = EntityBehaviorEdgeGuard.MaxSafeDrop;
+            double s2 = Math.Sqrt(0.5);
+            bool alongBridge = !EntityBehaviorEdgeGuard.StepUnsafe(Pit, 5.5, 10, 6.5, 0, 1, md) && !EntityBehaviorEdgeGuard.StepUnsafe(Pit, 5.85, 10, 6.5, 0, 1, md)
+                && !EntityBehaviorEdgeGuard.StepUnsafe(Pit, 5.5, 10, -0.5, 0, 1, md);
+            bool offSide = EntityBehaviorEdgeGuard.StepUnsafe(Pit, 5.5, 10, 6.5, 1, 0, md) && EntityBehaviorEdgeGuard.StepUnsafe(Pit, 5.5, 10, 6.5, -1, 0, md)
+                && EntityBehaviorEdgeGuard.StepUnsafe(Pit, 7.5, 10, -0.5, 0, 1, md);
+            // Beside the bridge's near end, turning onto it: the half-turned walk cuts over the pit, straight at the
+            // bridge's first waypoint is safe.
+            bool cornerCut = EntityBehaviorEdgeGuard.StepUnsafe(Pit, 6.3, 10, -0.3, -0.5, Math.Sqrt(0.75), md)
+                && !EntityBehaviorEdgeGuard.StepUnsafe(Pit, 6.3, 10, -0.3, -s2, s2, md);
+            bool lines = EntityBehaviorEdgeGuard.LineSafe(Pit, 5.5, -3, 5.5, 18, 10, md) && !EntityBehaviorEdgeGuard.LineSafe(Pit, 9, -3, 2, 18, 10, md)
+                && !EntityBehaviorEdgeGuard.LineSafe(Pit, 0, -3, 0, 40, 10, md) && EntityBehaviorEdgeGuard.LineSafe(Pit, -5, -3, -5, 18, 10, md)
+                && !EntityBehaviorEdgeGuard.Unsafe(Pit, 5, 10, 7, md) && EntityBehaviorEdgeGuard.Unsafe(Pit, 4, 10, 7, md);
+            Check(alongBridge && offSide && cornerCut && lines,
+                "1.0.45: on a 1-wide bridge over a 10-deep pit the edge guard lets a follower walk along it (also off-centre and onto it), refuses every step off its sides or the pit's edge, and turning onto it from beside it the straight step to the bridge is safe where the half-turned walk is not; a straight line across the pit is not safe, one along the bridge or round it is (over 32 blocks: plan a path)");
+
+            // 85.2: four followers pick four enemies (the seek pairs them off), then strike at the nearest enemy in reach:
+            // enemy 1 for all of them. Each keeps to its own enemy, within MaxAttackersPerTarget.
+            var sp = new BattleSpacing();
+            long t = 50000;
+            long[] foes = { 1, 2, 3, 4 }, ours = { 21, 22, 23, 24 };
+            foreach (long f in ours) { long pick = foes.First(e => sp.OthersOn(f, e, t) == 0); sp.Claim(f, pick, 0, t); }
+            long[] firstBlows = ours.Select(f => foes.First(e => !sp.Crowded(f, e, false, t) && !sp.LeaveToOthers(f, e, t))).ToArray();
+            long[] oldBlows = ours.Select(f => foes.First(e => !sp.Crowded(f, e, false, t))).ToArray();
+            sp.Claim(1, 22, 0, t); // enemy 1 goes for follower 22
+            bool strikesBack = !sp.LeaveToOthers(22, 1, t);
+            bool idleJoins = !sp.LeaveToOthers(25, 1, t) && !sp.LeaveToOthers(21, 1, t) && !sp.LeaveToOthers(22, 9, t);
+            sp.Claim(26, 1, 0, t); sp.Claim(27, 1, 0, t); sp.Claim(28, 1, 0, t);
+            bool capped = sp.Crowded(25, 1, false, t);
+            Check(firstBlows.Distinct().Count() == 4 && firstBlows.SequenceEqual(ours.Select(f => sp.TargetOf(f, t)).ToArray()) && oldBlows.All(e => e == 1)
+                && strikesBack && idleJoins && capped,
+                "1.0.45: four followers against four enemies strike four different enemies first (1.0.44: all four on the nearest); one still strikes an enemy that is after it, one with no pick of its own joins, and MaxAttackersPerTarget still caps it");
         }
 
         Console.WriteLine(fails == 0 ? "ALL PASSED" : fails + " FAILED");

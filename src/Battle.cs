@@ -150,6 +150,16 @@ namespace LotrNpcs
             return IndexOf(c, attacker) < 0;
         }
 
+        /// <summary>1.0.45: should this attacker leave the target to those already on it? True when it has a live claim
+        /// on another target (its own pick), someone else is on this one, and this one isn't after it. The melee task
+        /// struck whichever enemy was nearest in reach and a hurt teammate's call sent every recruit to the attacker,
+        /// so a group's first blows all fell on one enemy (check 85.2).</summary>
+        public bool LeaveToOthers(long attacker, long target, long now)
+        {
+            long mine = TargetOf(attacker, now);
+            return mine != 0 && mine != target && OthersOn(attacker, target, now) > 0 && TargetOf(target, now) != attacker;
+        }
+
         /// <summary>Claims a target (or renews the claim), dropping the attacker's claim on any other target.</summary>
         public void Claim(long attacker, long target, double bearing, long now)
         {

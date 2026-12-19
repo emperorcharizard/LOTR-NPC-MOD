@@ -137,6 +137,7 @@ namespace LotrNpcs
             if (mesh == null || mesh.VerticesCount == 0) return null;
             ModelTransform gui = coll.GuiTransform;
             Frame(mesh, frame, gui == null ? 1 : gui.ScaleXYZ.Y, gui == null ? 0 : gui.Rotation.Y);
+            Shade(mesh, spec["shade"].AsFloat(1));
             return capi.Render.UploadMultiTextureMesh(mesh);
         }
 
@@ -314,6 +315,14 @@ namespace LotrNpcs
         /// slot shows all of it, standing on the slot's bottom edge. frame is the bare bust's bounds, so every rank of a
         /// race is framed alike unless its gear needs more room. guiScale and guiYaw are the item's guiTransform
         /// scale and turn about the vertical axis.</summary>
+        /// <summary>1.0.45: darkens a portrait by shade (below 1) through its vertex colours, alpha untouched.</summary>
+        public static void Shade(MeshData mesh, float shade)
+        {
+            if (shade >= 1 || shade < 0 || mesh?.Rgba == null) return;
+            int n = Math.Min(mesh.Rgba.Length, mesh.VerticesCount * 4);
+            for (int i = 0; i < n; i++) if (i % 4 != 3) mesh.Rgba[i] = (byte)(mesh.Rgba[i] * shade);
+        }
+
         public static void Frame(MeshData mesh, float[] frame, float guiScale, float guiYaw)
         {
             float top = frame[4];

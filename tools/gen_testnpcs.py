@@ -1367,6 +1367,9 @@ PORTRAIT_FACE = {f: "angry" for f in EVIL} | {"shire": "kind"}
 # first hair style that isn't bald (Portrait.cs), since a bald head with the model's default pale features read as
 # faceless (user, 2026-11-03). Dwarves get a full beard.
 PORTRAIT_PARTS = {"dwarf": {"beard": "brd-box20-full"}, "wickeddwarf": {"beard": "brd-box20-full"}}
+# 1.0.45: join-card portraits are drawn at full GUI light; these factions' first helmets are much lighter than the
+# rest (luminance 125-134 against 79-93, LOTR Art), so their portraits are darkened to match.
+PORTRAIT_SHADE = {"blacknumenorean": 0.7, "variag": 0.7}
 PORTRAITS = {}
 # 1.0.4: each race's Player Model Lib model and the looks it may have (lotrnpcsSkinParts, kept by
 # lotrnpcs:presetskinmodel; the looks menu offers only these).
@@ -1441,7 +1444,7 @@ for code, name, race_code, skin_texture, gear in TEST_NPCS:
     PORTRAITS[code] = {"model": model, "skin": skin_texture,
                        "parts": {p: v[0] for p, v in race["parts"].items() if p in ("haircolor", "brows", "eyecolor", "face")}
                                 | {"facialexpression": PORTRAIT_FACE.get(FACTION_OF[faction], "determined")} | PORTRAIT_PARTS.get(faction, {}),
-                       "sets": sets + fallback_sets, "items": gear}
+                       "sets": sets + fallback_sets, "items": gear, "shade": PORTRAIT_SHADE.get(faction, 1.0)}
     weapons = [held_weapon(faction, rank)] if rank == "archer" or ((faction in WEAPONS_OF or faction in SHIELD_OF or faction in WEAPON_PREFS) and base in ("recruit", "warrior", "captain")) else []
     write(f"entities/{code}.json", entity(
         code, name, attributes,
@@ -1973,7 +1976,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.44",
+        "version": "1.0.45",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

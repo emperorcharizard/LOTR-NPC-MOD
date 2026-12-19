@@ -89,8 +89,16 @@ namespace LotrNpcs
             Vec2d slot = Recruit.FollowSlot(entity);
             if (slot == null || hiring == null) return owner.Pos.XYZ;
             Vec2d heading = hiring.Heading(uid);
-            return Formation.World(owner.Pos.XYZ, heading.X, heading.Y, slot);
+            Vec3d place = Formation.World(owner.Pos.XYZ, heading.X, heading.Y, slot);
+            // 1.0.45: a place over a deep drop (beside a narrow bridge) can't be reached; it walked straight at it and
+            // the edge guard stopped it at the edge for good. Go to the owner instead.
+            return EntityBehaviorEdgeGuard.Unsafe(cells ??= EntityBehaviorEdgeGuard.Cells(entity), (int)Math.Floor(place.X), (int)Math.Floor(owner.Pos.Y + 0.01),
+                (int)Math.Floor(place.Z), EntityBehaviorEdgeGuard.MaxSafeDrop) ? owner.Pos.XYZ : place;
         }
+        System.Func<int, int, int, EntityBehaviorEdgeGuard.Cell> cells;
+        // How near a waypoint counts as reached. 1.0.45: was 2 for a loose follower, which cut corners by up to 2 blocks
+        // (the traverser skips waypoints that near), over the drop beside a narrow bridge.
+        float WaypointReach => InFormation ? 0.25f : 0.6f;
 
         // Exact spots count across the ground, so a slope or a step doesn't keep them shuffling.
         double Distance(Vec3d goal)
@@ -193,7 +201,7 @@ namespace LotrNpcs
             running = false;
             bool run = MayRun && Distance(goalAtStart) > RunBeyond;
             // Without a path it walks straight there (WaypointsTraverser does that when no onNoPath is given).
-            pathTraverser.NavigateTo_Async(goalAtStart.Clone(), run ? runSpeed : walkSpeed, InFormation ? 0.25f : Exact ? 0.6f : 2f, OnGoalReached, OnStuck, null, 2000, 1);
+            pathTraverser.NavigateTo_Async(goalAtStart.Clone(), run ? runSpeed : walkSpeed, WaypointReach, OnGoalReached, OnStuck, null, 2000, 1);
             SetRunning(run);
         }
 
@@ -213,7 +221,15 @@ namespace LotrNpcs
                 if (goalAtStart.SquareDistanceTo(goal) > 3 * 3)
                 {
                     goalAtStart = goal;
-                    pathTraverser.Retarget();
+                    // Retarget walks straight at the goal, skipping the path; 1.0.45: only when that line has no
+                    // deep drop on it, else a fresh path (across a narrow bridge, not over the pit beside it).
+                    if (EntityBehaviorEdgeGuard.LineSafe(cells ??= EntityBehaviorEdgeGuard.Cells(entity), entity.Pos.X, entity.Pos.Z, goal.X, goal.Z,
+                        (int)Math.Floor(entity.Pos.Y + 0.01), EntityBehaviorEdgeGuard.MaxSafeDrop)) pathTraverser.Retarget();
+                    else
+                    {
+                        pathTraverser.NavigateTo_Async(goal.Clone(), running ? runSpeed : walkSpeed, WaypointReach, OnGoalReached, OnStuck, null, 2000, 1);
+                        return true;
+                    }
                 }
                 target.Set(goal.X, goal.Y, goal.Z);
             }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.45 (2026-12-19)
+- Guards in the Circle formation each face outward from the centre (before, all faced the way you looked when giving the order). Line, Column, Wedge and Square still face the way you looked.
+- Followers cross narrow bridges over deep drops instead of stopping at the edge beside the bridge. They still never walk off a drop deeper than 4 blocks; a formation place over a drop sends them to you instead.
+- At the start of a fight, followers each strike the enemy they picked instead of all hitting the nearest one; one hit by another enemy still fights back. The cap on attackers per enemy (MaxAttackersPerTarget) still applies.
+- The orders menu's header ("Recruits near you: ...") updates right after you pick a stance or order.
+- The Black Numenorean and Variag cards in the join menu are no longer much paler than the others.
+
 ## 1.0.44 (2026-12-19)
 - Pressing a number key in the talk menu no longer types that number into the appearance menu it opens (pressing 5 renamed a recruit "Skrinakh5"). The Name box only takes typing once you click it.
 - Angmar recruits, warriors and captains may carry the Mordor orc poleaxe, a two-handed weapon, so a two-hander can be picked for them in the appearance menu.

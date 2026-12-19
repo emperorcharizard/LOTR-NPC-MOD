@@ -196,7 +196,11 @@ namespace LotrNpcs
             for (int i = 0; i < crew.Count; i++)
             {
                 if (guards) Recruit.SetGuardSpot(crew[i], spots[spotOf[i]]); else Recruit.SetHoldAt(crew[i], spots[spotOf[i]]);
-                if (formation != Formation.Loose) Recruit.SetFacing(crew[i], fx, fz);
+                if (formation != Formation.Loose)
+                {
+                    Vec2d face = Formation.Facing(formation, fx, fz, offsets[spotOf[i]]);
+                    Recruit.SetFacing(crew[i], face.X, face.Y);
+                }
                 Recruit.SetFollowSlot(crew[i], null);
                 crew[i].WatchedAttributes.SetString(Recruit.FormationAttr, formation);
             }

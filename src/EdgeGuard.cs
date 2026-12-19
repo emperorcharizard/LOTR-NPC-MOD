@@ -57,6 +57,35 @@ namespace LotrNpcs
             return true;
         }
 
+        /// <summary>Does a walk from (x, z) at feet level y in the unit direction (ux, uz) step into an unsafe column
+        /// EdgeLookAhead ahead? The NPC's own column never counts.</summary>
+        public static bool StepUnsafe(System.Func<int, int, int, Cell> cell, double x, int y, double z, double ux, double uz, int maxDrop)
+        {
+            int bx = (int)Math.Floor(x + ux * EdgeLookAhead), bz = (int)Math.Floor(z + uz * EdgeLookAhead);
+            if (bx == (int)Math.Floor(x) && bz == (int)Math.Floor(z)) return false;
+            return Unsafe(cell, bx, y, bz, maxDrop);
+        }
+
+        /// <summary>1.0.45: is the straight line from (x0, z0) to (x1, z1) at feet level y free of unsafe columns
+        /// (checked every half block)? Longer than MaxLineCheck counts as not safe, so the caller plans a path.</summary>
+        public static bool LineSafe(System.Func<int, int, int, Cell> cell, double x0, double z0, double x1, double z1, int y, int maxDrop)
+        {
+            double dx = x1 - x0, dz = z1 - z0, d = Math.Sqrt(dx * dx + dz * dz);
+            if (d > MaxLineCheck) return false;
+            int steps = (int)Math.Ceiling(d / 0.5);
+            for (int i = 1; i <= steps; i++)
+                if (Unsafe(cell, (int)Math.Floor(x0 + dx * i / steps), y, (int)Math.Floor(z0 + dz * i / steps), maxDrop)) return false;
+            return true;
+        }
+        public const double MaxLineCheck = 32;
+
+        /// <summary>The block cells of an entity's world, for Unsafe and LineSafe.</summary>
+        public static System.Func<int, int, int, Cell> Cells(Entity e)
+        {
+            BlockPos pos = new BlockPos(e.Pos.Dimension);
+            return (x, y, z) => { pos.Set(x, y, z); return CellAt(e.World.BlockAccessor, pos); };
+        }
+
         public static Cell CellAt(IBlockAccessor blocks, BlockPos pos)
         {
             Block fluid = blocks.GetBlock(pos, BlockLayersAccess.Fluid);
@@ -65,6 +94,8 @@ namespace LotrNpcs
             return boxes != null && boxes.Length > 0 ? Cell.Solid : Cell.Air;
         }
 
+        // The waypoint the path traverser walks to now (PathTraverserBase.target, protected).
+        static readonly System.Reflection.FieldInfo WaypointField = typeof(PathTraverserBase).GetField("target", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         readonly BlockPos tmp = new BlockPos(0);
         System.Func<int, int, int, Cell> cellFn;
 
@@ -76,18 +107,31 @@ namespace LotrNpcs
             double wx = walk.X, wz = walk.Z;
             double len = Math.Sqrt(wx * wx + wz * wz);
             if (len < 1e-5) return;
-            double ax = entity.Pos.X + wx / len * EdgeLookAhead, az = entity.Pos.Z + wz / len * EdgeLookAhead;
-            int bx = (int)Math.Floor(ax), bz = (int)Math.Floor(az), by = (int)Math.Floor(entity.Pos.InternalY + 0.01);
+            double px = entity.Pos.X, pz = entity.Pos.Z;
+            int by = (int)Math.Floor(entity.Pos.InternalY + 0.01);
             // Still on its own block: nothing new underfoot.
-            if (bx == (int)Math.Floor(entity.Pos.X) && bz == (int)Math.Floor(entity.Pos.Z)) return;
-            IBlockAccessor blocks = entity.World.BlockAccessor;
+            if ((int)Math.Floor(px + wx / len * EdgeLookAhead) == (int)Math.Floor(px) && (int)Math.Floor(pz + wz / len * EdgeLookAhead) == (int)Math.Floor(pz)) return;
             tmp.dimension = entity.Pos.Dimension;
             cellFn ??= (x, y, z) => { tmp.Set(x, y, z); return CellAt(entity.World.BlockAccessor, tmp); };
             if (archer < 0) { archer = Recruit.IsArcher(entity) ? 1 : 0; member = entity.GetBehavior<EntityBehaviorFactionMember>(); }
             int maxDrop = archer == 1 && member != null && member.Fighting(entity.World.ElapsedMilliseconds) ? ArcherMaxDrop : MaxSafeDrop;
-            if (!Unsafe(cellFn, bx, by, bz, maxDrop)) return;
+            if (!StepUnsafe(cellFn, px, by, pz, wx / len, wz / len, maxDrop)) return;
 
-            entity.GetBehavior<EntityBehaviorTaskAI>()?.PathTraverser?.Stop();
+            // 1.0.45: the game turns an NPC gradually and walks it the way it faces, so turning onto a narrow bridge
+            // from beside it cut the corner over the drop and the guard stopped it there for good (check 88.1). Walk
+            // straight at the path's next waypoint instead when that step is safe.
+            PathTraverserBase path = entity.GetBehavior<EntityBehaviorTaskAI>()?.PathTraverser;
+            if (path != null && path.Active && WaypointField?.GetValue(path) is Vec3d wp)
+            {
+                double dx = wp.X - px, dz = wp.Z - pz, d = Math.Sqrt(dx * dx + dz * dz);
+                if (d > 0.1 && !StepUnsafe(cellFn, px, by, pz, dx / d, dz / d, maxDrop))
+                {
+                    agent.Controls.WalkVector.Set(dx / d * len, walk.Y, dz / d * len);
+                    return;
+                }
+            }
+
+            path?.Stop();
             agent.Controls.WalkVector.Set(0, 0, 0);
             agent.Controls.Forward = false;
             agent.ServerControls.Forward = false;

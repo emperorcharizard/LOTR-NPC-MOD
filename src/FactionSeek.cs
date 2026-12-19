@@ -472,6 +472,8 @@ namespace LotrNpcs
                 // A charge goes for its target whoever else is on it, seen or not.
                 bool ordered = factions?.Hiring != null && factions.Hiring.Charging(entity);
                 if (!ordered && factions != null && Ours && Crowded(target)) return false;
+                // 1.0.45: one already fighting its own enemy stays on it rather than joining others on this one.
+                if (!ordered && factions != null && Ours && !(target is EntityPlayer) && factions.Spacing.LeaveToOthers(entity.EntityId, target.EntityId, entity.World.ElapsedMilliseconds)) return false;
                 // A call for help sends only those who can see the attacker.
                 if (!ordered && factions != null && Ours && !CanSee(target)) return false;
             }

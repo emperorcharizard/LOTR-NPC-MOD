@@ -129,6 +129,16 @@ namespace LotrNpcs
             return offsets.Select(o => new Vec2d(o.X, o.Y - front - FollowGap)).ToList();
         }
 
+        /// <summary>1.0.45: the way a member standing at this offset faces, for a group facing (fx, fz): outward from
+        /// the middle in a circle (a ring of guards watching every side), the group's facing in every other shape (a
+        /// line, column, wedge or square is a block that fronts one way).</summary>
+        public static Vec2d Facing(string formation, double fx, double fz, Vec2d offset)
+        {
+            if (Valid(formation) != Circle || offset.X * offset.X + offset.Y * offset.Y < 1e-6) return new Vec2d(fx, fz);
+            Vec3d p = World(new Vec3d(), fx, fz, offset);
+            return new Vec2d(p.X, p.Z);
+        }
+
         /// <summary>The world position of an offset from anchor, for a group facing (fx, fz).</summary>
         public static Vec3d World(Vec3d anchor, double fx, double fz, Vec2d offset)
         {
@@ -421,7 +431,19 @@ namespace LotrNpcs
         {
             status = text ?? "";
             SingleComposer?.GetDynamicText("status")?.SetNewText(status);
+            // 1.0.45: the header comes from the recruits' synced attributes, which may arrive after this reply.
+            RefreshTitle();
+            capi.Event.RegisterCallback(_ => RefreshTitle(), 500);
         }
+
+        void RefreshTitle()
+        {
+            if (IsOpened()) SingleComposer?.GetDynamicText("title")?.SetNewText(Title(Crew()));
+        }
+
+        static string Title(List<Entity> crew) => crew.Count == 0 ? Lang.Get("lotrnpcs:orders-none")
+            : Lang.Get("lotrnpcs:orders-title", crew.Count, Lang.Get("lotrnpcs:order-" + Most(crew.Select(Recruit.OrderOf), Recruit.Follow)),
+                Lang.Get("lotrnpcs:stance-" + Most(crew.Select(Recruit.StanceOf), Recruit.Aggressive)).ToLowerInvariant());
 
         List<Entity> Crew()
         {
@@ -442,7 +464,6 @@ namespace LotrNpcs
             List<Entity> crew = Crew();
             string formation = Formation.Valid(Most(crew.Select(Recruit.FormationOf), Formation.Loose));
             string stance = Most(crew.Select(Recruit.StanceOf), Recruit.Aggressive);
-            string order = Most(crew.Select(Recruit.OrderOf), Recruit.Follow);
 
             CairoFont titleFont = CairoFont.WhiteSmallText();
             CairoFont buttonFont = CairoFont.SmallButtonText();
@@ -454,9 +475,7 @@ namespace LotrNpcs
 
             double y = 0;
             GuiComposer c = capi.Gui.CreateCompo("lotrnpcs-orders", dialogBounds).AddShadedDialogBG(bgBounds, false).BeginChildElements(bgBounds);
-            string title = crew.Count == 0 ? Lang.Get("lotrnpcs:orders-none")
-                : Lang.Get("lotrnpcs:orders-title", crew.Count, Lang.Get("lotrnpcs:order-" + order), Lang.Get("lotrnpcs:stance-" + stance).ToLowerInvariant());
-            c.AddStaticText(title, titleFont, ElementBounds.Fixed(0, y, Width, 20));
+            c.AddDynamicText(Title(crew), titleFont, ElementBounds.Fixed(0, y, Width, 20), "title");
             y += 24;
 
             c.AddTextToggleButtons(new[] { Lang.Get("lotrnpcs:orders-page-movement"), Lang.Get("lotrnpcs:orders-page-combat") }, buttonFont,
