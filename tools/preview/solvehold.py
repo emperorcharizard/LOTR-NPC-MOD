@@ -27,6 +27,8 @@ LRC = os.path.join(ROOT, "build", "lrc", "assets", "lrc")
 # blade or edge (model offset from the axis), and the targets in blocks (body centre x 0.5, z 0.5, feet y 0):
 # R the right hand at the grip, U up the shaft toward the head, the left hand LEFT_BELOW down the shaft from the
 # right, BLADE the way the blade or edge faces (made perpendicular to U), and soft elbow targets.
+# 1.0.52 solve: the right hand reaches 0.72 at most (elfswordhold 1.16), the blade 40 degrees up.
+RB, UB, BB = (0.20, 0.63, 0.14), (-0.84, 0.54, 0.0), 0.22
 HOLDS = {
     # Halberd guard (1.0.22): across the body, head up beyond the right shoulder, blade forward.
     "halberdhold": dict(body="seraph-faceless", item="eastaxe", axis=(0.75, 8.0), ends=(-9, 59), grip=21.0, probe=(44.0, 4.0 - 0.75, 0.0),
@@ -37,6 +39,11 @@ HOLDS = {
     "elfswordhold": dict(body="elf-faceless", item="elflongsword", axis=(0.0, 9.05), ends=(-1, 38), grip=15.0, probe=(30.0, 0.0, -3.0),
                          R=(0.16, 1.28, 0.30), U=(-0.06, 1.0, 0.0), below=0.50, blade=(-1.0, 0.0, 0.0),
                          elbow_r=(0.50, -0.28, 0.02), elbow_l=(0.48, 0.12, 0.95), natural_elbows=True),
+    # Uruk-hai berserker sword (1.0.52, owner: the grip about half a block lower than elfswordhold's 1.16 on the
+    # Uruk-hai body). Upright, its pommel (0.75 below the grip) would touch the ground, so the blade leans forward.
+    "berserkerhold": dict(body="seraph-faceless", item="urukberserker", axis=(0.0, 9.05), ends=(0, 54), grip=15.0, probe=(35.0, 0.0, 3.0),
+                          R=RB, U=UB, below=BB, blade=(-1.0, 0.0, 0.0),
+                          elbow_r=(0.55, -0.25, 0.0), elbow_l=(0.50, 0.15, 0.90), natural_elbows=True, version="1.0.52"),
 }
 CODE = sys.argv[1] if len(sys.argv) > 1 else "halberdhold"
 H = HOLDS[CODE]
@@ -220,7 +227,7 @@ def main():
     names = ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]
     elements = {n: {"rotationX": round(float(v[3 * i]), 2), "rotationY": round(float(v[3 * i + 1]), 2), "rotationZ": round(float(v[3 * i + 2]), 2)}
                 for i, n in enumerate(names)}
-    anim = {"name": f"{CODE} (1.0.22, solved by tools/preview/solvehold.py {CODE})", "code": CODE, "quantityframes": 30,
+    anim = {"name": f"{CODE} ({H.get('version', '1.0.22')}, solved by tools/preview/solvehold.py {CODE})", "code": CODE, "quantityframes": 30,
             "onActivityStopped": "EaseOut", "onAnimationEnd": "Repeat", "keyframes": [{"frame": 0, "elements": elements}]}
     with open(os.path.join(ROOT, "tools", "anims", CODE + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(anim, f, indent=1)
@@ -243,7 +250,7 @@ def main():
         sheet.paste(t, (x, 0))
         x += t.width
     os.makedirs(os.path.join(ROOT, "previews"), exist_ok=True)
-    sheet.save(os.path.join(ROOT, "previews", f"{CODE}-1.0.22.png"))
+    sheet.save(os.path.join(ROOT, "previews", f"{CODE}-{H.get('version', '1.0.22')}.png"))
     print(json.dumps(elements))
 
 

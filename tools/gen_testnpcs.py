@@ -346,6 +346,19 @@ NEW_WEAPONS |= {
                       "grip": (15.0, 0.0, 9.05), "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "elfswordhold",
                       "twoHanded": True, "scale": 0.8, "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
 }
+# 1.0.52 (owner approved 2026-12-20, relayed by LOTR Lead):
+# - Mordor orc hooked gaff (LOTR Art, the Weta "Arms of the Orcs 2" plaque; converted shape and texture in tools/weapons).
+#   Laid out in the Moria spear's frame (along +X, butt at -X, shaft y 0.75 / z 8, head flat in X/Y), so the orc spear's
+#   grip, scale, thrust and 1.0.47 upright hold (elfswordhold on the right arm). Recruits and warriors only; riders keep
+#   the orc spear (footOnly).
+# - Berserker sword: its own hold, berserkerhold (tools/preview/solvehold.py berserkerhold), the grip half a block lower.
+NEW_WEAPONS |= {
+    "mordorgaff": {"model": "mordor_orc_gaff.json", "atlas": "mordor_orc_gaff.png", "name": "Orc hooked gaff",
+                   "grip": (-6.5, 0.75), "rotation": {}, "attack": "spearhit", "impact": 10, "hold": "elfswordhold",
+                   "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor"], "scale": 0.662, "footOnly": True},
+}
+# The left hand can't reach the handle at the right hip (2.4 px off it in the solve), so only the right arm holds it at rest.
+NEW_WEAPONS["urukberserker"] |= {"hold": "berserkerhold", "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor"]}
 # 0.0.94 (owner, 2026-11-06: Haradrim_Spear.bbmodel "for haradrim only"; "replace the default option they have now for
 # spear / pike"): kept as tools/weapons/source/haradrim_spear.bbmodel and converted at build time. It lies along +Z,
 # blade at the far end and wide in X, so turned y 90 (along +X, blade forward) and x 90 (blade wide in Y, like the
@@ -472,6 +485,9 @@ WEAPON_PREFS = {
     # sword (1 in 4, no shield). Recruits keep the falx and iron spear.
     "uruk": {"recruit": dict(GAME_LOADOUTS["uruk"]), "warrior": dict(GAME_LOADOUTS["uruk"], uruksword=1, urukberserker=1),
              "captain": dict(GAME_LOADOUTS["uruk"], uruksword=1)},
+    # Mordor orcs (1.0.52): recruits and warriors add the hooked gaff; captains keep their six.
+    "mordororc": {"recruit": dict.fromkeys(WEAPONS, 1) | {"mordorgaff": 1}, "warrior": dict.fromkeys(WEAPONS, 1) | {"mordorgaff": 1},
+                  "captain": dict.fromkeys(WEAPONS, 1)},
     # Elves: the owner's elven spear and, 0.0.112, longsword (was the game's falx).
     "elf": {r: {"elfspear": 1, "elflongsword": 1} for r in ("recruit", "warrior", "captain")},
     # Dwarves: "Prefer axes and warhammers"; Lords "Prefer warhammers" (0.0.95: the owner's warhammer and shorthammer).
@@ -933,7 +949,7 @@ def held_weapon(faction, rank):
         # 1.0.22 (owner, 2026-12-02, after the mounted lineup: "I want all riders to use the spear only as default"):
         # riders carry only their faction's spears (0.0.125 weighted spears x3). Mordor orcs have no spear of their
         # own, so their riders take the orc spear the Misty Mountains and Gundabad orcs carry.
-        listed = {n: w for n, w in listed.items() if w.get("attack") == "spearhit"} or {"mmspear": MM_WEAPONS["mmspear"]}
+        listed = {n: w for n, w in listed.items() if w.get("attack") == "spearhit" and not w.get("footOnly")} or {"mmspear": MM_WEAPONS["mmspear"]}
         prefs = {n: (prefs or {}).get(n, 1) for n in listed}
     behavior = {"code": "lotrnpcs:heldweapon", "weapons": weapon_list(listed, prefs)}
     if shields:
@@ -2006,7 +2022,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.51",
+        "version": "1.0.52",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",

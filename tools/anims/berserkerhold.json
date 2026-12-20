@@ -1,0 +1,39 @@
+{
+ "name": "berserkerhold (1.0.52, solved by tools/preview/solvehold.py berserkerhold)",
+ "code": "berserkerhold",
+ "quantityframes": 30,
+ "onActivityStopped": "EaseOut",
+ "onAnimationEnd": "Repeat",
+ "keyframes": [
+  {
+   "frame": 0,
+   "elements": {
+    "UpperArmR": {
+     "rotationX": 8.47,
+     "rotationY": 12.25,
+     "rotationZ": -19.95
+    },
+    "LowerArmR": {
+     "rotationX": -0.18,
+     "rotationY": -7.95,
+     "rotationZ": -1.47
+    },
+    "ItemAnchor": {
+     "rotationX": -3.61,
+     "rotationY": -8.27,
+     "rotationZ": -18.8
+    },
+    "UpperArmL": {
+     "rotationX": 134.97,
+     "rotationY": -112.08,
+     "rotationZ": 89.59
+    },
+    "LowerArmL": {
+     "rotationX": 18.67,
+     "rotationY": -7.84,
+     "rotationZ": 1.04
+    }
+   }
+  }
+ ]
+}

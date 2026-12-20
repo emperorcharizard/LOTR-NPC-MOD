@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.52 (2026-12-20)
+- New weapon, the Mordor orc hooked gaff: a polearm with a hooked head, held upright before the right shoulder like the orc spear and thrust like it. Mordor orc recruits and warriors may carry it beside their other six weapons. Captains, riders and other factions don't get it.
+- The Uruk-hai berserker sword rests about half a block lower: held in the right hand at the right hip with the blade leaning forward and up, instead of upright before the shoulder with the blade a block above the head. Its chop is unchanged.
+
 ## 1.0.51 (2026-12-19)
 - New weapon, the Uruk-hai sword: a one-handed cleaver. Uruk-hai warriors and captains may carry it beside the falx and the iron spear.
 - New weapon, the Uruk-hai berserker sword: two-handed, 2.33 blocks long, held upright before the right shoulder like the elven longsword and swung with the same chop, so no shield goes with it. About 1 in 4 Uruk-hai warriors carry it.

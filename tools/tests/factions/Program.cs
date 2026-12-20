@@ -1059,7 +1059,7 @@ public static class Program {
             && armed.Count(c => c.EndsWith("-archer")) == 17 && entityFiles.Keys.Where(c => c.EndsWith("-archer")).All(armed.Contains),
             "every ranked NPC carries a weapon (0.0.76: the falx where its faction has no model yet), the Shire's hobbits and the rankless ones none, and every archer its bow");
         armed.RemoveAll(c => !c.StartsWith("test-mordororc-") || c.EndsWith("-archer") || c.EndsWith("-rider") || c.EndsWith("-guard") || c.EndsWith("-shock") || c.EndsWith("-recruitguard") || c.EndsWith("-recruitshock"));
-        Check(armed.All(c => JToken.DeepEquals(HeldWeapon(entityFiles[c], "server"), HeldWeapon(entityFiles[c], "client")) && HeldWeapon(entityFiles[c], "server")["weapons"].Count() == 6), "...with the same six weapons listed on both sides");
+        Check(armed.All(c => JToken.DeepEquals(HeldWeapon(entityFiles[c], "server"), HeldWeapon(entityFiles[c], "client")) && HeldWeapon(entityFiles[c], "server")["weapons"].Count() == (c.EndsWith("-captain") ? 6 : 7)), "...with the same six weapons listed on both sides (1.0.52: and the hooked gaff for recruits and warriors)");
         var bodyShape = Body("seraph-faceless");
         var bodyAnims = new HashSet<string>(bodyShape["animations"].Select(a => (string)a["code"]));
         Check(Riders.HoldsForFight(3, false) && Riders.HoldsForFight(20, true) && !Riders.HoldsForFight(5, false) && Riders.HoldFightDistance > Riders.CloseInDistance
@@ -1216,7 +1216,7 @@ public static class Program {
         var entityAnims = entityFiles["test-mordororc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"]);
         bool animsOk = true, itemsOk = true, texturesOk = true;
         // 1.0.33 (owner: weapons of a kind sized alike): the Mordor orcs' weapons that left the 0.6 scale.
-        var Resized1033 = new Dictionary<string, float> { ["dagger"] = 0.444f, ["axe"] = 0.758f, ["hammer"] = 0.676f, ["mmspear"] = 0.662f, ["bnspear"] = 0.69f };
+        var Resized1033 = new Dictionary<string, float> { ["dagger"] = 0.444f, ["axe"] = 0.758f, ["hammer"] = 0.676f, ["mmspear"] = 0.662f, ["bnspear"] = 0.69f, ["mordorgaff"] = 0.662f };
         var ownTextures = new HashSet<string>(); var standIns = new HashSet<string>();
         var goodTextures = new HashSet<string> { "game:block/metal/ingot/iron", "game:block/metal/tarnished/rusty-iron", "game:block/metal/tarnished/rusty-iron2", "game:block/metal/tarnished/iron",
             "game:item/tool/handle", "game:block/leather/plain", "game:block/leather/black", "game:block/cloth/linen/black", "game:block/cloth/burlap/string", "game:item/resource/hide/pelt",
@@ -1245,9 +1245,9 @@ public static class Program {
         Check(animsOk, "every weapon's attack and hold animation is in the Mordor orcs' animation list and in the body shape");
         Check(itemsOk, "every weapon item and model exists, stays out of the creative inventory and handbook, has a name, and is held at 0.6 scale from its grip");
         Check(texturesOk, "every weapon texture is either one of the owner's, bundled as a lowercase PNG, or a vanilla one the modpack uses (none of the models' missing paths are left)");
-        var expectedOwn = new[] { "scimitar", "axe", "hammer", "dagger", "knife", "poleaxe" }.Select(t => "lotrnpcs:item/orcweapon/atlas/" + t);
+        var expectedOwn = new[] { "scimitar", "axe", "hammer", "dagger", "knife", "poleaxe", "mordorgaff" }.Select(t => "lotrnpcs:item/orcweapon/atlas/" + t);
         Check(ownTextures.OrderBy(t => t).SequenceEqual(expectedOwn.OrderBy(t => t)) && standIns.Count == 0,
-            "0.0.65: each of the owner's six replacement weapons uses its own bundled texture sheet, with no vanilla stand-ins left");
+            "0.0.65: each of the owner's six replacement weapons (and 1.0.52's hooked gaff) uses its own bundled texture sheet, with no vanilla stand-ins left");
         var daggerHand = JObject.Parse(File.ReadAllText(Path.Combine(assets, "itemtypes", "orcweapon-dagger.json")))["tpHandTransform"];
         Check((float)daggerHand["rotation"]["x"] == 180 && Math.Abs((float)daggerHand["translation"]["y"] - 0.0594f) < 0.001f && Math.Abs((float)daggerHand["translation"]["z"] + 0.5f) < 0.001f,
             "0.0.46: the dagger is rolled over in the hand (owner: it was upside down), with its grip still on the hand");
@@ -1260,7 +1260,7 @@ public static class Program {
             "0.0.67: every orc body offers the game's dreadlocks and messy hair, and the long balding hair is gone (owner did not like it)");
         Check((string)entityAnims["lotrnpcs-poleaxe-attack"]["animation"] == "poleaxechop" && bodyAnims.Contains("poleaxechop") && !bodyAnims.Contains("lotrnpcs-poleaxe-attack"),
             "0.0.68: the poleaxe swings our own two-handed chop, patched into LRC's body (owner: it used the spear thrust)");
-        Check(weaponEntries.Count(w => w["holdAnimation"] != null) == 1 && (string)weaponEntries.First(w => w["holdAnimation"] != null)["item"] == "lotrnpcs:orcweapon-poleaxe", "only the poleaxe has a guard pose between attacks");
+        Check(weaponEntries.Where(w => w["holdAnimation"] != null).Select(w => (string)w["item"]).SequenceEqual(new[] { "lotrnpcs:orcweapon-poleaxe", "lotrnpcs:orcweapon-mordorgaff" }), "only the poleaxe and (1.0.52) the hooked gaff have a pose between attacks");
         bool speedsOk = weaponEntries.All(w => { var m = entityAnims[(string)w["attackAnimation"]]; return (string)m["blendMode"] == "Average" && (float)m["elementWeight"]["UpperArmR"] > (float)m["elementWeight"]["UpperFootR"] * 10; });
         Check(speedsOk, "swings take over the arms and torso but leave the legs to walking and running");
         var melee = entityFiles.Values.Select(e => e["server"]["behaviors"].First(b => (string)b["code"] == "taskai")["aitasks"].First(t => (string)t["code"] == "lotrnpcs:meleeattack")).ToList();
@@ -1278,7 +1278,7 @@ public static class Program {
         NpcWeapon[] five = EntityBehaviorHeldWeapon.ReadWeapons(new JsonObject(HeldWeapon(entityFiles["test-mordororc-recruit"], "server")["weapons"]));
         var rand = new Random(45);
         var picks = Enumerable.Range(0, 500).Select(_ => EntityBehaviorHeldWeapon.PickWeapon(null, five, rand)).ToList();
-        Check(five.Length == 6 && five.All(w => picks.Count(p => p == w.Item) > 50), "a new orc gets any of the six weapons at random (" + string.Join(", ", five.Select(w => w.Item.Split('-').Last() + " " + picks.Count(p => p == w.Item))) + ")");
+        Check(five.Length == 7 && five.All(w => picks.Count(p => p == w.Item) > 50), "a new orc recruit gets any of its seven weapons (1.0.52: with the hooked gaff) at random (" + string.Join(", ", five.Select(w => w.Item.Split('-').Last() + " " + picks.Count(p => p == w.Item))) + ")");
         string repick = EntityBehaviorHeldWeapon.PickWeapon("lotrnpcs:orcweapon-club", five, rand);
         Check(EntityBehaviorHeldWeapon.PickWeapon("lotrnpcs:orcweapon-hammer", five, rand) == "lotrnpcs:orcweapon-hammer" && five.Any(w => w.Item == repick)
             && EntityBehaviorHeldWeapon.PickWeapon("lotrnpcs:orcweapon-hammer", Array.Empty<NpcWeapon>(), rand) == null, "an orc keeps its weapon, picks again when its weapon isn't listed any more, and carries nothing when the list is empty");
@@ -1864,14 +1864,30 @@ public static class Program {
             Check(Gap(HandPoint(Tf("uruksword"), 3.6, 1.1, 2.5), new double[] { 0, 0, 0 }) < 0.002 && Gap(HandPoint(Tf("urukberserker"), 15.0, 0, 9.05), new double[] { 0, 0, 0 }) < 0.002
                 && (double)Tf("urukberserker")["rotation"]["x"] == 270 && Math.Abs((double)Tf("urukberserker")["scale"] - 0.8) < 1e-6
                 && UW("uruksword")["twoHanded"] == null && UW("uruksword")["holdAnimation"] == null && UW("urukberserker")["twoHanded"]?.Value<bool>() == true
-                && (string)UW("urukberserker")["holdAnimation"] == "lotrnpcs-urukberserker-hold" && (string)uAnims["lotrnpcs-urukberserker-hold"]["animation"] == "elfswordhold"
+                && (string)UW("urukberserker")["holdAnimation"] == "lotrnpcs-urukberserker-hold" && (string)uAnims["lotrnpcs-urukberserker-hold"]["animation"] == "berserkerhold"
                 && (string)uAnims["lotrnpcs-urukberserker-attack"]["animation"] == "poleaxechop" && (string)uAnims["lotrnpcs-uruksword-attack"]["animation"] == "falx"
                 && new[] { "uruksword", "urukberserker" }.All(n => {
                     var shp = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "item", "orcweapon", n + ".json")));
                     return ((JObject)shp["textures"]).Properties().Select(p => (string)p.Value).SequenceEqual(new[] { "lotrnpcs:item/orcweapon/atlas/" + n })
                         && File.Exists(Path.Combine(assets, "textures", "item", "orcweapon", "atlas", n + ".png"))
                         && File.Exists(Path.Combine(assets, "itemtypes", "orcweapon-" + n + ".json")) && lang["item-orcweapon-" + n] != null; }),
-                "1.0.51: the Uruk-hai sword and berserker sword are held by their grips, the berserker two-handed with the upright hold and chop, each with its shape, texture, item and name");
+                "1.0.51: the Uruk-hai sword and berserker sword are held by their grips, the berserker two-handed with (1.0.52) its own lower hold and the chop, each with its shape, texture, item and name");
+            // 1.0.52: the Mordor orc hooked gaff, held like the orc spear (grip, scale, thrust, elfswordhold on the right arm),
+            // for Mordor recruits and warriors only (captains, riders and other factions don't carry it).
+            var gaffList = HeldWeapon(entityFiles["test-mordororc-warrior"], "server")["weapons"];
+            var gaffAnims = entityFiles["test-mordororc-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
+            JToken MW(string n) => gaffList.First(w => (string)w["item"] == "lotrnpcs:orcweapon-" + n);
+            var gaffShape = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "item", "orcweapon", "mordorgaff.json")));
+            Check(Gap(HandPoint(Tf("mordorgaff"), -6.5, 0.75, 8), new double[] { 0, 0, 0 }) < 0.002 && Math.Abs((double)Tf("mordorgaff")["scale"] - 0.662) < 1e-6
+                && MW("mordorgaff")["twoHanded"] == null && (string)MW("mordorgaff")["holdAnimation"] == "lotrnpcs-mordorgaff-hold"
+                && (string)gaffAnims["lotrnpcs-mordorgaff-hold"]["animation"] == "elfswordhold" && (string)gaffAnims["lotrnpcs-mordorgaff-attack"]["animation"] == "spearhit"
+                && ((JObject)gaffShape["textures"]).Properties().Select(p => (string)p.Value).SequenceEqual(new[] { "lotrnpcs:item/orcweapon/atlas/mordorgaff" })
+                && File.Exists(Path.Combine(assets, "textures", "item", "orcweapon", "atlas", "mordorgaff.png"))
+                && File.Exists(Path.Combine(assets, "itemtypes", "orcweapon-mordorgaff.json")) && lang["item-orcweapon-mordorgaff"] != null
+                && new[] { "recruit", "warrior" }.All(k => HeldWeapon(entityFiles["test-mordororc-" + k], "server")["weapons"].Count(w => (string)w["item"] == "lotrnpcs:orcweapon-mordorgaff") == 1)
+                && entityFiles.Keys.Where(c => !c.StartsWith("test-mordororc-") || c.EndsWith("-captain") || c.EndsWith("-rider"))
+                    .All(c => HeldWeapon(entityFiles[c], "server")?["weapons"]?.All(w => (string)w["item"] != "lotrnpcs:orcweapon-mordorgaff") ?? true),
+                "1.0.52: the hooked gaff is held by its grip like the orc spear (upright hold, thrust), has its shape, texture, item and name, and only Mordor recruits and warriors carry it");
             var converted = new[] { "elfspear", "kiteshield", "dwaxe", "dwbattleaxe", "dwtowershield", "dwshield", "dwdagger" };
             Check(converted.All(n => {
                     var shp = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "item", "orcweapon", n + ".json")));
@@ -2349,8 +2365,8 @@ public static class Program {
                 && new[] { "recruit", "warrior" }.All(k => Items("test-dwarf-" + k).Contains("lotrnpcs:orcweapon-dwwarhammer") && !Items("test-dwarf-" + k).Any(i => i.Contains("steel")))
                 && Items("test-elf-recruit").Contains("lotrnpcs:orcweapon-elfspear")
                 && Items("test-angmarorc-warrior").Take(2).SequenceEqual(new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe" }) && Items("test-gundabadorc-captain").Take(2).SequenceEqual(new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe" })
-                && Items("test-mordororc-recruit").Length == 6 && Items("test-goblin-warrior").Length == 4,
-                "dwarves carry the six dwarven weapons (0.0.95: the owner's warhammer and shorthammer replace the war pick stand-in; 0.0.112: captains the steel hammers, nobody else), elves the elven spear, Angmar and Gundabad the orc dagger and axe, Mordor its six, Misty Mountains its four");
+                && Items("test-mordororc-recruit").Length == 7 && Items("test-goblin-warrior").Length == 4,
+                "dwarves carry the six dwarven weapons (0.0.95: the owner's warhammer and shorthammer replace the war pick stand-in; 0.0.112: captains the steel hammers, nobody else), elves the elven spear, Angmar and Gundabad the orc dagger and axe, Mordor its six and (1.0.52) the hooked gaff, Misty Mountains its four");
             // 0.0.96 (owner, 2026-11-07: "remove the not only spears expansion dependancy, as it wont be implemented into
             // the server"): no NPC names a Spear Expansion item or animation; factions carry the owner's models and the game's
             // falx; the Haradrim still carry no falx (0.0.86); wicked dwarves like the dwarves.
