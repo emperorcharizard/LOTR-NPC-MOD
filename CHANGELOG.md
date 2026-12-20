@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.51 (2026-12-19)
+- New weapon, the Uruk-hai sword: a one-handed cleaver. Uruk-hai warriors and captains may carry it beside the falx and the iron spear.
+- New weapon, the Uruk-hai berserker sword: two-handed, 2.33 blocks long, held upright before the right shoulder like the elven longsword and swung with the same chop, so no shield goes with it. About 1 in 4 Uruk-hai warriors carry it.
+- Uruk-hai recruits, riders and archers are unchanged.
+
 ## 1.0.50 (2026-12-19)
 - Followers in a Line (and the other formations but Loose) keep their spread at contact: each one's first blow goes to the enemy it was paired with while forming, instead of the whole front turning onto the first enemy that struck one of them or onto the nearest enemy in reach. One hit by a different enemy still fights that enemy back, and one whose enemy died or has MaxAttackersPerTarget attackers still finds another.
 - Archers are unchanged.

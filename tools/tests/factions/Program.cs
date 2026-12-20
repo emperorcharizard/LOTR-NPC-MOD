@@ -1856,6 +1856,22 @@ public static class Program {
                     .All(g => Gap(HandPoint(Tf(g.item), g.x, g.y, g.z), new double[] { 0, 0, 0 }) < 0.002)
                 && Gap(HandPoint(OffTf("bnshield"), 8.0, 16.0, 9.96), mordorGrip) < 0.002,
                 "0.0.112: the new swords, spears, Easterling axe and steel hammers are each held by their grip, and the Black Numenorean shield where the kite shield's grip is");
+            // 1.0.51: the Uruk-hai sword (one-handed, falx) and berserker sword (two-handed, the elven longsword's roll, chop
+            // and upright hold, 2.33 blocks) are held by their grips and draw from their own packed textures.
+            var uw = HeldWeapon(entityFiles["test-uruk-warrior"], "server")["weapons"];
+            var uAnims = entityFiles["test-uruk-warrior"]["client"]["animations"].ToDictionary(a => (string)a["code"], a => a);
+            JToken UW(string n) => uw.First(w => (string)w["item"] == "lotrnpcs:orcweapon-" + n);
+            Check(Gap(HandPoint(Tf("uruksword"), 3.6, 1.1, 2.5), new double[] { 0, 0, 0 }) < 0.002 && Gap(HandPoint(Tf("urukberserker"), 15.0, 0, 9.05), new double[] { 0, 0, 0 }) < 0.002
+                && (double)Tf("urukberserker")["rotation"]["x"] == 270 && Math.Abs((double)Tf("urukberserker")["scale"] - 0.8) < 1e-6
+                && UW("uruksword")["twoHanded"] == null && UW("uruksword")["holdAnimation"] == null && UW("urukberserker")["twoHanded"]?.Value<bool>() == true
+                && (string)UW("urukberserker")["holdAnimation"] == "lotrnpcs-urukberserker-hold" && (string)uAnims["lotrnpcs-urukberserker-hold"]["animation"] == "elfswordhold"
+                && (string)uAnims["lotrnpcs-urukberserker-attack"]["animation"] == "poleaxechop" && (string)uAnims["lotrnpcs-uruksword-attack"]["animation"] == "falx"
+                && new[] { "uruksword", "urukberserker" }.All(n => {
+                    var shp = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "item", "orcweapon", n + ".json")));
+                    return ((JObject)shp["textures"]).Properties().Select(p => (string)p.Value).SequenceEqual(new[] { "lotrnpcs:item/orcweapon/atlas/" + n })
+                        && File.Exists(Path.Combine(assets, "textures", "item", "orcweapon", "atlas", n + ".png"))
+                        && File.Exists(Path.Combine(assets, "itemtypes", "orcweapon-" + n + ".json")) && lang["item-orcweapon-" + n] != null; }),
+                "1.0.51: the Uruk-hai sword and berserker sword are held by their grips, the berserker two-handed with the upright hold and chop, each with its shape, texture, item and name");
             var converted = new[] { "elfspear", "kiteshield", "dwaxe", "dwbattleaxe", "dwtowershield", "dwshield", "dwdagger" };
             Check(converted.All(n => {
                     var shp = JObject.Parse(File.ReadAllText(Path.Combine(assets, "shapes", "item", "orcweapon", n + ".json")));
@@ -2350,10 +2366,13 @@ public static class Program {
                     ("arnor", new[] { "game:spear-generic-steel", "game:blade-falx-steel" }),
                     ("dunlending", new[] { "game:club-generic-wood", "game:spear-generic-iron" }),
                     ("easterling", new[] { "game:spear-generic-blackbronze", "lotrnpcs:orcweapon-eastscimitar", "lotrnpcs:orcweapon-eastaxe" }),
-                    ("uruk", new[] { "game:blade-falx-iron", "game:spear-generic-iron" }),
                     ("tormentedelf", new[] { "game:spear-generic-ornatesilver", "game:blade-falx-iron" }),
                     ("angmarorc", new[] { "lotrnpcs:orcweapon-dagger", "lotrnpcs:orcweapon-axe", "game:spear-scrap-scrap", "game:club-scrapmace-scrap", "lotrnpcs:orcweapon-poleaxe" }) }
                     .All(x => new[] { "recruit", "warrior", "captain" }.All(k => Items("test-" + x.race + "-" + k).SequenceEqual(x.items)))
+                // 1.0.51: the Uruk-hai sword for warriors and captains, the two-handed berserker sword for warriors.
+                && Items("test-uruk-recruit").SequenceEqual(new[] { "game:blade-falx-iron", "game:spear-generic-iron" })
+                && Items("test-uruk-warrior").SequenceEqual(new[] { "game:blade-falx-iron", "game:spear-generic-iron", "lotrnpcs:orcweapon-uruksword", "lotrnpcs:orcweapon-urukberserker" })
+                && Items("test-uruk-captain").SequenceEqual(new[] { "game:blade-falx-iron", "game:spear-generic-iron", "lotrnpcs:orcweapon-uruksword" })
                 && new[] { "recruit", "warrior" }.All(k => Items("test-blacknumenorean-" + k).SequenceEqual(new[] { "game:blade-blackguard-iron", "lotrnpcs:orcweapon-bnspear" }))
                 && Items("test-blacknumenorean-captain").SequenceEqual(new[] { "lotrnpcs:orcweapon-bnsteelsword", "lotrnpcs:orcweapon-morgulblade", "lotrnpcs:orcweapon-bnspear" })
                 && HeldWeapon(entityFiles["test-easterling-warrior"], "server")["weapons"].First(w => (string)w["item"] == "lotrnpcs:orcweapon-eastaxe")["twoHanded"]?.Value<bool>() == true

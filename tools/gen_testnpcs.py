@@ -332,6 +332,20 @@ NEW_WEAPONS |= {
     "eastscimitar": {"source": "easterling_scimitar.bbmodel", "name": "Easterling scimitar", "grip": (3.8, 1.1, 2.5),
                      "rotation": {}, "attack": "falx", "impact": 12.5, "scale": 0.95},
 }
+# 1.0.51 (owner approved 2026-12-19, LOTR Art's pass 4 models, converted shape and texture in tools/weapons):
+# - Uruk-hai sword: a one-handed cleaver laid out like the Easterling scimitar (along +X, flat in X/Y, "sharp" strip on
+#   -Y), so no roll and the scimitar's swing; grip in the middle of the handle (x 1.55 to 5.6, y 0.55 to 1.65, z 2.5).
+#   20.6 units, so scale 1.127 makes it the one-handed swords' 1.45 blocks (RESIZED, 1.0.33).
+# - Berserker sword: two-handed, laid out like the elven longsword (wide in Z, "sharp" on +Z, handle x 3.5 to 16 on
+#   y 0 / z 9.05, guard at 16), so its roll (x 270), grip under the guard, chop and upright hold (elfswordhold):
+#   46.6 units, so 0.8 makes it the asked-for 2.33 blocks; the left hand, half a block lower, is at x 5 on the handle.
+NEW_WEAPONS |= {
+    "uruksword": {"model": "uruk_sword.json", "atlas": "uruk_sword.png", "name": "Uruk-hai sword", "grip": (3.6, 1.1, 2.5),
+                  "rotation": {}, "attack": "falx", "impact": 12.5, "scale": 1.127},
+    "urukberserker": {"model": "uruk_berserker_sword.json", "atlas": "uruk_berserker_sword.png", "name": "Uruk-hai berserker sword",
+                      "grip": (15.0, 0.0, 9.05), "rotation": {"x": 270}, "attack": "poleaxechop", "impact": 14, "hold": "elfswordhold",
+                      "twoHanded": True, "scale": 0.8, "holdElements": ["UpperArmR", "LowerArmR", "ItemAnchor", "UpperArmL", "LowerArmL"]},
+}
 # 0.0.94 (owner, 2026-11-06: Haradrim_Spear.bbmodel "for haradrim only"; "replace the default option they have now for
 # spear / pike"): kept as tools/weapons/source/haradrim_spear.bbmodel and converted at build time. It lies along +Z,
 # blade at the far end and wide in X, so turned y 90 (along +X, blade forward) and x 90 (blade wide in Y, like the
@@ -454,6 +468,10 @@ WEAPON_PREFS = {
                         "captain": {"bnsteelsword": 1, "morgulblade": 1, "bnspear": 1}},
     # Haradrim (owner, 0.0.86: no falx): the owner's spear (0.0.94), sword and curved sword (0.0.97), evenly.
     "haradrim": {r: {"hdspear": 1, "hdsword": 1, "hdcurvedsword": 1} for r in ("recruit", "warrior", "captain")},
+    # Uruk-hai (1.0.51): warriors and captains add the Uruk-hai sword; warriors may carry the two-handed berserker
+    # sword (1 in 4, no shield). Recruits keep the falx and iron spear.
+    "uruk": {"recruit": dict(GAME_LOADOUTS["uruk"]), "warrior": dict(GAME_LOADOUTS["uruk"], uruksword=1, urukberserker=1),
+             "captain": dict(GAME_LOADOUTS["uruk"], uruksword=1)},
     # Elves: the owner's elven spear and, 0.0.112, longsword (was the game's falx).
     "elf": {r: {"elfspear": 1, "elflongsword": 1} for r in ("recruit", "warrior", "captain")},
     # Dwarves: "Prefer axes and warhammers"; Lords "Prefer warhammers" (0.0.95: the owner's warhammer and shorthammer).
@@ -1988,7 +2006,7 @@ with open(os.path.join(out, "modinfo.json"), "w", encoding="utf-8") as f:
         "type": "code",
         "modid": "lotrnpcs",
         "name": "LOTR NPCs",
-        "version": "1.0.50",
+        "version": "1.0.51",
         "description": "Recruits, warriors and captains of every Middle-earth faction. They spawn in admin zones (/recruits zone), "
                        "fight by faction, and can be hired and commanded (talk to them; hold R for orders). Needs LOTR Races "
                        "and Classes (by Dango Dango Dango, Shakgriig and Buggoi) for the race models.",
