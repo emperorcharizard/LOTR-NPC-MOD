@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.53 (2026-12-23)
+- The Uruk-hai sword and the Uruk-hai berserker sword no longer have see-through gaps: the berserker sword's two end spikes are solid instead of hollow triangles, and the slit between the Uruk-hai sword's blade and its bright edge is filled. Size, holds, swings and who carries them are unchanged.
+
 ## 1.0.52 (2026-12-20)
 - New weapon, the Mordor orc hooked gaff: a polearm with a hooked head, held upright before the right shoulder like the orc spear and thrust like it. Mordor orc recruits and warriors may carry it beside their other six weapons. Captains, riders and other factions don't get it.
 - The Uruk-hai berserker sword rests about half a block lower: held in the right hand at the right hip with the blade leaning forward and up, instead of upright before the shoulder with the blade a block above the head. Its chop is unchanged.
